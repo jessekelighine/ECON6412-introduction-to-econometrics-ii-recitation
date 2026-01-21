@@ -1,0 +1,404 @@
+%!TEX program = xelatex
+\documentclass[a4paper,12pt]{article}
+\usepackage{fontspec}\defaultfontfeatures{Ligatures=TeX}
+\usepackage[a4paper,vmargin={3cm,3.5cm},hmargin={3cm,3cm}]{geometry}
+%-----------------------------------------------------------------------------%
+\usepackage{settings}
+%-----------------------------------------------------------------------------%
+%%% Title %%%
+\title{GRG6412 Recitation Notes: Nonparametrics}
+\author{Jesse Chieh Chen\\\href{mailto:cc5229@columbia.edu}{cc5229@columbia.edu}}
+\date{\today}
+%-----------------------------------------------------------------------------%
+
+\begin{document}
+
+\maketitle
+
+\section{Density Estimation}
+
+Suppose that we observe \gls*{iid} samples $\{X_i\}_{i=1}^{n}$ from an unknown distribution with density $f$ on the support $\reals$.
+The goal of density estimation is to estimate $f$ using the observed samples.
+To begin with, let's fix some $x\in\reals$ and make following assumption about the density function.
+
+\begin{assumption}[Smoothness of Density]\label{ass-smoothness-of-density}
+	The density function $f$ is \emph{smooth} at the point $x$ in the following sense:
+	\begin{align}\label{eq-smoothness-of-density}
+		\lim_{h\to0} \frac1{2h} \int_{x-h}^{x+h} |f(u)-f(x)| \diff u = 0.
+	\end{align}
+	That is, $x$ is a Lebesgue point of $f$.
+\end{assumption}
+
+\begin{remark}
+	\autoref{ass-smoothness-of-density} says that $f(x)$ can be approximately by local average of $f$ around $x$, i.e.,
+	\begin{align}\label{eq-smoothness-intuitively}
+		f(x) \approx \frac1{2h} \int_{x-h}^{x+h} f(u) \diff u.
+	\end{align}
+	Densities that is discontinuous at $x$ does not satisfy smoothness.
+	For example, the following density
+	\begin{align*}
+		g(x)
+		=
+		\begin{cases}
+			1/3 & \text{ if } x\in[0,1], \\
+			2/3 & \text{ if } x\in(1,2],\\
+			0 & \text{ otherwise, }
+		\end{cases}
+	\end{align*}
+	is not smooth at $x=1$.
+\end{remark}
+
+\begin{definition}[\gls*{kde}]\label{def-kernel-density-estimator}
+	A \emph{\glsentrylong{kde}} for a density function $f$ with kernel function $K$ and bandwidth $h$ is defined as
+	\begin{align*}
+		f_n(x)
+		\coloneqq
+		\frac1{n h} \sum_{i=1}^{n} K\left( \frac{x - X_i}{h} \right).
+	\end{align*}
+	Sometimes we write $K_h(u)\coloneqq h\inv K(u/h)$ for notational simplicity.
+\end{definition}
+
+\begin{remark}
+	A kernel function $K$ has to be a density function, i.e., it must satisfy positivity and integrate to one.
+	This way, the \gls*{kde} always produces a valid density function:
+	\begin{align*}
+		\int_\reals f_n(x) \diff x
+		= \frac1{n h} \sum_{i=1}^{n} \int_\reals K\left( \frac{x - X_i}{h} \right) \diff x
+		= \frac1{n h} \sum_{i=1}^{n} h \cdot 1 = 1.
+	\end{align*}
+	For reasons we will discuss later in \autoref{sec-properties-of-kde},
+	$K$ is also chosen to be a symmetric, i.e., $K(u) = K(-u)$ for all $u\in\reals$.
+	This should make intuitively sense since we want to give equal weights to samples that are equally far away from $x$.
+\end{remark}
+
+\begin{remark}[Uniform Kernel]
+	Consider the \emph{uniform kernel} defined as
+	\begin{align}\label{eq-uniform-kernel}
+		K(u)
+		=
+		\begin{cases}
+			1/2 & \text{ if } |u| \leq 1, \\
+			0 & \text{ otherwise. }
+		\end{cases}
+	\end{align}
+	With this kernel, the \gls*{kde} becomes
+	\begin{align*}
+		f_n(x)
+		= \frac1{n h} \sum_{i=1}^{n} \frac12 \one\left\{ |x - X_i| \le h \right\}
+		= \frac1{2 h} \cdot \frac1{n} \sum_{i=1}^{n} \one\left\{ X_i \in [x - h, x + h] \right\},
+	\end{align*}
+	which is simply the empirical analog of \eqref{eq-smoothness-intuitively}.
+\end{remark}
+
+\subsection{Pointwise Properties of \gls*{kde}}\label{sec-properties-of-kde}
+
+How good is the \gls*{kde} $f_n(x)$ in estimating $f(x)$?
+Like any other estimator, in finite sample, we study its bias and variance;
+in large sample, we study its consistency and asymptotic distribution.
+
+\subsubsection{Bias of \gls*{kde}}\label{sec-bias-of-kde}
+
+First, we check whether $f_n(x)$ is an unbiased estimator of $f(x)$.
+Using the \gls*{iid} assumption, we have
+\begin{align}
+	\E f_n(x)
+	&= \frac1n \sum_{i=1}^{n} \E K_h(x-X_i) \nonumber\\
+	&= \E K_h(x - X_1) \nonumber\\
+	&= \frac1h \int_\reals K\left(\frac{x - t}h\right) f(t) \diff t
+	= \int_\reals f(x - u h) K(u) \diff u. \label{eq-expected-kde}
+\end{align}
+We can already see the potential source of bias here:
+if the $-uh$ part were not there, we would have $\E f_n(x) = f(x)$ since $K$ integrates to one.
+However, since the shape of $f$ is unknown, we cannot simplify this expression further.
+To proceed, we need to make some additional assumptions about $f$ and $K$.
+
+\begin{assumption}[Differentiability of Density]\label{ass-differentiability-of-density}
+	The density function $f$ is in $\mathcal{C}^2$,
+	or at least twice continuously differentiable in a neighborhood of $x$.
+\end{assumption}
+
+\begin{remark}
+	\autoref{ass-differentiability-of-density} implies \autoref{ass-smoothness-of-density}.
+\end{remark}
+
+\begin{remark}[Taylor Expansion]
+	With twice continuous differentiability, we can expand $f(x-uh)$ at $x$ and obtain
+	\begin{align}\label{eq-taylor-expansion}
+		f(x-uh) = f(x) - (hu) f'(x) + \frac12 (hu)^2 f''(x) + o(h^2u^2).
+	\end{align}
+	Let's be more clear about the term $o(h^2u^2)$ since we will have to integrate out $u$ later on.
+	The remainder term can be expressed as $h^2u^2r(h,u)$ where $r(h,u)\to0$ as $h\to0$ for all $u\in\reals$.
+	Since we wish the entire expression $h^2u^2r(h,u)$ to vanish under integration, we need to control for the term $u^2$.
+	This motivates us to put a second moment restriction on $K$.
+\end{remark}
+
+\begin{assumption}\label{ass-kernel-function}
+	The kernel function $K$ is not only a symmetric density,
+	it is also bounded, has finite second moment (denoted by $\mu_2(K)<\infty$), and satisfies $\nu_2(K)\coloneqq\int_\reals K(u)^2 \diff u < \infty$.
+\end{assumption}
+
+\begin{remark}
+	A kernel $K$ is said to be a $k$-th order kernel if it satisfies $\nu_k(K)<\infty$.
+\end{remark}
+
+Now let's plug \autoref{eq-taylor-expansion} into \autoref{eq-expected-kde}:
+\begin{align*}
+	\E f_n(x)
+	&=
+	\int_{\reals}
+	\Big[
+	f(x)
+	- (hu) f'(x)
+	+ \frac12 (hu)^2 f''(x)
+	+ h^2 u^2 r(h,u)
+	\Big]
+	K(u)
+	\diff u \\
+	&=
+	f(x) - 0 + \frac12 h^2 f''(x) \mu_2(K) + \underbrace{h^2 \int_\reals r(h,u) u^2 K(u) \diff u}_{o(h^2)}.
+\end{align*}
+The first term, as we reasoned earlier, is simply $f(x)$ since $K$ is a density;
+the second term vanishes since $K$ is a symmetric density;
+the third term integrates to some constant that is of order $O(h^2)$.
+The last term is $o(h^2)$ since the integral expression converges to zero as $h\to0$.
+\footnote{
+	Some details are needed to show that the integral converges to zero as $h\to0$.
+	Essentially, this is guarantied by the assumptions that $f''$ is continuous	(in a neighborhood of $x$) and $K$ has finite second moment.
+	Continuity of $f''$ guarantees that for sufficiently small $h$, $|r(h,u)|<M$ for some $M>0$ for all $u\in\reals$.
+	Then, we have $|r(h,u)u^2 K(u)|<M|K(u)|u^2$, which is finite by the second moment assumption on $K$.
+	Lastly, we apply the dominated convergence theorem to exchange the limit and the integral.
+}
+This shows that the \gls*{kde} estimator is biased with bias of order $O(h^2)$.
+
+\begin{remark}[Why Second Order Expansion?]
+	If we stop expanding at the first order term in \eqref{eq-taylor-expansion},
+	we would have obtained that $\E f_n(x)=f(x) + o(h)$.
+	While true, this is not very informative since the first order term is annihilated by the symmetry of $K$.
+	We expand to the term that is not annihilated, which is the second order term.
+\end{remark}
+
+\subsubsection{Variance of \gls*{kde}}
+
+Similar to the discussion in \autoref{sec-bias-of-kde},
+consider the following derivation:
+\begin{align*}
+	\var f_n(x)
+	&= \frac1{n^2} \sum_{i=1}^{n} \var K_h(x - X_i) = \frac1n \var K_h(x - X_1) \\
+	&= \frac1n \left[
+		\E K_h(x - X_1)^2 - (\E K_h(x - X_1))^2
+	\right].
+\end{align*}
+The second term is simply $(\E f_n(x))^2$, which we have already studied in \autoref{sec-bias-of-kde}.
+And since $\E f_n(x)$ is $O(1)$ as it converges to $f(x)$ when $h\to0$,
+the term $(\E K_h(x - X_1))^2/n$ is $O(1/n)$.
+The first term can be computed as
+\begin{align*}
+	\frac1n\E K_h(x - X_1)^2
+	&= \frac1n\int_\reals K_h(x - t)^2 f(t) \diff t \\
+	&= \frac1{nh} \int_\reals f(x - uh) K(u)^2 \diff u \\
+	&= \frac1{nh} f(x) \int_\reals K(u)^2 \diff u + \underbrace{\frac1{nh} \int_\reals [f(x - uh) - f(x)] K(u)^2 \diff u}_{o(1/(nh))}.
+\end{align*}
+Similar to the argument in bias calculation,
+the second remainder term is $o(1/(nh))$ by continuity of $f$ and $\nu_2(K)<\infty$.
+Putting everything together, we have
+\begin{align*}
+	\var f_n(x)
+	= \frac1{n h} f(x) \nu_2(K) + o\left( \frac1{n h} \right) - O\left( \frac1n \right)
+	= \frac1{n h} f(x) \nu_2(K) + o\left( \frac1{n h} \right)
+\end{align*}
+since $1/(nh)$ dominates $1/n$ as $h\to0$.
+
+\subsubsection{Asymptotic Properties of \gls*{kde}}
+
+To discuss the asymptotic properties of $f_n(x)$, we need to specify how $h$ behaves as $n\to\infty$.
+Intuitively, as we collect more samples, we can afford to use a smaller bandwidth $h$ to get a more precise estimate of $f(x)$.
+However, if we shrink $h$ too quickly, the variance of $f_n(x)$ will blow up.
+From the previous two sections, we see that the bias is of order $O(h^2)$ while the standard deviation is of order $O(1/\sqrt{n h})$.
+Thus, as long as $h_n\to0$ and $n h_n\to\infty$ as $n\to\infty$,
+both bias and variance vanish.
+This immediately suggests that $f_n(x)$ is consistent for $f(x)$.
+
+\begin{theorem}\label{thm-consistency-of-kde}
+	If $h_n\to0$ and $n h_n\to\infty$ as $n\to\infty$,
+	we have $f_n(x) \pto f(x)$.
+	Furthermore, if we have $n h_n/\log n\to\infty$ as $n\to\infty$ and assume that $f$ is uniformly continuous,
+	then we have uniform consistency:
+	\begin{align*}
+		\sup_{x} |f_n(x) - f(x)| \asto 0.
+	\end{align*}
+\end{theorem}
+\begin{proof}[Proof of Pointwise Convergence]
+	\footnote{
+	The proof for uniform consistency requires empirical processes theory and is omitted here.
+	}
+	We can show $f_n(x)\pto f(x)$ by showing that \eqref{eq-mse-of-kde} vanishes as $h_n\to0$ and $n h_n\to\infty$.
+	And since we derived the varinace and bias terms in previous sections, the \gls*{mse} expands to
+	\begin{align*}
+		\text{\gls*{mse}}(f_n(x))
+		= \frac1{n h_n} f(x) \nu_2(K) + o\left( \frac1{n h_n} \right) + \left( \frac12 h_n^2 f''(x) \mu_2(K) + o(h_n^2) \right)^2,
+	\end{align*}
+	which converges to zero as $h_n\to0$ and $n h_n\to\infty$.
+\end{proof}
+
+If we let $h_n=c n^{-b}$ for some constant $c>0$,
+we have consistency of $f_n(x)$ for any choice of $b\in(0,1)$.
+The natural question is then: what is the optimal choice of $b$?
+Let's consider the \gls*{mse} of $f_n(x)$.
+\begin{align}\label{eq-mse-of-kde}
+	\text{\gls*{mse}}(f_n(x))
+	\coloneqq \E\left[ (f_n(x) - f(x))^2 \right]
+	= \var f_n(x) + \text{Bias}(f_n(x))^2.
+\end{align}
+We need to strike a balance between bias and variance by controlling the rate at which $h$ shrinks.
+Since the bias is of order $O(h^2)$ and the variance is of order $O(1/(nh))$,
+we should choose $h$ such that
+\begin{align*}
+	(h^2)^2 \asymp \frac1{n h} \implies h \asymp n^{-1/5}.
+\end{align*}
+With this choice of $h$, we have that bias and standard deviation are both of order $O(n^{-2/5})$.
+It can be shown that $f_n(x)$ is asymptotically normal with optimal rate $n^{2/5}$ if we choose $h_n=c n^{-1/5}$.
+
+\begin{theorem}\label{thm-asymptotic-normality-of-kde}
+	If $h_n\to0$ and $n h_n\to\infty$ as $n\to\infty$,
+	then we have
+	\begin{align}\label{eq-asymptotic-normality-of-kde-mean}
+		\sqrt{n h_n} \left( f_n(x) - \E f_n(x) \right)
+		\dto
+		\mathcal{N}\left(0, f(x)\nu_2(K)\right).
+	\end{align}
+	Furthermore, if $h_n=c n^{-1/5}$ for some constant $c>0$, we have
+	\begin{align}\label{eq-asymptotic-normality-of-kde}
+		n^{2/5} \left( f_n(x) - f(x) \right)
+		\dto
+		\mathcal{N}\left(
+			\frac12 c^2 f''(x) \mu_2(K),
+			\frac1{c} f(x) \nu_2(K)
+		\right).
+	\end{align}
+\end{theorem}
+
+\begin{remark}[Heuristic Derivation of Asymptotic Normality]
+	\autoref{eq-asymptotic-normality-of-kde-mean} of \autoref{thm-asymptotic-normality-of-kde} can be shown using Lyapunov \gls*{clt}.
+	Here is an incorrect,\footnote{
+	The following derivation first takes $n\to\infty$ while holding $h$ fixed and then let $h_n\to0$.
+	However, the correct asymptotic regime requires that $h_n \to 0$ and $n h_n\to\infty$ simultaneously.
+	The sequential argument is valid only if the normal approximation obtained for fixed $h$ holds uniformly over small bandwidths,
+	which amounts to justifying an interchange of limits.
+	This uniformity is ensured by verifying a Lyapunov (or Lindeberg) condition for the resulting triangular array.
+	Assuming that the kernel $K$ is bounded provides a sufficient condition for establishing the Lyapunov condition,
+	though weaker moment conditions may also suffice.
+	}
+	but demonstrative derivation:
+	Notice that \gls*{kde} is an average of \gls*{iid} random variables $\{K_{h}(x - X_i)\}_{i=1}^{n}$ if we hold $h$ fixed.
+	Thus, Lindeberg-L\'evy \gls*{clt} applies and we have
+	\begin{align*}
+		\sqrt{n} \left( f_n(x) - \E f_n(x) \right)
+		\dto
+		\mathcal{N}\left(0, \var K_{h}(x - X_1)\right).
+	\end{align*}
+	Multiply both sides by $\sqrt{h}$ and let $h\to0$ and we obtain \eqref{eq-asymptotic-normality-of-kde-mean}.
+	Expand out the term $\E f_n(x)$ using the result from \autoref{sec-bias-of-kde},
+	we have
+	\begin{align}\label{eq-asymptotic-normality-of-kde-mean-expanded}
+		\sqrt{n h_n} \left( f_n(x) - f(x) - \frac12 h_n^2 f''(x) \mu_2(K) + o(h_n^2) \right)
+		\dto
+		\mathcal{N}\left(0, f(x)\nu_2(K)\right).
+	\end{align}
+	By choosing $h_n=c n^{-b}$ with $b=1/5$, we obtain the desired result.
+\end{remark}
+
+% \begin{remark}[Consistency]
+% 	Note that having asymptotic bias does not mean that $f_n(x)$ is inconsistent.
+% 	As long as $h_n\to0$ and $n h_n\to\infty$ as $n\to\infty$,
+% 	the bias and variance of $f_n(x)$ both vanish,
+% 	which implies that $f_n(x)$ is consistent for $f(x)$.
+% 	If we choose $h_n=c n^{-b}$, then as long as $b\in(0,1)$,
+% 	we have consistency.
+% 	In fact, we have the following stronger result.
+% \end{remark}
+
+\begin{remark}[Undersmoothing and Inference]
+	Observe \eqref{eq-asymptotic-normality-of-kde-mean-expanded} again.
+	By choosing $b\in(0,1/5)$, the bias term explodes as $n\to\infty$, breaking asymptotic normality.
+	However, by choosing $b\in(1/5,1)$, the bias term vanishing as $n\to\infty$.
+	This is known as \emph{undersmoothing}.
+	While undersmoothing eliminates the bias,
+	the cost is that the rate of convergence slows down to $\sqrt{n h_n}\asymp n^{-(1-b)/2}$.
+	Nevertheless, if we want to construct confidence intervals for $f(x)$ without worrying about bias correction,
+	undersmoothing is a simple way to do so:
+	\begin{align*}
+		\frac
+		{ \sqrt{n h_n} \left( f_n(x) - f(x) \right) }
+		{ \sqrt{f_n(x) \nu_2(K)} }
+		\dto
+		\mathcal{N}(0,1)
+		\quad\text{for}\quad
+		b\in(1/5,1).
+	\end{align*}
+\end{remark}
+
+\subsection{Bandwidth Selection}
+
+So far we have said nothing about how to choose the bandwidth $h$ in practice.
+Although we have the optimal rate for $h_n$, we still need to choose the constant $c$.
+Let's consider the \gls*{imse}:
+\begin{align*}
+	\text{\gls*{imse}}(h)
+	&\coloneqq \E\left[ \int_\reals (f_n(x) - f(x))^2 \diff x \right] \\
+	&= \int_\reals \var f_n(x) \diff x + \int_\reals (\E f_n(x)-f(x))^2 \diff x \\
+	&= \frac1{n h} \nu_2(K) + \frac14 h^4 \mu_2(K)^2 \int_\reals f''(x)^2 \diff x + o\left( \frac1{n h} \right) + o(h^4).
+\end{align*}
+Assuming $h_n=c n^{-1/5}$, we have
+\begin{align*}
+	\text{\gls*{imse}}(h_n)
+	&=  n^{-4/5} \left[\frac1c \nu_2(K) + \frac14 c^4 \mu_2(K)^2 \int_\reals f''(x)^2 \diff x\right] + o(n^{-4/5}).
+\end{align*}
+Minimizing the leading term with respect to $c$ yields
+\begin{align*}
+	c_\text{opt}
+	= \left( \frac{\nu_2(K)}{\mu_2(K)^2 \int_\reals f''(x)^2 \diff x} \right)^{1/5}.
+\end{align*}
+The problem is that the expression involves the second derivative of the unknown density $f$.
+This leads to two common approaches to estimate $c_\text{opt}$.
+
+\subsubsection{Silverman's Rule of Thumb}
+
+If we assume that $f$ is Gaussian with variance $\sigma^2$,
+we have $\int_\reals f''(x)^2 \diff x = 3/(8\sqrt{\pi}\sigma^5)$.
+Hence, we have
+\begin{align*}
+	c_\text{opt}
+	= \sigma \left( \frac{ 8\sqrt{\pi} \nu_2(K)}{3 \mu_2(K)^2} \right)^{1/5}
+	\approx 1.364 \sigma \left( \frac{ \nu_2(K)}{\mu_2(K)^2} \right)^{1/5}.
+\end{align*}
+We can simply plugin the sample standard deviation $\hat{\sigma}$ and the chosen kernel $K$ to get an estimate of $c_\text{opt}$.
+If we further assume that $K$ is the standard Gaussian kernel,
+we obtain Silverman's rule of thumb.
+
+\begin{definition}[Silverman's Rule of Thumb]\label{def-silvermans-rule-of-thumb}
+	\emph{Silverman's rule of thumb} for bandwidth selection in \gls*{kde} is given by
+	\begin{align*}
+		h_n = 1.06 \hat{\sigma} n^{-1/5},
+	\end{align*}
+	where $\hat{\sigma}$ is the sample standard deviation of the observed data.
+\end{definition}
+
+\subsubsection{Plug-in Method}
+
+Instead of assuming a parametric form for $f$,
+we can estimate $f''(x)^2$ nonparametrically.
+First, use \gls*{kde} to estimate $f''$ as, e.g., one can use
+\begin{align*}
+	\hat{f}''(x)
+	= \frac1{n} \sum_{i=1}^{n} K_{\tilde{h}}''( x - X_i )
+\end{align*}
+where $\tilde{h}$ is a pilot bandwidth, which can be chosen using Silverman's rule of thumb.
+(or another plug-in estimate!)
+Then, estimate $\int_\reals f''(x)^2 \diff x$ and plug it into the expression for $c_\text{opt}$.
+
+\subsection{High-Dimensional \gls*{kde}}
+
+\section*{Acronyms}
+\printglossaries
+
+\end{document}
