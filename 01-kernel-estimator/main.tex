@@ -1,0 +1,902 @@
+%!TEX program = xelatex
+\documentclass[a4paper,12pt]{article}
+\usepackage{fontspec}\defaultfontfeatures{Ligatures=TeX}
+\usepackage[a4paper,vmargin={3cm,3.5cm},hmargin={3cm,3cm}]{geometry}
+%-----------------------------------------------------------------------------%
+\usepackage{settings}
+%-----------------------------------------------------------------------------%
+%%% Title %%%
+\title{GRG6412 Recitation Notes: Kernel Estimators}
+\author{Jesse Chieh Chen\\\href{mailto:cc5229@columbia.edu}{cc5229@columbia.edu}}
+\date{\today}
+%-----------------------------------------------------------------------------%
+
+\begin{document}
+
+\maketitle
+
+\section{Density Estimation}
+
+Suppose that we observe \gls*{iid} samples $\{X_i\}_{i=1}^{n}$ from an unknown distribution with density $f$ on the support $\reals$.
+The goal of density estimation is to estimate $f$ using the observed samples.
+To begin with, let's fix some $x\in\reals$ and make the following assumption about the density function.
+
+\begin{assumption}[Smoothness of Density]\label{ass-smoothness-of-density}
+	The density function $f$ is \emph{smooth} at the point $x$ in the following sense:
+	\begin{align}\label{eq-smoothness-of-density}
+		\lim_{h\to0} \frac1{2h} \int_{x-h}^{x+h} |f(u)-f(x)| \diff u = 0.
+	\end{align}
+	That is, $x$ is a Lebesgue point of $f$.
+\end{assumption}
+
+\begin{remark}
+	\autoref{ass-smoothness-of-density} says that $f(x)$ can be approximated by a local average of $f$ around $x$, i.e.,
+	\begin{align}\label{eq-smoothness-intuitively}
+		f(x) \approx \frac1{2h} \int_{x-h}^{x+h} f(u) \diff u.
+	\end{align}
+	A density that is discontinuous at $x$ does not satisfy smoothness.
+	For example, the following density
+	\begin{align*}
+		g(x)
+		=
+		\begin{cases}
+			1/3 & \text{ if } x\in[0,1], \\
+			2/3 & \text{ if } x\in(1,2],\\
+			0 & \text{ otherwise, }
+		\end{cases}
+	\end{align*}
+	is not smooth at $x=1$.
+\end{remark}
+
+\begin{definition}[\gls*{kde}]\label{def-kernel-density-estimator}
+	A \emph{\glsentrylong{kde}} for a density function $f$ with kernel function $K$ and bandwidth $h$ is defined as
+	\begin{align*}
+		f_n(x)
+		\coloneqq
+		\frac1{n h} \sum_{i=1}^{n} K\left( \frac{x - X_i}{h} \right).
+	\end{align*}
+	Sometimes we write $K_h(u)\coloneqq h\inv K(u/h)$ for simplicity.
+\end{definition}
+
+\begin{remark}\label{rmk-kernel-function}
+	A kernel function $K$ is chosen to integrate to one.
+	In many applications, it is also non-negative (and hence a density function), though this is not required.
+	This way, \gls*{kde} always produces a valid density function:
+	\begin{align*}
+		\int_\reals f_n(x) \diff x
+		= \frac1{n h} \sum_{i=1}^{n} \int_\reals K\left( \frac{x - X_i}{h} \right) \diff x
+		= \frac1{n h} \sum_{i=1}^{n} h \cdot 1 = 1.
+	\end{align*}
+	For reasons we will discuss later in \autoref{sec-properties-of-kde},
+	$K$ is also chosen to be symmetric, i.e., $K(u) = K(-u)$ for all $u\in\reals$.
+	This should make intuitive sense since we want to give equal weights to samples that are equally far away from $x$.
+\end{remark}
+
+\begin{remark}[Uniform Kernel]
+	Consider the \emph{uniform kernel} defined as
+	\begin{align}\label{eq-uniform-kernel}
+		K(u)
+		=
+		\frac12 \one\{ |u| \leq 1 \}
+		=
+		\begin{cases}
+			1/2 & \text{ if } |u| \leq 1, \\
+			0 & \text{ otherwise. }
+		\end{cases}
+	\end{align}
+	With this kernel, the \gls*{kde} becomes
+	\begin{align*}
+		f_n(x)
+		= \frac1{n h} \sum_{i=1}^{n} \frac12 \one\left\{ \left|\frac{x - X_i}{h}\right| \leq 1 \right\}
+		= \frac1{2 h} \cdot \frac1{n} \sum_{i=1}^{n} \one\left\{ X_i \in [x - h, x + h] \right\},
+	\end{align*}
+	which is simply the empirical analog of \eqref{eq-smoothness-intuitively}.
+\end{remark}
+
+\begin{remark}[What is Bandwidth?]\label{rmk-what-is-bandwidth}
+	The bandwidth $h$ controls the amount of smoothing applied to \gls*{kde}.
+	For the uniform kernel,
+	$h$ literally determines the width of the window around $x$ used to compute the local average.
+	However, this interpretation does not extend to kernels with unbounded support (e.g., Gaussian kernel).
+	In general,
+	a \emph{larger} $h$ results in a \emph{smoother} estimate,
+	since we are putting more weight on samples that are further away from $x$.
+	Hence, it is more useful to think of $h$ as a \emph{smoothing parameter} rather than a window width.
+\end{remark}
+
+\subsection{Properties of \gls*{kde}}\label{sec-properties-of-kde}
+
+How good is the \gls*{kde} $f_n(x)$ in estimating $f(x)$?
+Like any other estimator, in finite-sample settings, we study its bias and variance;
+asymptotically, we study its consistency and asymptotic distribution.
+
+\subsubsection{Bias of \gls*{kde}}\label{sec-bias-of-kde}
+
+First, we check whether $f_n(x)$ is an unbiased estimator of $f(x)$.
+Using the \gls*{iid} assumption, we have
+\begin{align}
+	\E f_n(x)
+	&= \frac1n \sum_{i=1}^{n} \E K_h(x-X_i) \nonumber\\
+	&= \E K_h(x - X_1) \nonumber\\
+	&= \frac1h \int_\reals K\left(\frac{x - t}h\right) f(t) \diff t
+	= \int_\reals f(x - u h) K(u) \diff u. \label{eq-expected-kde}
+\end{align}
+We can already see the potential source of bias here:
+if the $-uh$ part were not there, we would have $\E f_n(x) = f(x)$ since $K$ integrates to one.
+However, since the shape of $f$ is unknown, we cannot simplify this expression further.
+To proceed, we need to make some additional assumptions about $f$ and $K$.
+
+\begin{assumption}[Differentiability of Density]\label{ass-differentiability-of-density}
+	The density function $f$ is in $\mathcal{C}^2$,
+	or at least twice continuously differentiable in a neighborhood of $x$.
+\end{assumption}
+
+\begin{remark}
+	\autoref{ass-differentiability-of-density} implies \autoref{ass-smoothness-of-density}.
+	It would be pretty hard to proceed without any differentiability assumption of $f$.
+\end{remark}
+
+\begin{remark}[Taylor Expansion]
+	With twice continuous differentiability, we can expand $f(x-uh)$ at $x$ and obtain
+	\begin{align}\label{eq-taylor-expansion}
+		f(x-uh) = f(x) - (hu) f'(x) + \frac12 (hu)^2 f''(x) + o(h^2u^2).
+	\end{align}
+	Let's be clearer about the term $o(h^2u^2)$ since we will have to integrate out $u$ later on.
+	The remainder term can be expressed as $h^2u^2r(h,u)$ where $r(h,u)\to0$ as $h\to0$ for all $u\in\reals$.
+	Since we wish the entire expression $h^2u^2r(h,u)$ to vanish under integration, we need to control for the term $u^2$.
+	This motivates us to put a second moment restriction on $K$.
+\end{remark}
+
+\begin{assumption}\label{ass-kernel-function}
+	The kernel function $K$ satisfies the following properties
+	\begin{enumerate}
+		\item
+			Integrates to one: $\int_\reals K(u)\diff u=1$.
+		\item
+			Symmetric: $K(u)=K(-u)$ $\forall u$.
+		\item
+			Bounded: $\exists M\in\reals$ such that $M>|K(u)|$ $\forall u$.
+		\item
+			Bounded second moment: $\mu_2(K)=\int u^2 K(u)<\infty$.
+		\item
+			$\nu_2(K)\coloneqq\int_\reals K(u)^2 \diff u < \infty$.
+	\end{enumerate}
+\end{assumption}
+
+\begin{remark}
+	Note that we never require \emph{differentiability} for the kernel.
+	This makes our choice of $K$ quite flexible.
+	In many applications, $K$ has bounded support (recall the uniform kernel),
+	this usually means that $K$ is not differentiable at the boundaries of its support.
+	An immediate implication of bounded support and boundedness is that both $\mu_2(K)$ and $\nu_2(K)$ are finite.
+\end{remark}
+
+\begin{remark}[$k$-th Order Kernel]
+	A kernel $K$ is said to be a $k$-th order kernel if it satisfies $\mu_j(K)\coloneqq\int u^j K(u)\diff u=0$ for $j\in\{1,...,k-1\}$.
+	Hence, any symmetric density is a second order kernel.
+	For a kernel to be of higher order, it cannot be a density.
+\end{remark}
+
+Now let's plug \eqref{eq-taylor-expansion} into \eqref{eq-expected-kde}:
+\begin{align}
+	\E f_n(x)
+	&=
+	\int_{\reals}
+	\Big[
+	f(x)
+	- (hu) f'(x)
+	+ \frac12 (hu)^2 f''(x)
+	+ h^2 u^2 r(h,u)
+	\Big]
+	K(u)
+	\diff u \nonumber\\
+	&=
+	f(x) - 0 + \frac12 h^2 f''(x) \mu_2(K) + \underbrace{h^2 \int_\reals r(h,u) u^2 K(u) \diff u}_{o(h^2)}. \label{eq-kde-bias}
+\end{align}
+The first term, as we reasoned earlier, is simply $f(x)$ since $K$ is a density;
+the second term vanishes since $K$ is a symmetric density;
+the third term integrates to some constant that is of order $O(h^2)$.
+The last term is $o(h^2)$ since the integral converges to zero as $h\to0$.
+\footnote{
+	Some care is needed to show that the integral converges to zero as $h\to0$.
+	Essentially, this is guaranteed by the assumptions that $f''$ is continuous	(in a neighborhood of $x$) and $K$ has finite second moment.
+	Continuity of $f''$ guarantees that for sufficiently small $h$, $|r(h,u)|<M$ for some $M>0$ for all $u\in\reals$.
+	Then, we have $|r(h,u)u^2 K(u)|<M|K(u)|u^2$, which is finite by the second moment assumption on $K$.
+	Lastly, we apply the dominated convergence theorem to exchange the limit and the integral.
+}
+This shows that the \gls*{kde} estimator is biased with bias of order $O(h^2)$.
+
+\begin{remark}[Why Second Order Expansion?]
+	If we stop expanding at the first order term in \eqref{eq-taylor-expansion},
+	we would have obtained that $\E f_n(x)=f(x) + o(h)$.
+	While true, this is not very informative since the first order term is annihilated by the symmetry of $K$.
+	We expand to the term that is not annihilated, which is the second order term.
+\end{remark}
+
+\begin{remark}[Smoother!]\label{rmk-smoother}
+	If we assume more smoothness on $f$ and more moments of $K$,
+	we can reduce the bias further by using higher-order expansions.
+	For example, if $f$ is four times continuously differentiable and $K$ is a fourth order kernel,
+	we can expand \eqref{eq-taylor-expansion} to the fourth order term and obtain
+	\begin{align*}
+		\E f_n(x)
+		=
+		f(x)
+		+ \frac1{4!} h^4 f^{(4)}(x) \mu_4(K)
+		+ o(h^4).
+	\end{align*}
+	This reduces the bias to order $O(h^{s})$ where $s$ is the order of the kernel used and the degree of smoothness of $f$.
+\end{remark}
+
+\subsubsection{Variance of \gls*{kde}}
+
+Similar to the discussion in \autoref{sec-bias-of-kde},
+consider the following derivation:
+\begin{align*}
+	\var f_n(x)
+	&= \frac1{n^2} \sum_{i=1}^{n} \var K_h(x - X_i) = \frac1n \var K_h(x - X_1) \\
+	&= \frac1n \left[
+		\E K_h(x - X_1)^2 - (\E K_h(x - X_1))^2
+	\right].
+\end{align*}
+The second term is simply $(\E f_n(x))^2$, which we have already studied in \autoref{sec-bias-of-kde}.
+And since $\E f_n(x)$ is $O(1)$ as it converges to $f(x)<\infty$ when $h\to0$,
+the term $(\E K_h(x - X_1))^2/n$ is $O(1/n)$.
+The first term can be computed as
+\begin{align*}
+	\frac1n\E K_h(x - X_1)^2
+	&= \frac1n\int_\reals K_h(x - t)^2 f(t) \diff t \\
+	&= \frac1{nh} \int_\reals f(x - uh) K(u)^2 \diff u \\
+	&= \frac1{nh} f(x) \int_\reals K(u)^2 \diff u + \underbrace{\frac1{nh} \int_\reals [f(x - uh) - f(x)] K(u)^2 \diff u}_{o(1/(nh))}.
+\end{align*}
+The remainder term is $o(1/(nh))$ by noting that the integral converges to zero as $h\to0$
+under continuity and boundedness of $f$ and that $\nu_2(K)<\infty$.
+Putting everything together, we have
+\begin{align*}
+	\var f_n(x)
+	= \frac1{n h} f(x) \nu_2(K) + o\left( \frac1{n h} \right) - O\left( \frac1n \right)
+	= \frac1{n h} f(x) \nu_2(K) + o\left( \frac1{n h} \right)
+\end{align*}
+since $1/(nh)$ dominates $1/n$ as $h\to0$.
+
+\subsubsection{Asymptotic Properties of \gls*{kde}}\label{sec-asymptotic-properties-of-kde}
+
+To discuss the asymptotic properties of $f_n(x)$, we need to specify how $h$ behaves as $n\to\infty$.
+Intuitively, as we collect more samples, we can afford to use a smaller bandwidth $h$ to get a more precise estimate of $f(x)$.
+However, if we shrink $h$ too quickly, the variance of $f_n(x)$ will blow up.
+From the previous two sections, we see that the bias is of order $O(h^2)$ while the standard deviation is of order $O(1/\sqrt{n h})$.
+Thus, as long as $h_n\to0$ and $n h_n\to\infty$ as $n\to\infty$,
+both bias and variance vanish.
+This immediately suggests that $f_n(x)$ is consistent for $f(x)$.
+
+\begin{theorem}\label{thm-consistency-of-kde}
+	If $h_n\to0$ and $n h_n\to\infty$ as $n\to\infty$,
+	we have $f_n(x) \pto f(x)$.
+	Furthermore, if we have $n h_n/\log n\to\infty$ as $n\to\infty$ and assume that $f$ is uniformly continuous,
+	then we have uniform consistency:
+	\begin{align*}
+		\sup_{x} |f_n(x) - f(x)| \asto 0.
+	\end{align*}
+\end{theorem}
+\begin{proof}[Proof of Pointwise Convergence]
+	We can show $f_n(x)\pto f(x)$ by showing that \eqref{eq-mse-of-kde} vanishes as $h_n\to0$ and $n h_n\to\infty$.
+	And since we derived the variance and bias terms in previous sections, the \gls*{mse} expands to
+	\begin{align*}
+		\text{\gls*{mse}}(f_n(x))
+		= \frac1{n h_n} f(x) \nu_2(K) + o\left( \frac1{n h_n} \right) + \left( \frac12 h_n^2 f''(x) \mu_2(K) + o(h_n^2) \right)^2,
+	\end{align*}
+	which converges to zero as $h_n\to0$ and $n h_n\to\infty$.
+	Proof for uniform consistency is more involved and omitted here.
+\end{proof}
+
+If we let $h_n=c n^{-b}$ for some constant $c>0$,
+we have consistency of $f_n(x)$ for any choice of $b\in(0,1)$.
+The natural question is then: what is the optimal choice of $b$?
+Let's consider the \gls*{mse} of $f_n(x)$.
+\begin{align}\label{eq-mse-of-kde}
+	\text{\gls*{mse}}(f_n(x))
+	\coloneqq \E\left[ (f_n(x) - f(x))^2 \right]
+	= \var f_n(x) + \text{Bias}(f_n(x))^2.
+\end{align}
+We need to strike a balance between bias and variance by controlling the rate at which $h$ shrinks.
+Since the bias is of order $O(h^2)$ and the variance is of order $O(1/(nh))$,
+we should choose $h$ such that
+\begin{align*}
+	(h^2)^2 \asymp \frac1{n h} \implies h \asymp n^{-1/5}.
+\end{align*}
+With this choice of $h$, we have that bias and standard deviation are both of order $O(n^{-2/5})$.
+It can be shown that $f_n(x)$ is asymptotically normal with optimal rate $n^{2/5}$ if we choose $h_n=c n^{-1/5}$.
+
+\begin{theorem}\label{thm-asymptotic-normality-of-kde}
+	If $h_n\to0$ and $n h_n\to\infty$ as $n\to\infty$,
+	then we have
+	\begin{align}\label{eq-asymptotic-normality-of-kde-mean}
+		\sqrt{n h_n} \left( f_n(x) - \E f_n(x) \right)
+		\dto
+		\mathcal{N}\left(0, f(x)\nu_2(K)\right).
+	\end{align}
+	Furthermore, if $h_n=c n^{-1/5}$ for some constant $c>0$, we have
+	\begin{align}\label{eq-asymptotic-normality-of-kde}
+		n^{2/5} \left( f_n(x) - f(x) \right)
+		\dto
+		\mathcal{N}\left(
+			\frac12 c^2 f''(x) \mu_2(K),
+			\frac1{c} f(x) \nu_2(K)
+		\right).
+	\end{align}
+\end{theorem}
+
+\begin{remark}[Heuristic Derivation of Asymptotic Normality]
+	\autoref{eq-asymptotic-normality-of-kde-mean} of \autoref{thm-asymptotic-normality-of-kde} can be shown using a variant of \gls*{clt}.
+	Here is an incomplete,\footnote{
+	The following derivation first takes $n\to\infty$ while holding $h$ fixed and then lets $h_n\to0$.
+	However, the correct asymptotic regime requires that $h_n \to 0$ and $n h_n\to\infty$ simultaneously.
+	The sequential argument is valid only if the normal approximation obtained for fixed $h$ holds uniformly over small bandwidths,
+	which amounts to justifying an interchange of limits.
+	This uniformity is ensured by verifying a Lyapunov (or Lindeberg) condition for the resulting triangular array.
+	Assuming that the kernel $K$ is bounded provides a sufficient condition for establishing the Lyapunov condition,
+	though weaker moment conditions may also suffice.
+	}
+	but demonstrative derivation:
+	Notice that \gls*{kde} is an average of \gls*{iid} random variables $\{K_{h}(x - X_i)\}_{i=1}^{n}$ if we hold $h$ fixed.
+	Thus, Lindeberg-L\'evy \gls*{clt} applies and we have
+	\begin{align*}
+		\sqrt{n} \left( f_n(x) - \E f_n(x) \right)
+		\dto
+		\mathcal{N}\left(0, \var K_{h}(x - X_1)\right).
+	\end{align*}
+	Multiply both sides by $\sqrt{h}$ and let $h\to0$ and we obtain \eqref{eq-asymptotic-normality-of-kde-mean}.
+	Expand out the term $\E f_n(x)$ using the result from \autoref{sec-bias-of-kde},
+	we have
+	\begin{align}\label{eq-asymptotic-normality-of-kde-mean-expanded}
+		\sqrt{n h_n} \left( f_n(x) - f(x) - \frac12 h_n^2 f''(x) \mu_2(K) + o(h_n^2) \right)
+		\dto
+		\mathcal{N}\left(0, f(x)\nu_2(K)\right).
+	\end{align}
+	By choosing $h_n=c n^{-b}$ with $b=1/5$, we obtain the desired result.
+\end{remark}
+
+% \begin{remark}[Consistency]
+% 	Note that having asymptotic bias does not mean that $f_n(x)$ is inconsistent.
+% 	As long as $h_n\to0$ and $n h_n\to\infty$ as $n\to\infty$,
+% 	the bias and variance of $f_n(x)$ both vanish,
+% 	which implies that $f_n(x)$ is consistent for $f(x)$.
+% 	If we choose $h_n=c n^{-b}$, then as long as $b\in(0,1)$,
+% 	we have consistency.
+% 	In fact, we have the following stronger result.
+% \end{remark}
+
+\begin{remark}[Undersmoothing and Inference]
+	Observe \eqref{eq-asymptotic-normality-of-kde-mean-expanded} again.
+	By choosing $b\in(0,1/5)$, the bias term explodes as $n\to\infty$, breaking asymptotic normality.
+	However, by choosing $b\in(1/5,1)$, the bias term vanishes as $n\to\infty$.
+	This is known as \emph{undersmoothing}.
+	Recall that bandwidth $h$ controls the amount of smoothing applied to \gls*{kde}, see \autoref{rmk-what-is-bandwidth}.
+	While undersmoothing eliminates the bias,
+	the cost is that the rate of convergence slows down to $\sqrt{n h_n}\asymp n^{-(1-b)/2}$.
+	Nevertheless, if we want to construct confidence intervals for $f(x)$ without worrying about bias correction,
+	undersmoothing is a simple way to do so:
+	\begin{align*}
+		\frac
+		{ \sqrt{n h_n} \left( f_n(x) - f(x) \right) }
+		{ \sqrt{f_n(x) \nu_2(K)} }
+		\dto
+		\mathcal{N}(0,1)
+		\quad\text{for}\quad
+		b\in(1/5,1).
+	\end{align*}
+\end{remark}
+
+\begin{remark}[Rate of Convergence]\label{rmk-rate-of-convergence-of-kde}
+	We see that the optimal rate of convergence for \gls*{kde} is $n^{2/5}$,
+	which is slower than the parametric rate of $n^{1/2}$.
+	We can increase the rate of convergence if we know that $f$ is smoother.
+	Recall from \autoref{rmk-smoother} that if $f$ is $s$-times continuously differentiable and we use a $s$-th order kernel,
+	the bias reduces to order $O(h^s)$.
+	Following the same logic as before, we can balance the bias and variance to obtain the optimal bandwidth as
+	\begin{align*}
+		h \asymp n^{-1/(2s+1)},
+	\end{align*}
+	which yields the optimal rate of convergence as
+	\footnote{
+	The notation $X_n = O_p(a_n)$ means that for any $\epsilon>0$,
+	there exists a constant $M_\epsilon>0$ and an integer $N_\epsilon>0$ such that
+	$\Pr\{|X_n/a_n| > M_\epsilon\} < \epsilon$ for all $n\ge N_\epsilon$.
+	For $\{X_n\}$ whose variance exists,
+	$\var(X_n) = O(a_n^2)$ implies $X_n=O_p(a_n)$.
+	}
+	\begin{align*}
+		f_n(x) - f(x) = O_p\left(\frac1{\sqrt{nh}} + h^2\right) = O_p\left( n^{-s/(2s+1)} \right).
+	\end{align*}
+	Note that the rate approaches the parametric rate of $n^{1/2}$ as $s\to\infty$.
+	However, in practice, using very high-order kernels is not that common.
+\end{remark}
+
+\subsection{Bandwidth Selection}\label{sec-bandwidth-selection}
+
+So far we have said nothing about how to choose the bandwidth $h$ in practice.
+Although we have the optimal rate for $h_n$, we still need to choose the constant $c$.
+One way to choose $c$ is to minimize the \gls*{imse},
+assuming $f''\in L^2(\reals)$ and that we can exchange the order of the integrations:
+\begin{align*}
+	\text{\gls*{imse}}(h)
+	&\coloneqq \E\left[ \int_\reals (f_n(x) - f(x))^2 \diff x \right] \\
+	&= \int_\reals \var f_n(x) \diff x + \int_\reals (\E f_n(x)-f(x))^2 \diff x \\
+	&= \frac1{n h} \nu_2(K) + \frac14 h^4 \mu_2(K)^2 \int_\reals f''(x)^2 \diff x + o\left( \frac1{n h} \right) + o(h^4).
+\end{align*}
+Assuming $h_n=c n^{-1/5}$, we have
+\begin{align*}
+	\text{\gls*{imse}}(h_n)
+	&=  n^{-4/5} \left[\frac1c \nu_2(K) + \frac14 c^4 \mu_2(K)^2 \int_\reals f''(x)^2 \diff x\right] + o(n^{-4/5}).
+\end{align*}
+Minimizing the leading term with respect to $c$ yields
+\begin{align*}
+	c_\text{opt}
+	= \left( \frac{\nu_2(K)}{\mu_2(K)^2 \int_\reals f''(x)^2 \diff x} \right)^{1/5}.
+\end{align*}
+The problem is that the expression involves the second derivative of the unknown density $f$.
+This leads to two common approaches to estimating $c_\text{opt}$.
+
+\subsubsection{Silverman's Rule of Thumb}
+
+If we assume that $f$ is Gaussian with variance $\sigma^2$,
+we have $\int_\reals f''(x)^2 \diff x = 3/(8\sqrt{\pi}\sigma^5)$.
+Hence, we have
+\begin{align*}
+	c_\text{opt}
+	= \sigma \left( \frac{ 8\sqrt{\pi} \nu_2(K)}{3 \mu_2(K)^2} \right)^{1/5}
+	\approx 1.364 \sigma \left( \frac{ \nu_2(K)}{\mu_2(K)^2} \right)^{1/5}.
+\end{align*}
+We can simply plug in the sample standard deviation $\hat{\sigma}$ and the chosen kernel $K$ to get an estimate of $c_\text{opt}$.
+If we further assume that $K$ is the standard Gaussian kernel,
+we obtain Silverman's rule of thumb.
+
+\begin{definition}[Silverman's Rule of Thumb]\label{def-silvermans-rule-of-thumb}
+	\emph{Silverman's rule of thumb} for bandwidth selection in \gls*{kde} is given by
+	\begin{align*}
+		h_n = 1.06 \hat{\sigma} n^{-1/5},
+	\end{align*}
+	where $\hat{\sigma}$ is the sample standard deviation of the observed data.
+\end{definition}
+
+\subsubsection{Plug-in Method}\label{sec-plug-in-method}
+
+Instead of assuming a parametric form for $f$,
+we can estimate $f''(x)^2$ nonparametrically.
+First, use \gls*{kde} to estimate $f''$; for example, one can use
+\begin{align*}
+	\hat{f}''(x)
+	= \frac1{n \tilde{h}^3} \sum_{i=1}^{n} K''( x - X_i )
+\end{align*}
+where $\tilde{h}$ is a pilot bandwidth, which can be chosen using Silverman's rule of thumb.
+(or another plug-in estimate).
+Then, estimate $\int_\reals f''(x)^2 \diff x$ and plug it into the expression for $c_\text{opt}$.
+This is the most common method for bandwidth selection for \gls*{kde} in practice.
+
+\subsubsection{\glsentrylong{cv}}
+
+Another popular method for bandwidth selection is \gls*{cv}.
+Define the \gls*{cv} criterion as the part of \gls*{imse} that depends on $h$ and disregards the ``mean'':
+\begin{align*}
+	\text{\gls*{cv}}(h)
+	&\coloneqq \int_\reals f_n(x)^2 \diff x - 2 \int_\reals f_n(x) f(x) \diff x.
+\end{align*}
+The first term is computable given $f_n$ using numerical integration techniques, for example.
+The second term can be estimated using leave-one-out \gls*{kde}:
+\begin{align*}
+	\int_\reals f_n(x) f(x) \diff x
+	\approx \frac1n \sum_{i=1}^{n} f_{-i,n}(X_i),
+\end{align*}
+where $f_{-i,n}$ denotes the \gls*{kde} constructed without using the $i$-th observation.
+Then, we simply choose $h$ to minimize the \gls*{cv} criterion.
+However, in practice, this method is less popular due to its computational cost.
+The performance of \gls*{cv} is often inferior because it does not leverage the exact form of the bias,
+and is more sensitive to noise in finite samples.
+
+\subsection{High-Dimensional \gls*{kde}}
+
+When $X$ is $d$-dimensional, \gls*{kde} generalizes to
+\begin{align}\label{eq-multivariate-kde}
+	f_n(x)
+	=
+	\frac1{n h^d} \sum_{i=1}^{n} K\left(\frac{x - X_i}{h}\right),
+\end{align}
+where $K$ is a density on $\reals^d$.
+A common choice is a product kernel $K(u)=\prod_{\ell=1}^{d} K_1(u_\ell)$ with a univariate kernel $K_1$.
+Properties of high-dimensional \gls*{kde} are similar to the univariate case,
+but the dimensionality $d$ affects the rates of convergence.
+
+\begin{remark}
+	Similar to \autoref{rmk-kernel-function},
+	a high-dimensional \gls*{kde} also produces a valid density function.
+Suppose we are estimating a two-dimensional density of $(X_1,X_2)$ using a product kernel $K(u_1)K(u_2)$,
+	we have
+	\begin{align*}
+		\int_{\reals^2} f_n(x_1,x_2) \diff x_1 \diff x_2
+		&=
+		\frac1{n h^2} \sum_{i=1}^{n} \int_{\reals^2} K\left(\frac{x_1 - X_{i,1}}{h}\right) K\left(\frac{x_2 - X_{i,2}}{h}\right) \diff x_1 \diff x_2 \\
+		&=
+		\frac1{n} \sum_{i=1}^{n}
+		\underbrace{\int_{\reals} K_h\left(x_1 - X_{i,1}\right) \diff x_1}_{=1}
+		\underbrace{\int_{\reals} K_h\left(x_2 - X_{i,2}\right) \diff x_2}_{=1}
+		= 1.
+	\end{align*}
+\end{remark}
+
+\begin{remark}
+	If $K$ is not chosen to be a product kernel,
+	the bandwidth $h$ should be replaced by a bandwidth matrix $H$.
+	The \gls*{kde} then becomes
+	\begin{align*}
+		f_n(x)
+		=
+		\frac1{n |H|} \sum_{i=1}^{n} K\left( H\inv (x - X_i) \right).
+	\end{align*}
+	Note that by choosing $H=h I_d$ where $I_d$ is the $d$-dimensional identity matrix,
+	we recover \eqref{eq-multivariate-kde} with a general kernel $K$.
+\end{remark}
+
+\begin{remark}[Curse of Dimensionality]
+	Under the same assumption that $f$ is twice continuously differentiable,
+	we can use the same logic as in the univariate case to find the rate of bias and variance.
+	It turns out that the bias is still of order $O(h^2)$,
+	but the variance is now of order $O(1/(n h^d))$.
+	Balancing the two terms yields the optimal bandwidth as
+	\begin{align*}
+		h^2
+		\asymp \frac1{n h^d}
+		\implies h \asymp n^{-1/(4+d)},
+	\end{align*}
+	which gives the optimal rate of convergence as
+	\begin{align*}
+		f_n(x) - f(x) = O_p\left(\frac1{\sqrt{n h}}+h^2\right) = O_p\left(n^{-2/(4+d)}\right).
+	\end{align*}
+	Note that the optimal rate worsens as $d$ increases.
+	This is known as the \emph{curse of dimensionality}.
+	And similar to \autoref{rmk-rate-of-convergence-of-kde},
+	we can try to remedy this by assuming that $f$ is $s$-times continuously differentiable,
+	which yields the optimal rate of $n^{-s/(2s+d)}$.
+	However, the dependence on $d$ remains.
+\end{remark}
+
+\section{Nonparametric Mean Regression}
+
+Let $\{(Y_i,X_i)\}_{i=1}^{n}$ be \gls*{iid} draws with $X_i$ and $Y_i$ being real-valued.
+We are interested in the conditional mean function
+\begin{align}\label{eq-conditional-mean-function}
+	g(x) \coloneqq \E[Y \given X=x]
+	= f_X(x)\inv \int_\reals y f_{X,Y}(x,y) \diff y,
+\end{align}
+where $f_X$ and $f_{X,Y}$ denote the marginal density of $X$ and the joint density of $(X,Y)$, respectively.
+In linear regression, we simply assume that $g(x)=\beta x$ for some unknown scalar $\beta$.
+However, this assumption might be too restrictive for some applications.
+We want to be fully agnostic about the form of $g(x)$ and estimate \eqref{eq-conditional-mean-function} directly.
+
+\subsection{\glsentrylong{nw} Estimator}
+
+An obvious thing to do is to plug in \gls*{kde} estimates for the unknown densities in \eqref{eq-conditional-mean-function}:
+\begin{align*}
+	f_{X,n}(x)
+	&=
+	\frac1{n} \sum_{i=1}^{n} K_h(x - X_i)
+	\quad\text{and}\quad
+	f_{X,Y,n}(x,y)
+	=
+	\frac1{n} \sum_{i=1}^{n} K_h(x - X_i) K_h(y - Y_i).
+\end{align*}
+Consider the numerator of $g(x)$, with $f_{X,Y}$ replaced by $f_{X,Y,n}$:
+\begin{align*}
+	\int_\reals y f_{X,Y,n}(x,y) \diff y
+	=
+	\frac1{n} \sum_{i=1}^{n} K_h(x - X_i) \int_\reals y K_h(y - Y_i) \diff y
+	=
+	\frac1{n} \sum_{i=1}^{n} Y_i K_h(x - X_i).
+\end{align*}
+Putting things together, we obtain the \glsentrylong{nw} estimator.
+
+\begin{definition}[\gls*{nw} Kernel Estimator]\label{def-nadaraya-watson}
+	The \emph{\glsentrylong{nw} kernel estimator} for the conditional mean function $g(x)$ is defined as
+	\begin{align*}
+		g_n(x)
+		=
+		\left(\sum_{i=1}^{n} K_h(x - X_i)\right)\inv
+		\sum_{i=1}^{n} Y_i K_h(x - X_i).
+	\end{align*}
+\end{definition}
+
+\begin{remark}
+	Notice that the \gls*{nw} estimator can be written as a weighted average of the observed responses $\{Y_i\}_{i=1}^{n}$,
+	where the weights depend on how close $X_i$ is to $x$ via the kernel function $K$.
+	That is, we can write
+	\begin{align*}
+		g_n(x)
+		=
+		\sum_{i=1}^{n} w_{i,n}(x) Y_i,
+		\quad\text{where}\quad
+		w_{i,n}(x)
+		=
+		\frac{K_h(x - X_i)}{\sum_{j=1}^{n} K_h(x - X_j)}.
+	\end{align*}
+\end{remark}
+
+\subsubsection{Asymptotics of \gls*{nw} Estimator}
+
+Let's consider the asymptotic properties of $g_n(x)$.
+The conclusions we drew for KDE continue to hold here.
+With suitable choices of $h_n$, it is consistent, asymptotically normal, and biased without undersmoothing.
+Consistency is straightforward to establish since $g_n(x)$ is a ratio of two consistent estimators.
+Here we will show \gls*{nw}'s asymptotic normality using the \nameref{thm-delta-method}.
+
+\begin{theorem}[Delta Method]\label{thm-delta-method}
+	Let $\{Z_n\}$ be a sequence of random vectors of dimension $k$
+	and $\theta_n$ be a sequence of deterministic vectors with the same dimension and $\theta_n\to\theta_0$.
+	Suppose that
+	\begin{align*}
+		\sqrt{n} (Z_n - \theta_n) \dto \mathcal{N}(0, \Sigma)
+	\end{align*}
+	for some positive semidefinite matrix $\Sigma\in\reals^{k\times k}$.
+	Let $m:\reals^k\to\reals$ be a function that is continuously differentiable at $\theta_0$.
+	Then, we have
+	\begin{align*}
+		\sqrt{n} \left( m(Z_n) - m(\theta_n) \right)
+		\dto
+		\mathcal{N}\left( 0, \nabla m(\theta_0)\T \Sigma \nabla m(\theta_0) \right).
+	\end{align*}
+\end{theorem}
+\begin{proof}
+	By mean value theorem, there exists $\tilde\theta_n$ between $Z_n$ and $\theta_n$ such that
+	\begin{align*}
+		\sqrt{n} (m(Z_n) - m(\theta_n)) = \nabla m(\tilde\theta_n)\T \sqrt{n}(Z_n - \theta_n).
+	\end{align*}
+	Since $\sqrt{n}(Z_n-\theta_n)=O_p(1)$, we have $Z_n\pto\theta_n$ and thus $\tilde\theta_n \pto \theta_0$.
+	By the continuous mapping theorem, we have $\nabla m(\tilde\theta_n)\pto\nabla m(\theta_0)$.
+	By Slutsky's theorem, we have the desired result.
+\end{proof}
+
+\begin{remark}
+	The \nameref{thm-delta-method} provided here is slightly more general than the usual statement.
+	In the usual statement, where $\theta_n=\theta_0$ for all $n$, is a special case of this version.
+\end{remark}
+
+Let's write the \gls*{nw} estimator as
+\begin{align*}
+	g_n(x) = \frac{A_n(x)}{f_n(x)}
+	\quad\text{where}\quad
+	\begin{aligned}
+		A_n(x) &= \frac1{n} \sum_{i=1}^{n} Y_i K_h(x - X_i), \\
+		f_n(x) &= \frac1{n} \sum_{i=1}^{n} K_h(x - X_i).
+	\end{aligned}
+\end{align*}
+The $f_n$ part we have already analyzed in previous sections.
+The term $A_n(x)$ can be analyzed using similar techniques we used for $f_n(x)$ in \autoref{sec-properties-of-kde}.
+First, we have expectation as
+\begin{align*}
+	\E A_n(x)
+	% &= \E[Y_i K_h(x - X_i)] \\
+	&= \E[g(X_i) K_h(x - X_i)] \\
+	&= \int_\reals g(x+uh) f_X(x+uh) K(u) \diff u \\
+	&= g(x) f_X(x) + \frac12 h^2 \mu_2(K) (gf_X)''(x) + o(h^2).
+\end{align*}
+Similarly, we have variance as
+\begin{align*}
+	\var A_n(x)
+	&= \frac1{n} \var(Y_i K_h(x - X_i)) \\
+	&= \frac1{n} \Big( \E[\E(Y_i^2 \given X_i) K_h(x - X_i)^2] - O(1) \Big) \\
+	&= \frac1{n h} \E[Y_i^2 \given X_i=x] f_X(x) \nu_2(K) + o\left( \frac1{n h} \right).
+\end{align*}
+Using arguments similar to those in \autoref{thm-asymptotic-normality-of-kde},
+we have joint asymptotic normality of $A_n(x)$ and $f_n(x)$ as
+\begin{gather*}
+	\sqrt{n h_n}
+	\begin{pmatrix}
+		A_n(x) - \E A_n(x) \\
+		f_n(x) - \E f_n(x)
+	\end{pmatrix}
+	\dto
+	\mathcal{N}
+	\left(
+	0,
+	\Sigma
+	\right) \\
+	\shortintertext{where}
+	\Sigma
+	=
+	\nu_2(K) f_X(x)
+	\begin{bmatrix}
+		\E[Y^2 \given X=x] & g(x) \\
+		g(x) & 1
+	\end{bmatrix}.
+\end{gather*}
+The diagonal terms of $\Sigma$ are straightforward plug-ins from the variance calculations;
+the off-diagonal terms are given by
+\begin{align*}
+	\cov(A_n(x), f_n(x))
+	&= \frac1{n h} g(x) f_X(x) \nu_2(K) + o\left( \frac1{n h} \right).
+\end{align*}
+Applying the \autoref{thm-delta-method} with $m(z)=z_1/z_2$,
+we have
+\begin{align*}
+	\sqrt{n h_n} \left( g_n(x) - \frac{\E A_n(x)}{\E f_n(x)} \right)
+	\dto
+	\mathcal{N}
+	\left(
+	0,
+	\frac{\var(Y_i\given X_i=x)\nu_2(K)}{f_X(x)}
+	\right).
+\end{align*}
+Lastly, we expand $\E A_n(x)/\E f_n(x)$ using the bias results from \autoref{sec-bias-of-kde}
+to obtain the asymptotic distribution of $g_n(x)$:
+\begin{align}\label{eq-asymptotic-bias-of-nw}
+	\frac{\E A_n(x)}{\E f_n(x)} - 
+	g(x)
+	=
+	\frac12 h_n^2 \mu_2(K)
+	\left(g''(x) + 2 g'(x) \frac{f_X'(x)}{f_X(x)}\right)
+	+ o(h_n^2).
+\end{align}
+And once again, we can see that by choosing $h_n=c n^{-1/5}$,
+we have asymptotic normality with bias.
+With undersmoothing, we can eliminate the bias term.
+
+\subsection{Local Polynomial Estimators}
+
+Another way to estimate $g(x)$ is to regress $Y_i$ on $X_i$ locally around $x$.
+Conceptually, we want to use the samples $(Y_i,X_i)$ for which $X_i$ is close to $x$ to fit our regression model.
+However, instead of simply discarding samples that are far away from $x$,
+we can use a kernel function to assign weights to each observation based on its distance from $x$.
+This leads to the idea of \emph{local regression}.
+The most common type of local regression is the local polynomial regression.
+
+\begin{definition}[Local Polynomial Estimator]\label{def-local-linear-estimator}
+	A \emph{local polynomial estimator} of order $p$ for the conditional mean function $g(x)$
+	is defined as the solution to the following weighted least squares problem:
+	\begin{align*}
+		\hat{\beta}(x)
+		=
+		\arg\min_{\beta\in\reals^{p+1}}
+		\frac1n \sum_{i=1}^{n}
+		\left[ Y_i - \sum_{j=0}^{p} \beta_j (X_i - x)^j \right]^2 K_h(x - X_i),
+	\end{align*}
+	and sets $g_n(x)=\hat{\beta}_0(x)$, i.e., the estimated intercept.
+\end{definition}
+
+\begin{remark}[\gls*{nw} is the Local Constant Estimator]
+	The \gls*{nw} estimator is the solution to a locally weighted least squares problem, i.e.,
+	\begin{align*}
+		g_n(x)
+		=
+		\arg\min_{a}
+		\frac1n \sum_{i=1}^{n} \left(Y_i - a\right)^2 K_h(x - X_i).
+	\end{align*}
+	Therefore, the \gls*{nw} estimator is also known as a \emph{local constant} estimator.
+\end{remark}
+
+\begin{remark}[Local Linear Estimator]
+	The most common choice of local polynomial estimator is the local linear estimator with $p=1$.
+	That is, we solve for
+	\begin{align*}
+		(a_n(x),b_n(x))
+		=
+		\arg\min_{a,b}
+		\frac1n \sum_{i=1}^{n}
+		\left[ Y_i - a - b(X_i - x) \right]^2 K_h(x - X_i),
+	\end{align*}
+	where $a_n(x)$ estimates $g(x)$ and $b_n(x)$ estimates $g'(x)$,
+	analogous to intercept and slope in linear regression.
+	The local linear regression is a first-order Taylor approximation to the conditional mean,
+	so the slope coefficient is constructed to estimate the derivative.
+\end{remark}
+
+\begin{remark}[Properties of Local Linear Estimator]\label{rmk-properties-of-local-linear-estimator}
+	Under suitable regularity conditions,
+	the local linear estimator is consistent for $g(x)$ with the same pointwise convergence rate $n^{-2/5}$ as in \gls*{kde} and \gls*{nw}.
+	The main advantage of the local linear estimator over \gls*{nw} is that it reduces boundary bias.
+	To see this, we can calculate the bias of the local linear estimator.
+	The local linear estimator $a_n(x)$ has the closed-form solution
+	\begin{align*}
+		a_n(x)
+		&=
+		\frac{S_{n,2}(x) T_{n,0}(x) - S_{n,1}(x) T_{n,1}(x)}
+		{S_{n,0}(x) S_{n,2}(x) - S_{n,1}(x)^2}
+		\shortintertext{where}
+		S_{n,j}(x)
+		&=
+		\frac1n \sum_{i=1}^{n} (X_i - x)^j K_h(x - X_i), \\
+		T_{n,j}(x)
+		&=
+		\frac1n \sum_{i=1}^{n} Y_i (X_i - x)^j K_h(x - X_i).
+	\end{align*}
+	After some tedious algebra with the tricks we've used before,
+	for interior $x$, we can show that the asymptotic bias is
+	\begin{align*}
+		\frac12 h_n^2 \mu_2(K) g''(x) + o(h_n^2).
+	\end{align*}
+	Compare this to the asymptotic bias of \gls*{nw} in \eqref{eq-asymptotic-bias-of-nw},
+	notice that the leading bias does not involve $f_X'(x)$.
+	This makes the local linear estimator less sensitive to the distribution of $X$ near the boundary of its support.
+	% Moreover, unlike \gls*{nw}, local linear maintains an $O(h_n^2)$ bias rate near the boundary, where \gls*{nw} typically has $O(h_n)$ bias.
+\end{remark}
+
+\begin{remark}[Estimating Derivatives and Design Adaptiveness]
+	Local polynomial regression can be used to estimate derivatives of the conditional mean function.
+	Specifically, to estimate the $r$-th derivative $g^{(r)}(x)$, one fits a local polynomial of degree
+	$p \ge r+1$ and uses the coefficient $\hat\beta_r(x)$, up to the usual factorial scaling.
+	Using a polynomial of degree $p=r$ generally leads to suboptimal bias.
+	As we have seen in the case of \gls*{nw} and local linear estimation,
+	both estimators for $g(x)$, i.e., the zeroth derivative, have the same rate of convergence,
+	but the local linear estimator has a nicer form of bias as it does not depend on the density of $X$.
+	This property is known as \emph{design-adaptiveness},
+	meaning that the bias does not depend on the \emph{design} density $f_X$.
+\end{remark}
+
+\begin{remark}[Weighted Least Squares]
+	Local polynomial estimation can be viewed as a weighted least squares problem.
+	That is, once $x$ is fixed,
+	$\hat\beta(x)$ has the closed-form solution
+	\begin{align*}
+		\hat\beta(x)
+		=
+		\left( \XX\T \WW \XX \right)\inv \XX\T \WW \mathbf{y}
+	\end{align*}
+	where $\yy=(Y_1,...,Y_n)\T$,
+	$\XX=[(X_i-x)^j]_{i\in\{1,...,n\},j\in\{0,...,p\}}$ is the design matrix with rows being the polynomial basis evaluated at $X_i$,
+	and $\WW=\diag(\{K_h(X_i-x)\}_{i\in\{1,...,n\}})$ is the weight matrix.
+	This makes calculating the local polynomial estimator straightforward using standard linear algebra routines.
+\end{remark}
+
+\begin{remark}[What to Choose?]
+	Among the nonparametric regression methods, which one should we use?
+	Typically, local linear estimation reduces boundary bias and has better theoretical properties compared to \gls*{nw},
+	hence, we tend to favor local linear estimation in practice.
+	Nevertheless, there are many other nonparametric regression methods.
+	For those of you who use Stata, you might have encountered the \texttt{lowess} command,
+	which implements a variant of local linear/constant estimation that is more robust to outliers.
+\end{remark}
+
+\subsection{Bandwidth Selection}
+
+Bandwidth selection for regression commonly uses \gls*{cv}.
+Let $g_{n,-i}(x)$ denote the leave-one-out NW estimator (the $i$-th observation removed).
+Then a typical criterion is
+\begin{align}\label{eq-leave-one-out-cv}
+	\text{CV}(h)
+	=
+	\frac1n \sum_{i=1}^{n} w(X_i) \left[ Y_i - g_{n,-i}(X_i) \right]^2,
+\end{align}
+where $w(x)$ is a predetermined weight function (often set to one).
+The leave-one-out estimator discourages choosing bandwidths that are too small.
+However, the leave-one-out estimator can be computationally expensive.
+An alternative is to use $K$-fold.
+
+\begin{definition}[$K$-fold \glsentrylong{cv}]\label{def-k-fold}
+	\emph{$K$-fold \glsentrylong{cv}} splits the data into $K$ roughly equal-sized folds $\{\mathcal{I}_k\}_{k=1}^{K}$.
+	For each fold $\mathcal{I}_k$, let $g_{n,-k}(x)$ denote the estimator constructed
+	using all observations except those in $\mathcal{I}_k$.
+	Then, the $K$-fold \gls*{cv} criterion is defined as
+	\begin{align}\label{eq-k-fold-cv}
+		\text{CV}_K(h)
+		=
+		\frac1n \sum_{k=1}^{K} \sum_{i\in \mathcal{I}_k} w(X_i) \left[ Y_i - g_{n,-k}(X_i) \right]^2.
+	\end{align}
+\end{definition}
+
+\begin{remark}
+	Compare \eqref{eq-leave-one-out-cv} and \eqref{eq-k-fold-cv},
+	we can see that leave-one-out \gls*{cv} is a special case of $K$-fold \gls*{cv} with $K=n$.
+	In practice, $K$ is often chosen to be not too large to reduce computation time.
+\end{remark}
+
+\begin{remark}[Bandwidth Selection for Local Linear Estimation]
+	For local linear estimation,
+	bandwidth selection is often done using the plug-in method similar to that for \gls*{kde}.
+	As we've seen in \autoref{rmk-properties-of-local-linear-estimator},
+	the bias term is quite simple and $g''(x)$ is the sole unknown quantity.
+	In \autoref{sec-bandwidth-selection}, we've shown that the \gls*{imse} involves the bias-variance trade-off.
+	The asymptotic variance of the local linear estimator is the same as that of \gls*{nw} at interior points.
+	This allows us to use the plug-in method as described in \autoref{sec-plug-in-method}.
+\end{remark}
+
+\section*{Acronyms}
+\printglossaries
+
+\end{document}

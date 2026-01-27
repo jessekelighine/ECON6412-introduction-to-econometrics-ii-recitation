@@ -1,7 +1,7 @@
 # LaTeX Makefile
 
 MAIN := main
-NAME := nonparametrics
+NAME := $(shell dirname $(MAIN).tex | realpath | xargs -n1 basename)
 TEX_FILES := settings.sty
 
 .PHONY: all clean

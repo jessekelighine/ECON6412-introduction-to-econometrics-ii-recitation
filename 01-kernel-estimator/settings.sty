@@ -78,6 +78,10 @@ citecolor=myblue}
 %-----------------------------------------------------------------------------%
 \newcommand{\one}{\mathbf{1}}
 \newcommand{\reals}{\mathbb{R}}
+\newcommand{\yy}{\mathbf y}
+\newcommand{\XX}{\mathbf X}
+\newcommand{\WW}{\mathbf W}
+\DeclareMathOperator{\diag}{diag}
 %-----------------------------------------------------------------------------%
 %%% Calculus %%%
 \newcommand{\diff}[2][\mathrm{d}]{\mathop{}\!{#1}{#2}}
@@ -101,7 +105,7 @@ citecolor=myblue}
 \newcommand{\dto}[1][]{\overset{#1}{\leadsto}}
 \newcommand{\given}[1][]{\mathpunct{}#1|\mathpunct{}}
 %-----------------------------------------------------------------------------%
-\newcommand{\Tsymb}{\mkern-1.5mu\mathsf{T}}
+\newcommand{\Tsymb}{\prime}
 \newcommand{\T}{^{\Tsymb}}
 \newcommand{\inv}{^{-1}}
 %-----------------------------------------------------------------------------%
@@ -166,4 +170,6 @@ colback=#1!5,borderline west={3pt}{0pt}{#1}}}
 \newacronym{mse}{MSE}{Mean Squared Error}
 \newacronym{imse}{IMSE}{Integrated Mean Squared Error}
 \newacronym{clt}{CLT}{Central Limit Theorem}
+\newacronym{cv}{CV}{Cross Validation}
+\newacronym{nw}{NW}{Nadaraya-Watson}
 %-----------------------------------------------------------------------------%
