@@ -127,13 +127,15 @@ However, since the shape of $f$ is unknown, we cannot simplify this expression f
 To proceed, we need to make some additional assumptions about $f$ and $K$.
 
 \begin{assumption}[Differentiability of Density]\label{ass-differentiability-of-density}
-	The density function $f$ is in $\mathcal{C}^2$,
-	or at least twice continuously differentiable in a neighborhood of $x$.
+	The density function $f$ is $\mathcal{C}^2$, i.e., twice continuously differentiable.
+	Also, assume that $f$ is bounded.
 \end{assumption}
 
 \begin{remark}
-	\autoref{ass-differentiability-of-density} implies \autoref{ass-smoothness-of-density}.
+	Differentiability in \autoref{ass-differentiability-of-density} implies \autoref{ass-smoothness-of-density}.
 	It would be pretty hard to proceed without any differentiability assumption of $f$.
+	% The uniform boundedness of $f''$ is needed as a regularity condition,
+	% we will comment on this later.
 \end{remark}
 
 \begin{remark}[Taylor Expansion]
@@ -157,7 +159,7 @@ To proceed, we need to make some additional assumptions about $f$ and $K$.
 		\item
 			Bounded: $\exists M\in\reals$ such that $M>|K(u)|$ $\forall u$.
 		\item
-			Bounded second moment: $\mu_2(K)=\int u^2 K(u)<\infty$.
+			Bounded second moment: $\mu_2(K)=\int u^2 K(u)\diff u<\infty$.
 		\item
 			$\nu_2(K)\coloneqq\int_\reals K(u)^2 \diff u < \infty$.
 	\end{enumerate}
@@ -166,15 +168,25 @@ To proceed, we need to make some additional assumptions about $f$ and $K$.
 \begin{remark}
 	Note that we never require \emph{differentiability} for the kernel.
 	This makes our choice of $K$ quite flexible.
-	In many applications, $K$ has bounded support (recall the uniform kernel),
+	In most applications, $K$ has bounded support (recall the uniform kernel),
 	this usually means that $K$ is not differentiable at the boundaries of its support.
-	An immediate implication of bounded support and boundedness is that both $\mu_2(K)$ and $\nu_2(K)$ are finite.
 \end{remark}
+
+% \begin{remark}[Bounded Support of $K$]
+% 	In most applications, a kernel with bounded support is chosen.
+% 	If the kernel function $K$ is chosen to have bounded support,
+% 	then we can drop the uniform boundedness assumption on $f''$ in \autoref{ass-differentiability-of-density}.
+% 	This is because with bounded support,
+% 	we can ignore the behavior of $f''$ far away from $x$.
+% 	See \autoref{fn-justifying-remainder-term} for why this is the case.
+% 	This is why in most applications, a kernel with bounded support is chosen.
+% \end{remark}
 
 \begin{remark}[$k$-th Order Kernel]
 	A kernel $K$ is said to be a $k$-th order kernel if it satisfies $\mu_j(K)\coloneqq\int u^j K(u)\diff u=0$ for $j\in\{1,...,k-1\}$.
 	Hence, any symmetric density is a second order kernel.
 	For a kernel to be of higher order, it cannot be a density.
+	In this note, unless otherwise noted, we will assume that $K$ is a density function.
 \end{remark}
 
 Now let's plug \eqref{eq-taylor-expansion} into \eqref{eq-expected-kde}:
@@ -197,12 +209,15 @@ The first term, as we reasoned earlier, is simply $f(x)$ since $K$ is a density;
 the second term vanishes since $K$ is a symmetric density;
 the third term integrates to some constant that is of order $O(h^2)$.
 The last term is $o(h^2)$ since the integral converges to zero as $h\to0$.
-\footnote{
+\footnote{\label{fn-justifying-remainder-term}
 	Some care is needed to show that the integral converges to zero as $h\to0$.
-	Essentially, this is guaranteed by the assumptions that $f''$ is continuous	(in a neighborhood of $x$) and $K$ has finite second moment.
-	Continuity of $f''$ guarantees that for sufficiently small $h$, $|r(h,u)|<M$ for some $M>0$ for all $u\in\reals$.
+	There are two ways to do this: either assume that $f''$ is uniformly bounded, or assume that $K$ has bounded support.
+	Uniform boundedness of $f''$ guarantees that $|r(h,u)|<M$ for some $M>0$ for all $u\in\reals$.
 	Then, we have $|r(h,u)u^2 K(u)|<M|K(u)|u^2$, which is finite by the second moment assumption on $K$.
-	Lastly, we apply the dominated convergence theorem to exchange the limit and the integral.
+	Lastly, we apply the dominated convergence theorem to see that the integral converges to zero.
+	Alternatively, if $K$ has bounded support, the integral is only over the compact support of $K$.
+	Then, continuity of $f''$ over a compact set implies boundedness,
+	which allows us to apply the same argument as before.
 }
 This shows that the \gls*{kde} estimator is biased with bias of order $O(h^2)$.
 
@@ -264,12 +279,18 @@ since $1/(nh)$ dominates $1/n$ as $h\to0$.
 To discuss the asymptotic properties of $f_n(x)$, we need to specify how $h$ behaves as $n\to\infty$.
 Intuitively, as we collect more samples, we can afford to use a smaller bandwidth $h$ to get a more precise estimate of $f(x)$.
 However, if we shrink $h$ too quickly, the variance of $f_n(x)$ will blow up.
+Consider the \gls*{mse} of $f_n(x)$:
+\begin{align}\label{eq-mse-of-kde}
+	\text{\gls*{mse}}(f_n(x))
+	\coloneqq \E\left[ (f_n(x) - f(x))^2 \right]
+	= \var f_n(x) + \text{Bias}(f_n(x))^2.
+\end{align}
 From the previous two sections, we see that the bias is of order $O(h^2)$ while the standard deviation is of order $O(1/\sqrt{n h})$.
 Thus, as long as $h_n\to0$ and $n h_n\to\infty$ as $n\to\infty$,
 both bias and variance vanish.
 This immediately suggests that $f_n(x)$ is consistent for $f(x)$.
 
-\begin{theorem}\label{thm-consistency-of-kde}
+\begin{theorem}[Consistency of \gls*{kde}]\label{thm-consistency-of-kde}
 	If $h_n\to0$ and $n h_n\to\infty$ as $n\to\infty$,
 	we have $f_n(x) \pto f(x)$.
 	Furthermore, if we have $n h_n/\log n\to\infty$ as $n\to\infty$ and assume that $f$ is uniformly continuous,
@@ -289,25 +310,23 @@ This immediately suggests that $f_n(x)$ is consistent for $f(x)$.
 	Proof for uniform consistency is more involved and omitted here.
 \end{proof}
 
-If we let $h_n=c n^{-b}$ for some constant $c>0$,
-we have consistency of $f_n(x)$ for any choice of $b\in(0,1)$.
-The natural question is then: what is the optimal choice of $b$?
-Let's consider the \gls*{mse} of $f_n(x)$.
-\begin{align}\label{eq-mse-of-kde}
-	\text{\gls*{mse}}(f_n(x))
-	\coloneqq \E\left[ (f_n(x) - f(x))^2 \right]
-	= \var f_n(x) + \text{Bias}(f_n(x))^2.
-\end{align}
-We need to strike a balance between bias and variance by controlling the rate at which $h$ shrinks.
-Since the bias is of order $O(h^2)$ and the variance is of order $O(1/(nh))$,
-we should choose $h$ such that
-\begin{align*}
-	(h^2)^2 \asymp \frac1{n h} \implies h \asymp n^{-1/5}.
-\end{align*}
-With this choice of $h$, we have that bias and standard deviation are both of order $O(n^{-2/5})$.
-It can be shown that $f_n(x)$ is asymptotically normal with optimal rate $n^{2/5}$ if we choose $h_n=c n^{-1/5}$.
+\begin{remark}[Optimal Rate]
+	If we let $h_n=c n^{-b}$ for some constant $c>0$,
+	we have consistency of $f_n(x)$ for any choice of $b\in(0,1)$.
+	The natural question is then: what is the optimal choice of $b$?
+	As shown in \eqref{eq-mse-of-kde},
+	we need to strike a balance between bias and variance by controlling the rate at which $h$ shrinks.
+	Since the bias is of order $O(h^2)$ and the variance is of order $O(1/(nh))$,
+	we should choose $h$ such that
+	\begin{align*}
+		(h^2)^2 \asymp \frac1{n h} \implies h \asymp n^{-1/5}.
+	\end{align*}
+	With this choice of $h$, we have that bias and standard deviation are both of order $O(n^{-2/5})$.
+	This is the optimal rate of convergence for \gls*{kde}.
+	% It can be shown that $f_n(x)$ is asymptotically normal with optimal rate $n^{2/5}$ if we choose $h_n=c n^{-1/5}$.
+\end{remark}
 
-\begin{theorem}\label{thm-asymptotic-normality-of-kde}
+\begin{theorem}[Asymptotic Normality of \gls*{kde}]\label{thm-asymptotic-normality-of-kde}
 	If $h_n\to0$ and $n h_n\to\infty$ as $n\to\infty$,
 	then we have
 	\begin{align}\label{eq-asymptotic-normality-of-kde-mean}
@@ -333,7 +352,7 @@ It can be shown that $f_n(x)$ is asymptotically normal with optimal rate $n^{2/5
 	However, the correct asymptotic regime requires that $h_n \to 0$ and $n h_n\to\infty$ simultaneously.
 	The sequential argument is valid only if the normal approximation obtained for fixed $h$ holds uniformly over small bandwidths,
 	which amounts to justifying an interchange of limits.
-	This uniformity is ensured by verifying a Lyapunov (or Lindeberg) condition for the resulting triangular array.
+	This uniformity is ensured by verifying Lyapunov (or Lindeberg) condition for the resulting triangular array.
 	Assuming that the kernel $K$ is bounded provides a sufficient condition for establishing the Lyapunov condition,
 	though weaker moment conditions may also suffice.
 	}
@@ -392,12 +411,14 @@ It can be shown that $f_n(x)$ is asymptotically normal with optimal rate $n^{2/5
 	which is slower than the parametric rate of $n^{1/2}$.
 	We can increase the rate of convergence if we know that $f$ is smoother.
 	Recall from \autoref{rmk-smoother} that if $f$ is $s$-times continuously differentiable and we use a $s$-th order kernel,
-	the bias reduces to order $O(h^s)$.
+	the bias reduces to order $O(h^s)$, while the variance remains the same.
 	Following the same logic as before, we can balance the bias and variance to obtain the optimal bandwidth as
 	\begin{align*}
+		(h^s)^2 \asymp \frac1{n h}
+		\implies
 		h \asymp n^{-1/(2s+1)},
 	\end{align*}
-	which yields the optimal rate of convergence as
+	which yields the optimal rate of convergence as%
 	\footnote{
 	The notation $X_n = O_p(a_n)$ means that for any $\epsilon>0$,
 	there exists a constant $M_\epsilon>0$ and an integer $N_\epsilon>0$ such that
@@ -466,7 +487,7 @@ we can estimate $f''(x)^2$ nonparametrically.
 First, use \gls*{kde} to estimate $f''$; for example, one can use
 \begin{align*}
 	\hat{f}''(x)
-	= \frac1{n \tilde{h}^3} \sum_{i=1}^{n} K''( x - X_i )
+	= \frac1{n \tilde{h}^3} \sum_{i=1}^{n} K''\left( \frac{x - X_i}{\tilde h} \right)
 \end{align*}
 where $\tilde{h}$ is a pilot bandwidth, which can be chosen using Silverman's rule of thumb.
 (or another plug-in estimate).
@@ -543,13 +564,13 @@ Suppose we are estimating a two-dimensional density of $(X_1,X_2)$ using a produ
 	but the variance is now of order $O(1/(n h^d))$.
 	Balancing the two terms yields the optimal bandwidth as
 	\begin{align*}
-		h^2
+		(h^2)^2
 		\asymp \frac1{n h^d}
 		\implies h \asymp n^{-1/(4+d)},
 	\end{align*}
 	which gives the optimal rate of convergence as
 	\begin{align*}
-		f_n(x) - f(x) = O_p\left(\frac1{\sqrt{n h}}+h^2\right) = O_p\left(n^{-2/(4+d)}\right).
+		f_n(x) - f(x) = O_p\left(\frac1{\sqrt{n h^d}}+h^2\right) = O_p\left(n^{-2/(4+d)}\right).
 	\end{align*}
 	Note that the optimal rate worsens as $d$ increases.
 	This is known as the \emph{curse of dimensionality}.
@@ -635,7 +656,7 @@ Here we will show \gls*{nw}'s asymptotic normality using the \nameref{thm-delta-
 		\sqrt{n} (Z_n - \theta_n) \dto \mathcal{N}(0, \Sigma)
 	\end{align*}
 	for some positive semidefinite matrix $\Sigma\in\reals^{k\times k}$.
-	Let $m:\reals^k\to\reals$ be a function that is continuously differentiable at $\theta_0$.
+	Let $m:\reals^k\to\reals$ be a function that is continuously differentiable in a neighborhood of $\theta_0$.
 	Then, we have
 	\begin{align*}
 		\sqrt{n} \left( m(Z_n) - m(\theta_n) \right)
@@ -648,14 +669,14 @@ Here we will show \gls*{nw}'s asymptotic normality using the \nameref{thm-delta-
 	\begin{align*}
 		\sqrt{n} (m(Z_n) - m(\theta_n)) = \nabla m(\tilde\theta_n)\T \sqrt{n}(Z_n - \theta_n).
 	\end{align*}
-	Since $\sqrt{n}(Z_n-\theta_n)=O_p(1)$, we have $Z_n\pto\theta_n$ and thus $\tilde\theta_n \pto \theta_0$.
+	Since $\sqrt{n}(Z_n-\theta_n)=O_p(1)$, we have $Z_n-\theta_n\pto0$ and thus $\tilde\theta_n \pto \theta_0$.
 	By the continuous mapping theorem, we have $\nabla m(\tilde\theta_n)\pto\nabla m(\theta_0)$.
 	By Slutsky's theorem, we have the desired result.
 \end{proof}
 
 \begin{remark}
 	The \nameref{thm-delta-method} provided here is slightly more general than the usual statement.
-	In the usual statement, where $\theta_n=\theta_0$ for all $n$, is a special case of this version.
+	The usual statement, where $\theta_n=\theta_0$ for all $n$, is a special case of this version.
 \end{remark}
 
 Let's write the \gls*{nw} estimator as
@@ -864,9 +885,10 @@ Then a typical criterion is
 	\frac1n \sum_{i=1}^{n} w(X_i) \left[ Y_i - g_{n,-i}(X_i) \right]^2,
 \end{align}
 where $w(x)$ is a predetermined weight function (often set to one).
+The bandwidth $h$ is chosen to minimize the \gls*{cv} criterion.
 The leave-one-out estimator discourages choosing bandwidths that are too small.
 However, the leave-one-out estimator can be computationally expensive.
-An alternative is to use $K$-fold.
+An alternative is to use $K$-fold \glsentrylong{cv}.
 
 \begin{definition}[$K$-fold \glsentrylong{cv}]\label{def-k-fold}
 	\emph{$K$-fold \glsentrylong{cv}} splits the data into $K$ roughly equal-sized folds $\{\mathcal{I}_k\}_{k=1}^{K}$.
@@ -896,7 +918,17 @@ An alternative is to use $K$-fold.
 	This allows us to use the plug-in method as described in \autoref{sec-plug-in-method}.
 \end{remark}
 
+\vfill
+
+\begin{remark}
+	A good and readable reference for nonparametric density and regression can be found in the appendix of \textcite{horowitz-2009}.
+	Part V of \textcite{hansen-2022} on nonparametric methods is also an excellent resource.
+\end{remark}
+
 \section*{Acronyms}
 \printglossaries
+
+\section*{References}
+\printbibliography[heading=none]
 
 \end{document}

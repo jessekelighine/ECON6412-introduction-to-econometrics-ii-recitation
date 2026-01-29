@@ -2,7 +2,7 @@
 
 MAIN := main
 NAME := $(shell dirname $(MAIN).tex | realpath | xargs -n1 basename)
-TEX_FILES := settings.sty
+TEX_FILES := settings.sty references.bib
 
 .PHONY: all clean
 

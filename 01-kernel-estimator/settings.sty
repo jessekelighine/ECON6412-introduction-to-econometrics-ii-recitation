@@ -173,3 +173,14 @@ colback=#1!5,borderline west={3pt}{0pt}{#1}}}
 \newacronym{cv}{CV}{Cross Validation}
 \newacronym{nw}{NW}{Nadaraya-Watson}
 %-----------------------------------------------------------------------------%
+%%% Biblatex %%%
+\usepackage[
+hyperref=true,
+backend=biber,
+style=authoryear,
+sorting=nyt,
+backref=false,
+]{biblatex} 
+\addbibresource{references.bib}\urlstyle{tt}
+% \printbibliography[heading=none,title=\textsf{參考文獻}]
+%-----------------------------------------------------------------------------%
