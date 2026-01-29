@@ -1,0 +1,84 @@
+%!TEX program = xelatex
+\documentclass[a4paper,12pt]{article}
+\usepackage{fontspec}\defaultfontfeatures{Ligatures=TeX}
+\usepackage[a4paper,vmargin={3cm,3.5cm},hmargin={3cm,3cm}]{geometry}
+%-----------------------------------------------------------------------------%
+\usepackage{settings}
+%-----------------------------------------------------------------------------%
+%%% Title %%%
+\title{GRG6412 Recitation Notes: Nonparametric Endogeneity}
+\author{Jesse Chieh Chen\\\href{mailto:cc5229@columbia.edu}{cc5229@columbia.edu}}
+\date{\today}
+%-----------------------------------------------------------------------------%
+
+\begin{document}
+
+\maketitle
+
+\section{Endogeneity in Nonparametric Regression}
+
+Consider the model
+\begin{align*}
+	Y = g_0(X, Z_1) + \varepsilon, \quad \E[\varepsilon \given Z]=0,
+	\quad Z=(Z_1,Z_2),
+\end{align*}
+where $X$ is endogenous and $Z_2$ is excluded from $g_0$ (an instrument).
+Define $\pi(z)\coloneqq \E[Y \given Z=z]$.
+Then
+\begin{align}\label{eq-npiv-integral}
+	\pi(z)
+	=
+	\int g_0(x,z_1) F(\diff x \given z),
+\end{align}
+an integral equation in $g_0$.
+Identification requires uniqueness of the solution to \eqref{eq-npiv-integral},
+which relies on exclusion restrictions and completeness-type conditions.
+
+\subsection{Ill-Posedness and Regularization}
+
+Solving the sample analog of \eqref{eq-npiv-integral} with nonparametric estimates of
+$\pi$ and $F(\cdot\given z)$ is an \emph{ill-posed inverse problem}:
+small estimation errors in the first stage can induce large errors in $\hat{g}$.
+Regularization is therefore necessary.
+
+\subsection{Sieve IV Estimation}
+
+A convenient regularization is a sieve approximation.
+Approximate $g_0$ by $\kappa$ basis terms and use $J$ basis terms for the instruments,
+then run a two-stage least squares regression in the series space.
+Typically, $J\ge \kappa$ and both diverge with $n$.
+
+\section{Control Function Methods}
+
+Consider a triangular system
+\begin{align*}
+	Y = g_0(X, Z_1) + \varepsilon, \quad X = \Phi_0(Z) + U,
+\end{align*}
+	with $\E[\varepsilon \given U, Z]=\E[\varepsilon \given U]\coloneqq \lambda(U)$.
+Then
+\begin{align*}
+	\E[Y \given X=x, Z=z] = g_0(x, z_1) + \lambda(u),
+\end{align*}
+so $g_0$ can be estimated by adding a control function for $U$.
+
+\begin{remark}[Two-Step Procedure]
+	First, estimate $U$ by residuals from a nonparametric regression of $X$ on $Z$.
+	Second, estimate $g_0$ via a nonparametric regression of $Y$ on $(X,Z_1,\hat{U})$,
+	often with an additive restriction for interpretability.
+	A location normalization is typically required because $g_0$ and $\lambda$ are not separately
+	identified in levels.
+\end{remark}
+
+\section{An Application: Gasoline Demand}
+
+In empirical work, nonparametric IV and control function methods are often implemented
+with spline bases.
+For instance, one can estimate gasoline demand $Q=g(P,Y)+U$ using price as an endogenous regressor
+and a cost shifter (such as distance to a supply source) as an instrument.
+The sieve IV approach approximates $g$ with B-splines and applies 2SLS,
+while the control function approach adds the first-stage residual as an extra regressor.
+
+\section*{Acronyms}
+\printglossaries
+
+\end{document}
