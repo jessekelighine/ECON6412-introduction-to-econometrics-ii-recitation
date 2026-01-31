@@ -259,8 +259,7 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 		\quad\text{where}\quad
 		g_\kappa(x) = P_\kappa(x)\T \theta_\kappa.
 	\end{align*}
-	This is analogous to the fact that the variance of \gls*{ols} estimators converges at rate $\kappa/n$
-	where $\kappa$ is the number of regressors.
+	This is analogous to the fact that the variance of \gls*{ols} estimators converges at rate $1/n$.
 	To see why this is true heuristically,%
 	\footnote{
 	A rigorous proof can be found in Chapter 20 of \textcite{hansen-2022}.
@@ -285,7 +284,7 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 		= O_p(\kappa/n).
 	\end{align*}
 	Usually, in \gls*{ols} we simply say that the variance is of order $1/n$, since the number of parameters is fixed.
-	Here, since $\kappa$ grows with $n$, we have to keep track of it.%
+	Here, since $\kappa$ grows with $n$, we have to keep track of it.
 \end{remark}
 
 \begin{theorem}[Optimal Rate of Convergence of Series Estimator]\label{thm-optimal-rate-series}
