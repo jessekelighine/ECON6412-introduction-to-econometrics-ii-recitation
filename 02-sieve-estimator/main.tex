@@ -6,7 +6,7 @@
 \usepackage{settings}
 %-----------------------------------------------------------------------------%
 %%% Title %%%
-\title{GRG6412 Recitation Notes: Sieve Estimators}
+\title{G6412 Recitation Notes: Sieve Estimators}
 \author{Jesse Chieh Chen\\\href{mailto:cc5229@columbia.edu}{cc5229@columbia.edu}}
 \date{\today}
 %-----------------------------------------------------------------------------%
@@ -183,7 +183,7 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 % \end{remark}
 
 \begin{remark}
-	\autoref{ass-bias} says that the ``largest'' bias of the series estimator should vanish as $\kappa\to\infty$.
+	\autoref{ass-bias} is uniform convergence result as $\kappa\to\infty$, not just pointwise.
 	For power series or B-splines under regularity conditions,
 	there is theory guaranteeing that \autoref{ass-bias} holds with
 	$\alpha=s/d$ where $s$ is the number of continuous derivatives (smoothness) of $g_0$,
@@ -193,7 +193,7 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 	This is also the rate of convergence with kernel estimators.
 \end{remark}
 
-\begin{remark}[\emph{Local} and \emph{Global}]
+\begin{remark}[\emph{Local} and \emph{Global}]\label{rem-local-and-global}
 	Polynomial bases such as $1,x,x^2,\ldots$ are \emph{global} in the sense that each basis function is nonzero over the entire domain,
 	so adding higher-order terms affects the fitted function everywhere.
 	% As the number of polynomial terms increases,
@@ -249,17 +249,28 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 	\end{enumerate}
 \end{remark}
 
-\begin{remark}[Variance]
-	The series estimator can be written as an ordinary least squares estimator with $\kappa$ transformed regressors,
-	that is, just an \gls*{ols}.
-	Under standard regularity conditions for \gls*{ols},
-	the stochastic component of the series estimator satisfies
+\begin{theorem}[Convergence of Stochastic Component]\label{thm-stochastic-component}
+	Under regularity conditions, we have
 	\begin{align*}
 		\|g_n-g_\kappa\|_{\mathcal L^2(X)}^2 = O_p(\kappa/n)
 		\quad\text{where}\quad
-		g_\kappa(x) = P_\kappa(x)\T \theta_\kappa.
+		g_\kappa(x) = P_\kappa(x)\T \theta_\kappa
 	\end{align*}
-	This is analogous to the fact that the variance of \gls*{ols} estimators converges at rate $1/n$.
+	with $\theta_\kappa$ being the projection coefficient $\E(P_\kappa(X_i)P_\kappa(X_i)\T)\inv\E P_\kappa(X_i)g_0(X_i)$.
+\end{theorem}
+
+\begin{remark}
+	% The series estimator can be written as an \gls*{ols} estimator with $\kappa$ transformed regressors,
+	% that is, just an \gls*{ols}.
+	% Under standard regularity conditions for \gls*{ols},
+	% the stochastic component of the series estimator satisfies
+	% \begin{align*}
+	% 	\|g_n-g_\kappa\|_{\mathcal L^2(X)}^2 = O_p(\kappa/n)
+	% 	\quad\text{where}\quad
+	% 	g_\kappa(x) = P_\kappa(x)\T \theta_\kappa.
+	% \end{align*}
+	The results in \autoref{thm-stochastic-component}
+	is analogous to the fact that the variance of \gls*{ols} estimators converges at rate $1/n$.
 	To see why this is true heuristically,%
 	\footnote{
 	A rigorous proof can be found in Chapter 20 of \textcite{hansen-2022}.
@@ -298,9 +309,7 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 \begin{proof}
 	Let $g_\kappa(x)=P_\kappa(x)^\top\theta_\kappa$ denote a sieve approximation.
 	By \autoref{ass-bias}, we have $\|g_\kappa-g_0\|_{\mathcal{L}^2(X)} \le \|g_\kappa-g_0\|_\infty = O(\kappa^{-s/d})$.
-	Under standard regularity conditions for least squares, the variance converges at rate
-	$\|g_n-g_\kappa\|_{\mathcal{L}^2(X)}^2 = O_p(\kappa/n)$.
-	Therefore,
+	Combine this with the result from \autoref{thm-stochastic-component}, we have
 	\begin{align*}
 		\|g_n-g_0\|_{\mathcal{L}^2(X)}
 		\le
@@ -317,16 +326,33 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 
 \begin{remark}[Asymptotic Normality and Undersmoothing]
 	The series estimator is also asymptotically normal
-	with more technical conditions.
+	under more technical conditions.
 	One thing to note is that we do not establish asymptotic normality on $\hat\theta_{n\kappa}$,
 	but rather on functionals of $g_n$.
 	This is because $\kappa$ grows with $n$, so the dimension of $\hat\theta_{n\kappa}$ also grows with $n$.
-	Similar to kernel estimators,
-	there is asymptotic bias that needs to be corrected.
+	Similar to kernel estimators, there is asymptotic bias that needs to be corrected.
 	We can also perform \emph{undersmoothing} in series estimation,
 	which means letting $\kappa$ grow faster than the optimal rate of $n^{1/5}$,
 	such that the bias vanishes faster than the variance.
 	Details can be found in Chapter 20 of \textcite{hansen-2022}.
+\end{remark}
+
+\begin{remark}[Choice of Basis Functions]
+	Note that the rate of convergence given in \autoref{thm-optimal-rate-series} does not depend on the choice of basis functions $\{p_k\}_{k\ge0}$.
+	This is only true if we consider $\mathcal{L}^2(X)$ norm.
+	If we move to, e.g., the sup-norm, then properties of basis functions matter, since
+	\begin{align*}
+		\sup_{x} |g_n - g_0|
+		= \sup_x |P_\kappa(x)(\hat\theta_{n\kappa}-\theta_\kappa)|
+		\leq \zeta(\kappa) \cdot \|\hat\theta_{n\kappa}-\theta_\kappa\|_2.
+	\end{align*}
+	where $\zeta(\kappa)=\sup_x\|P_\kappa(x)\|_2$.
+	For power series, $\zeta(\kappa)=O(\kappa)$,
+	whereas for B-splines, $\zeta(\kappa)=O(\sqrt{\kappa})$.
+	This justifies the intuition in \autoref{rem-local-and-global}.
+	The parameter $\zeta(\kappa)$ also appears in the technical conditions
+	for asymptotic normality of series estimators.
+	See Chapter 20 of \textcite{hansen-2022} for details.
 \end{remark}
 
 \section{Cutoff Selection}
@@ -352,7 +378,9 @@ Therefore, the most common method for choosing $\kappa$ is cross-validation (\gl
 
 \begin{remark}[Praxis of Choosing $\kappa$]
 	In most applications, $K$-fold \gls*{cv} is used instead of leave-one-out \gls*{cv} to reduce computational burden.
-	Also, after choosing $\kappa$ by \gls*{cv}, it is common practice to refit using $\kappa+1$ as the truncation parameter.
+	In practice, the \gls*{cv} criterion often suggests a parsimonious model, i.e., small $\kappa$.
+	Thus, after choosing $\kappa$ by \gls*{cv}, it is common practice to refit using $\kappa+1$ or even $\kappa+2$
+	to reduce bias at the cost of increased variance.
 \end{remark}
 
 % \appendix
