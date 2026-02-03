@@ -638,6 +638,8 @@ Putting things together, we obtain the \glsentrylong{nw} estimator.
 		=
 		\frac{K_h(x - X_i)}{\sum_{j=1}^{n} K_h(x - X_j)}.
 	\end{align*}
+	That is, the \gls*{nw} estimator never extrapolates beyond the observed responses $\{Y_i\}_{i=1}^{n}$.
+	This is useful, e.g., for propensity score estimation, since we want to ensure that the estimated propensity scores lie in $[0,1]$.
 \end{remark}
 
 \subsubsection{Asymptotics of \gls*{nw} Estimator}
