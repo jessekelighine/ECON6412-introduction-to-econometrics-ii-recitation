@@ -6,7 +6,7 @@
 \usepackage{settings}
 %-----------------------------------------------------------------------------%
 %%% Title %%%
-\title{GRG6412 Recitation Notes: Nonparametric Endogeneity}
+\title{G6412 Recitation Notes: Nonparametric Endogeneity}
 \author{Jesse Chieh Chen\\\href{mailto:cc5229@columbia.edu}{cc5229@columbia.edu}}
 \date{\today}
 %-----------------------------------------------------------------------------%
@@ -15,70 +15,649 @@
 
 \maketitle
 
-\section{Endogeneity in Nonparametric Regression}
-
-Consider the model
-\begin{align*}
-	Y = g_0(X, Z_1) + \varepsilon, \quad \E[\varepsilon \given Z]=0,
-	\quad Z=(Z_1,Z_2),
-\end{align*}
-where $X$ is endogenous and $Z_2$ is excluded from $g_0$ (an instrument).
-Define $\pi(z)\coloneqq \E[Y \given Z=z]$.
-Then
-\begin{align}\label{eq-npiv-integral}
-	\pi(z)
-	=
-	\int g_0(x,z_1) F(\diff x \given z),
-\end{align}
-an integral equation in $g_0$.
-Identification requires uniqueness of the solution to \eqref{eq-npiv-integral},
-which relies on exclusion restrictions and completeness-type conditions.
-
-\subsection{Ill-Posedness and Regularization}
-
-Solving the sample analog of \eqref{eq-npiv-integral} with nonparametric estimates of
-$\pi$ and $F(\cdot\given z)$ is an \emph{ill-posed inverse problem}:
-small estimation errors in the first stage can induce large errors in $\hat{g}$.
-Regularization is therefore necessary.
-
-\subsection{Sieve IV Estimation}
-
-A convenient regularization is a sieve approximation.
-Approximate $g_0$ by $\kappa$ basis terms and use $J$ basis terms for the instruments,
-then run a two-stage least squares regression in the series space.
-Typically, $J\ge \kappa$ and both diverge with $n$.
-
-\section{Control Function Methods}
-
-Consider a triangular system
-\begin{align*}
-	Y = g_0(X, Z_1) + \varepsilon, \quad X = \Phi_0(Z) + U,
-\end{align*}
-	with $\E[\varepsilon \given U, Z]=\E[\varepsilon \given U]\coloneqq \lambda(U)$.
-Then
-\begin{align*}
-	\E[Y \given X=x, Z=z] = g_0(x, z_1) + \lambda(u),
-\end{align*}
-so $g_0$ can be estimated by adding a control function for $U$.
-
-\begin{remark}[Two-Step Procedure]
-	First, estimate $U$ by residuals from a nonparametric regression of $X$ on $Z$.
-	Second, estimate $g_0$ via a nonparametric regression of $Y$ on $(X,Z_1,\hat{U})$,
-	often with an additive restriction for interpretability.
-	A location normalization is typically required because $g_0$ and $\lambda$ are not separately
-	identified in levels.
+\begin{remark}[Endogeneity]
+	So far, either in kernel regressions or series regressions,
+	we have assumed that all regressors are exogenous.
+	That is,
+	\begin{align*}
+		Y_i = g_0(X_i) + \varepsilon_i
+		\implies
+		\E(Y_i\given X_i) = g_0(X_i)
+		\quad\text{if}\quad
+		\E(\varepsilon_i \given X_i) = 0.
+	\end{align*}
+	We used either kernel or series method to estimate the conditional mean function $g_0$.
+	What if $X_i$ is endogenous, i.e., $\E(\varepsilon_i \given X_i) \ne 0$?
+	In this note, we discuss two approaches to handle endogeneity in nonparametric regression:
+	\begin{enumerate}
+		\item \gls*{npiv} method.
+		\item \gls*{cf} method.
+	\end{enumerate}
+	These methods are nonparametric analogues of \gls*{iv} and control function methods
+	in parametric regression.
+	When you are confounded by the nonparametric machinery,
+	remember that these methods are just glorified versions of the familiar \gls*{iv} and control function methods.
 \end{remark}
 
-\section{An Application: Gasoline Demand}
 
-In empirical work, nonparametric IV and control function methods are often implemented
-with spline bases.
-For instance, one can estimate gasoline demand $Q=g(P,Y)+U$ using price as an endogenous regressor
-and a cost shifter (such as distance to a supply source) as an instrument.
-The sieve IV approach approximates $g$ with B-splines and applies 2SLS,
-while the control function approach adds the first-stage residual as an extra regressor.
+\section{\glsentrylong{npiv}}
 
+Consider the model
+\begin{align}\label{eq-npiv-model}
+	Y_i = g_0(X_i, Z_{1i}) + \varepsilon_i
+	\quad\text{with}\quad
+	\E(\varepsilon_i \given Z_i)=0
+	\quad\text{where}\quad
+	Z_i=(Z_{1i},Z_{2i}).
+\end{align}
+Variable $X_i$ is endogenous,
+$Z_{1i}$ is the exogenous control variable,
+and $Z_{2i}$ is the instrument excluded from $g_0$.
+The goal is to estimate the structural function $g_0$.
+
+\begin{remark}[Linear Model]\label{rem-iv-model}
+	\autoref{eq-npiv-model} reduces to the standard \gls*{iv} setup
+	if we assume that $g_0$ is linear in $X_i$ and $Z_{1i}$:
+	\begin{align}\label{eq-iv-model}
+		Y_i = X_i\beta_0 + Z_{1i}\gamma_0 + \varepsilon_i
+		\quad\text{with}\quad
+		\E(\varepsilon_i \given Z_i)=0.
+	\end{align}
+	Taking conditional expectations given $Z_i$ yields
+	\begin{align}\label{eq-iv-cond-mean}
+		\E(Y_i \given Z_i) = \E(X_i \given Z_i)\beta_0 + Z_{1i}\gamma_0.
+	\end{align}
+	Equation \eqref{eq-iv-cond-mean} implies that the conditional mean function
+	$\E(Y_i\given Z_i)$ lies in the linear span of
+	$\E(X_i\given Z_i)$ and $Z_{1i}$.
+	Identification of $(\beta_0,\gamma_0)$ amounts to finding the unique coefficients
+	for which the model-implied conditional mean reproduces the true conditional mean.
+	In this sense, linear \gls*{iv} estimation can be viewed as an \emph{inverse problem}:
+	given the conditional expectation $\E(Y_i\given Z_i)$ and the regressor functions
+	$\E(X_i\given Z_i)$ and $Z_{1i}$, recover the structural parameters
+	$(\beta_0,\gamma_0)$.
+	% That is, asking the question
+	% ``for what value of $\beta_0$ and $\gamma_0$ does the model \eqref{eq-iv-model}
+	% reproduce the conditional means we observe in data?''
+\end{remark}
+
+Let's try to follow the steps laid out in \autoref{rem-iv-model}.
+Define $\pi(z)\coloneqq \E(Y_i \given Z_i=z)$.
+Let $F_{X\given Z}$ denote the conditional distribution of $X_i$ given $Z_i$.
+Let $\mathcal{X}$, $\mathcal{Z}_1$, and $\mathcal{Z}_2$ denote the supports of $X_i$, $Z_{1i}$, and $Z_{2i}$ respectively.
+Take expectation of \eqref{eq-npiv-model} conditional on $Z_i$ and we have
+\begin{align}\label{eq-npiv-cond-mean}
+	\pi(z)
+	= \E(g_0(X_i, z_1) \given Z_i=z) + \underbrace{\E(\varepsilon_i \given Z_i=z)}_{=0}
+	= \int_{\mathcal{X}} g_0(x,z_1) \diff F_{X\given Z}(x \given z),
+\end{align}
+This integral equation is analogous to \eqref{eq-iv-cond-mean} in the linear case.
+The only difference is that now the integral cannot be reduced so easily.
+Hence, the inversion is more complicated.
+To make this point more concrete,
+let's define an operator $\mathsf{T}$ that maps functions on $\mathcal{X}\times\mathcal{Z}_1$
+to functions on $\mathcal{Z}$.
+Let $\mathcal{G}$ denote the space of functions on $\mathcal{X}\times\mathcal{Z}_1$.
+For any values $(x,z_1)$ of a function $g\in\mathcal{G}$, define
+\begin{align}\label{eq-npiv-operator-t}
+	(\mathsf{T}g)(\blue{z}) \coloneqq \int_{\mathcal{X}} g(x,\blue{z_1}) \diff F_{X\given Z}(x \given \blue{z}).
+\end{align}
+With this operator, we can rewrite \eqref{eq-npiv-cond-mean} as
+\begin{align}\label{eq-npiv-operator}
+	\pi = \mathsf{T} g_0,
+\end{align}
+Function $\pi$ is something we can estimate from data,
+operator $\mathsf{T}$ is also estimable from data since it only involves the distribution $F_{X\given Z}$.
+Hence, to recover $g_0$, we just need to invert $\mathsf{T}$.
+That is, if the following inverse exists,
+\begin{align}\label{eq-npiv-inverse}
+	g_0 = \mathsf{T}^{-1} \pi.
+\end{align}
+then we can recover $g_0$.
+
+\begin{remark}[Operator $\mathsf{T}$ in Linear \gls*{iv} Model]
+	Note that \eqref{eq-npiv-inverse} looks very similar to solving for $\beta_0$ in \autoref{rem-iv-model}
+	where $\mathsf{T}\inv$ is analogous to dividing by $\E(X_i\given Z_i)$, and $\pi$ is $\E(Y_i\given Z_i)$.
+	This is the nonparametric analogue of solving for $\beta_0$ in \autoref{rem-iv-model}.
+	In the linear \gls*{iv} model \eqref{eq-iv-model},
+	the operator $\mathsf{T}$ acts on functions $g$ that are linear in $x$ and $z_1$.
+	Specifically,
+	\begin{align*}
+		(\mathsf{T}g)(z)
+		=
+		\int_{\mathcal{X}} (x\beta + z_1\gamma) \diff F_{X\given Z}(x \given z)
+		=
+		\E(X_i \given Z_i=z)\beta + z_1\gamma,
+	\end{align*}
+	which is exactly the right-hand side of \eqref{eq-iv-cond-mean}.
+	The inversion of $\mathsf{T}$ is straightforward here,
+	since we can just read off $\beta$ and $\gamma$ from the coefficients of $\E(X_i\given Z_i)$ and $z_1$.
+\end{remark}
+
+With this relation in mind,
+we will discuss the same problems we face in the usual \gls*{iv} regression:
+identification and estimation.
+
+\subsection{Identification of \gls*{npiv}}
+
+Identification of $g_0$ requires the operator $\mathsf{T}$ to be one-to-one,
+or at least one-to-one on the space $\mathcal{G}$ where $g_0$ lies.
+Formally, we require that for any function $g_1,g_2\in\mathcal{G}$, we have
+\begin{align}\label{eq-npiv-id}
+	\E(g_1(X_i,z_1) - g_2(X_i,z_1) \given Z_i=z) = 0
+	\implies
+	\| g_1 - g_2 \|_{\mathcal{G}} = 0.
+\end{align}
+The notation $\| \cdot \|_{\mathcal{G}}$ denotes the norm on space $\mathcal{G}$.
+\footnote{
+We don't require $g_1 = g_2$ pointwise,
+we just require that they are equal almost everywhere with respect to some measure.
+Hence, we use the $\mathcal{L}^2$ norm to define $\| \cdot \|_{\mathcal{G}}$:
+\begin{align*}
+	\| g \|_{\mathcal{L}^2} = \left( \int_{\mathcal{X}\times\mathcal{Z}_1} g(x,z_1)^2 \diff \mu(x,z_1) \right)^{1/2}
+\end{align*}
+for some measure $\mu$ on $\mathcal{X}\times\mathcal{Z}_1$,
+this is typically just their joint distribution.
+If two functions $g_1$ and $g_2$ are such that $\|g_1-g_2\|_{\mathcal{L}^2}=0$,
+then they are equal almost everywhere.
+This norm is defined on $\mathcal{G}$, which is often defined to be the space of square-integrable functions $\mathcal{L}^2$,
+i.e., the Hilbert space with the $\mathcal{L}^2$ norm.
+}
+An immediate implication of this is that the larger $\mathcal{G}$ is,
+the harder it is for $\mathsf{T}$ to be one-to-one.
+It is not easy see what conditions are needed for $\mathsf{T}$ to be one-to-one.
+However, it is easy to construct cases where $g_0$ is not identified.
+
+\begin{example}[Failure of Identification]
+	Suppose that $Z_i$ is independent of $X_i$.
+	Then, for any $g_1,g_2\in\mathcal{G}$,
+	\begin{align}\label{eq-npiv-failure-id}
+		\E(g_1(X_i,z_1) - g_2(X_i,z_1) \given Z_i=z)
+		=
+		\E(g_1(X_i,z_1) - g_2(X_i,z_1))
+		=
+		0.
+	\end{align}
+	Clearly this does not imply that $g_1-g_2$ is zero almost everywhere.
+	A lot of non-trivial functions have zero expectation,
+	so $\mathsf{T}$ is not one-to-one and $g_0$ is not identified.
+\end{example}
+
+\begin{remark}[Identifying Functions]
+	Intuitively, one moment condition identifies one parameter.
+	Thus, to identify a function, we need an infinite amount of moment conditions to identify a function.
+	Hence, we need the left-hand side of \eqref{eq-npiv-failure-id} to vary with $z$.
+	This motivates us to require that $Z_i$ affects the distribution of $X_i$ in some meaningful way.
+\end{remark}
+
+\begin{definition}[Completeness]\label{def-completeness}
+	Operator $\mathsf{T}$ is \emph{complete}
+	if for any $g\in\mathcal{G}$,
+	\begin{align*}
+		\mathsf{T}g = 0
+		\text{ for almost every $z$ } 
+		\implies
+		\| g \|_{\mathcal{G}} = 0.
+	\end{align*}
+\end{definition}
+
+\begin{remark}
+	If \nameref{def-completeness} holds, then $g_0$ is identified.
+	This is just a tautology,
+	since \nameref{def-completeness} is \eqref{eq-npiv-id} restated.
+\end{remark}
+
+\begin{remark}[Completeness and Relevance]
+	The requirement that $\mathsf{T}$ is complete is analogous to the relevance condition in \gls*{iv} regression.
+	To see this more clearly, consider the \gls*{iv} model in \autoref{rem-iv-model}.
+	There, the relevance condition requires that $\E(X_i\given Z_i)$ is not zero almost everywhere.
+	This is equivalent to requiring that for any $\beta\in\reals$,
+	\begin{align*}
+		\E(X_i \given Z_i=z)\beta = 0
+		\text{ for almost every $z$ }
+		\implies
+		\beta = 0.
+	\end{align*}
+	This is exactly the completeness condition in \autoref{def-completeness}
+	when we restrict $\mathcal{G}$ to the space of linear functions in $x$ and $z_1$.
+\end{remark}
+
+\begin{remark}[Rank Condition and Relevance]
+	Here is another way to see the analogy between completeness and relevance.
+	Completeness is basically saying that the kernel of $\mathsf{T}$ is trivial,
+	i.e., $\mathsf{T}$ has full rank in an operator sense.
+	This is directly analogous to invertibility of a matrix,
+	which requires that its null space contain only the zero vector.
+	In a linear \gls*{iv} model described in \autoref{rem-iv-model},
+	this condition reduces to the familiar rank condition for $\E(X_i\given Z_i)$.
+\end{remark}
+
+\begin{remark}
+	In practice, verifying completeness is difficult if not impossible.
+	It usually requires strong assumptions on the distribution of $(X_i,Z_i)$.
+	There are two common ways to proceed:
+	\begin{enumerate}
+		\item
+			Assume a parametric distribution for $(X_i,Z_i)$.
+			This is nice for theoretical discussions,
+			but defeats the purpose of nonparametric regression.
+		\item
+			Require rich variation in $Z_i$.
+			That is, see whether $Z_i$ has at least as much continuous variation as $X_i$,
+			and see whether the distribution of $X_i\given Z_i=z$ shifts non-trivially with $z$.
+			These are more heuristic, but at least observable from data.
+	\end{enumerate}
+\end{remark}
+
+\subsection{Estimation of \gls*{npiv}}
+
+Now suppose that $g_0$ is identified.
+How do we estimate it from data?
+Let's start by assuming that we know $\pi$ and $F_{X\given Z}$
+so we can solve \eqref{eq-npiv-cond-mean} for $g_0$ directly.
+However, this inverse problem is \emph{ill-posed} in the sense that
+$\mathsf{T}\inv$ is not continuous.
+That is, small perturbations in $\pi$ can lead to large changes in $g_0$.
+To state this fact rigorously requires a lot of functional analysis machinery.
+We leave details to \autoref{sec-functional-analysis}.
+
+\begin{corollary}[Ill-Posedness of \gls*{npiv}]
+	Let $\mathsf T:\mathcal G\to\Pi$ be the operator defined in \eqref{eq-npiv-operator},
+	where $\mathcal G$ is Hilbert space of functions on $\mathcal X\times\mathcal{Z}_1$,
+	and $\Pi$ is a Hilbert space of functions on $\mathcal Z$.
+	If \nameref{def-completeness} holds,
+	then the inverse map
+	$\mathsf T^{-1}:\range(\mathsf T)\to\mathcal G$
+	exists, but it is not continuous.
+\end{corollary}
+\begin{proof}
+	If $\mathsf{T}$ is a compact operator,
+	the result follows directly from \autoref{thm-ill-posed-inverse}.
+	Under mild regularity conditions, by \autoref{thm-compactness-npiv}, $\mathsf{T}$ is a compact operator.
+\end{proof}
+
+\begin{remark}[Singular-Value Expansion]
+	In the lecture,
+	we saw that the inverse operator $\mathsf T^{-1}$ is ill-posed
+	by exploiting the fact that a compact operator between Hilbert spaces admits a singular-value expansion.
+	Specifically, if $\mathsf T:\mathcal{G}\to\Pi$ is a compact operator between Hilbert spaces,
+	then there exist orthonormal bases $\{\phi_k\}_{k\ge1}\subset\mathcal G$ and $\{\psi_k\}_{k\ge1}\subset\Pi$, and nonnegative singular values $\{\mu_k\}_{k\ge1}$ with $\mu_k\downarrow 0$, such that for all $g\in\mathcal G$,
+	\begin{align}\label{eq-compact-operator-spectral}
+		\mathsf T g
+		=
+		\sum_{k=1}^{\infty} \mu_k \,\langle g,\phi_k\rangle_{\mathcal G}\,\psi_k,
+	\end{align}
+	where the series converges in $\Pi$.
+	If $\mathsf T$ is injective, i.e., \nameref{def-completeness} holds,
+	then $\mu_k>0$ for all $k$, so the inverse exists as a linear map on $\operatorname{Range}(\mathsf T)$ and can be written as
+	\begin{align}\label{eq-compact-operator-inverse}
+		\mathsf T^{-1} h
+		=
+		\sum_{k=1}^{\infty} \frac{1}{\mu_k}\,\langle h,\psi_k\rangle_{\Pi}\,\phi_k,
+		\qquad h\in\operatorname{Range}(\mathsf T).
+	\end{align}
+	Since $\mu_k\to 0$, the coefficients $1/\mu_k$ diverge, implying that $\mathsf T^{-1}$ is unbounded, and hence discontinuous.
+	This divergence is the source of \emph{ill-posedness}:
+	arbitrarily small components of $h$ in directions associated with small $\mu_k$ are amplified without bound.
+\end{remark}
+
+\begin{remark}[Lack of Ill-Posedness of in Parametric Models]
+	In finite-dimensional (parametric) settings,
+	we only have finitely many basis functions,
+	hence, all the singular values $\mu_k$ are uniformly bounded away from zero.
+	Therefore, this form of ill-posedness does not arise in parametric models.
+\end{remark}
+
+\begin{remark}[Solution to Ill-Posedness]
+	To deal with the ill-posedness of the \gls*{npiv} inverse problem,
+	the inverse operator must be regularized.
+	Broadly speaking, there are two conceptually distinct approaches to regularization:
+	\begin{enumerate}
+		\item Regularize the singular values $\mu_k$.
+		\item Regularize the space $\mathcal{G}$.
+	\end{enumerate}
+	The first approach is saying that if we make the singular values $\mu_k$ uniformly bounded away from zero,
+	the inverse $\mathsf{T}\inv$ would be bounded.
+	This approach is less commonly emphasized in econometrics.
+
+	The second approach regularizes the problem by restricting the function space $\mathcal G$
+	to a sequence of finite-dimensional approximating spaces.
+	In finite dimensions, linear inversion is well posed, and the inverse operator is bounded.
+	A standard and convenient implementation is a series approximation:
+	approximate $g_0$ using $\kappa$ basis functions and approximate the instrument space
+	using $J$ basis functions, then estimate the model via two-stage least squares in the resulting
+	series space.
+	Typically, one chooses $J \ge \kappa$, with both $\kappa$ and $J$ allowed to diverge with the sample size $n$.
+	This is what you are doing whenever you add nonlinear terms of the instrument in a series \gls*{iv} regression.
+\end{remark}
+
+\section{\glsentrylong{cf} Method}
+
+\begin{remark}[Structure of Endogeneity]
+	In \gls*{npiv}, we exploited the moment condition $\E(\varepsilon_i \given Z_i)=0$ to identify and estimate $g_0$.
+	Importantly, we do not impose any structure of how endogeneity arises in $X_i$.
+	If we are willing to impose some structure on the endogeneity,
+	we can control for it using the \gls*{cf} method.
+\end{remark}
+
+\begin{definition}[Triangular System]\label{def-triangular-system}
+	A \emph{triangular system} is a system of equations of the form
+	\begin{align}
+		Y_i &= g_0(X_i, Z_{1i}) + \varepsilon_i, \label{eq-outcome-model}\\
+		X_i &= \Phi_0(Z_i,U_i), \label{eq-first-stage-model}
+	\end{align}
+	where $U_i$ and $\varepsilon_i$ are correlated,
+	and $\E(\varepsilon_i\given U_i, Z_i)=\E(\varepsilon_i\given U_i)$.
+\end{definition}
+
+\begin{remark}[Triangle]
+	\begin{figure}[t]
+		\centering
+		\includegraphics[scale=1]{figures/triangular-system.pdf}
+		\caption{Triangular System.}
+		\label{fig-triangular-system}
+	\end{figure}
+	The system is \emph{triangular} since we can represent it with a directed acyclic graph as in \autoref{fig-triangular-system}
+	where $X_i$, $Y_i$ and $U_i$ form a triangle.
+	The paths $Z_i\to X_i$ and $U_i\to X_i$ capture $\Phi_0$,
+	the paths $X_i\to Y_i$ and $Z_{1i}\to Y_i$ capture $g_0$,
+	and the path $U_i\to Y_i$ captures the endogeneity through the correlation between $U_i$ and $\varepsilon_i$.
+\end{remark}
+
+\begin{remark}[First Stage Functional Form]
+	The first stage \eqref{eq-first-stage-model} is a structural equation for $X_i$.
+	Function $\Phi_0$ can be nonparametric,
+	but it has to be monotone in $U_i$ so that $U_i=\Phi_0\inv(X_i,Z_i)$ for identification.
+	In many applications, $\Phi_0$ is assumed to be additive in $U_i$ for simplicity:
+	\begin{align}\label{eq-additive-first-stage}
+		X_i = \Phi_0(Z_i) + U_i.
+	\end{align}
+	Note that additivity is not required for identification,
+	but it makes estimation easier.
+\end{remark}
+
+% \begin{remark}[Linear Model]
+% 	The triangular system is a generalization of the linear \gls*{iv} model in \autoref{rem-iv-model}.
+% 	To see this, let
+% 	\begin{align}\label{eq-linear-cf}
+% 		g_0(X_i,Z_{1i}) = X_i\beta_0 + Z_{1i}\gamma_0,
+% 		\quad
+% 		\Phi_0(Z_i) = Z_i\pi_0,
+% 	\end{align}
+% 	then we recover the linear \gls*{iv} model.
+% \end{remark}
+
+\subsection{Identification of \glsentrylong{cf}}
+
+The key assumption in the triangular system is that
+$\E(\varepsilon_i\given U_i, Z_i)=\E(\varepsilon_i\given U_i)$.
+This means that once we control for $U_i$,
+$Z_i$ does not provide any additional information about $\varepsilon_i$.
+In other words, all endogeneity in $X_i$ arises through $U_i$.
+The important implication is that if we can control for $U_i$ in the outcome equation, then $X_i$ becomes exogenous.
+
+To see this,
+start from \eqref{eq-outcome-model} and take expectation conditional on $X_i$ and $Z_i$:
+\begin{align}
+	\E(Y_i \given X_i=x, Z_i=z)
+	&= \E(g_0(X_i, Z_{1i}) \given X_i=x, Z_i=z) + \E(\varepsilon_i \given X_i=x, Z_i=z) \nonumber\\
+	&= g_0(x, z_1) + \E(\varepsilon_i \given U_i=u, Z_i=z) \nonumber\\
+	&= g_0(x, z_1) + \E(\varepsilon_i \given U_i=u) \nonumber\\
+	&= g_0(x, z_1) + \lambda(u). \label{eq-cf-cond-mean}
+\end{align}
+The second equality follows from the fact that $U_i$ can be written as a function of $X_i$ and $Z_i$;
+the third equality follows from the key assumption $\E(\varepsilon_i\given U_i, Z_i)=\E(\varepsilon_i\given U_i)$;
+the last equality follows from rewriting $\lambda(u)\coloneqq\E(\varepsilon_i\given U_i=u)$.
+Hence, if we know $U_i$,
+we can recover $g_0$ by regressing $Y_i$ on $X_i$, $Z_{1i}$, and $U_i$ nonparametrically.
+
+\begin{remark}[Exclusion Restriction]
+	Exclusion restriction is the key for identification using \gls*{cf}.
+	Note that for $Z_i$ to be a valid instrument in this triangular system,
+	we need to impose the exclusion restriction that $Z_{2i}$ affects $Y_i$ only through $X_i$.
+	Function $g_0$ is identified at each point $(x,z_1)$ by varying $z_2$.
+	If exclusion restriction fails, i.e., if $g_0$ depends on $Z_{2i}$,
+	then both $g_0$ and $\lambda$ depend on the exact same argument $X_i$ and $Z_i$,
+	so they are not separately identified.
+\end{remark}
+
+\begin{remark}[Location of $g_0$]
+	A location normalization is typically required because $g_0$ and $\lambda$ are not separately identified in levels.
+	For example, if we add a constant $c$ to $g_0$ and subtract the same constant from $\lambda$,
+	the conditional mean in \eqref{eq-cf-cond-mean} remains unchanged.
+	Hence, we typically impose a normalization such as $\E(\lambda(U_i))=0$.
+\end{remark}
+
+\begin{remark}[Comparison with \gls*{iv} or \gls*{npiv}]
+	Note that the identification argument \gls*{cf} is quite different from that of \gls*{iv} or \gls*{npiv}.
+	For \gls*{iv} or \gls*{npiv},
+	the main identifying condition is $\E(\varepsilon_i \given Z_i)=0$.
+	Under the \gls*{cf} assumption that $\E(\varepsilon_i\given U_i, Z_i)=\E(\varepsilon_i\given U_i)$,
+	we could have $\E(\varepsilon_i\given Z_i)\neq0$.
+	This is not a problem for identification using \gls*{cf},
+	since we can control for the source of endogeneity $U_i$ directly.
+	In \gls*{iv} or \gls*{npiv},
+	we cannot control for $U_i$ directly since it is unobserved,
+	so we have to rely on the moment condition $\E(\varepsilon_i \given Z_i)=0$.
+\end{remark}
+
+\subsection{Estimation of \glsentrylong{cf}}
+
+Given the form \eqref{eq-cf-cond-mean},
+we can estimate $g_0$ using the following two-step procedure.
+Assuming that $\Phi_{0}$ satisfies \eqref{eq-additive-first-stage}, we do the following:
+\begin{enumerate}
+	\item
+		Estimate $U_i$ by residuals $\hat{U}_i$ of a nonparametric regression of $X_i$ on $Z_i$.
+	\item
+		Estimate $g_0$ via a nonparametric regression of $Y_i$ on $X_i$, $Z_1$, and $\hat{U}_i$.
+\end{enumerate}
+Both steps can be implemented using series or kernel methods.
+
+\begin{remark}[Generated Regressor]
+	Since $\hat{U}_i$ is a generated regressor,
+	we need to account for the estimation error in the first stage
+	when running the second stage and conducting inference.
+	We will learn more about how these type of problems can be handled in later parts of the course.
+\end{remark}
+
+\vfill
 \section*{Acronyms}
 \printglossaries
+
+\clearpage
+\appendix
+
+\section{Crash Course in Functional Analysis}\label{sec-functional-analysis}
+
+\begin{definition}[Linear Operator]\label{def-linear-operator}
+	Let $\mathcal{A}$ and $\mathcal{B}$ be two normed spaces with norms $\| \cdot \|_{\mathcal{A}}$ and $\| \cdot \|_{\mathcal{B}}$ respectively.
+	An operator $\mathsf{T}:\mathcal{A}\to\mathcal{B}$ is said to be linear if for any $a_1,a_2\in\mathcal{A}$
+	and any scalars $\alpha_1,\alpha_2\in\reals$,
+	we have
+	\begin{align*}
+		\mathsf{T}(\alpha_1 a_1 + \alpha_2 a_2)
+		=
+		\alpha_1 \mathsf{T} a_1 + \alpha_2 \mathsf{T} a_2.
+	\end{align*}
+\end{definition}
+
+\begin{definition}[Bounded Operator]\label{def-bounded-operator}
+	Let $\mathcal{A}$ and $\mathcal{B}$ be two normed spaces with norms $\| \cdot \|_{\mathcal{A}}$ and $\| \cdot \|_{\mathcal{B}}$ respectively.
+	An operator $\mathsf{T}:\mathcal{A}\to\mathcal{B}$ is said to be bounded if there exists a constant $C>0$ such that
+	\begin{align*}
+		\| \mathsf{T} a \|_{\mathcal{B}} \le C \| a \|_{\mathcal{A}}
+		\quad\text{for all } a\in\mathcal{A}.
+	\end{align*}
+\end{definition}
+
+\begin{definition}[Continuous Operator]\label{def-continuous-operator}
+	Let $\mathcal{A}$ and $\mathcal{B}$ be two normed spaces with norms $\| \cdot \|_{\mathcal{A}}$ and $\| \cdot \|_{\mathcal{B}}$ respectively.
+	An operator $\mathsf{T}:\mathcal{A}\to\mathcal{B}$ is said to be continuous if for any sequence $\{a_n\}_{n=1}^\infty$ in $\mathcal{A}$
+	such that $\| a_n - a \|_{\mathcal{A}} \to 0$ as $n\to\infty$,
+	we have
+	\begin{align*}
+		\| \mathsf{T} a_n - \mathsf{T} a \|_{\mathcal{B}} \to 0
+		\quad\text{as } n\to\infty.
+	\end{align*}
+\end{definition}
+
+\begin{theorem}\label{thm-bounded-continuous}
+	Let $\mathsf{T}:\mathcal{A}\to\mathcal{B}$ be a linear operator between two normed spaces.
+	Then $\mathsf{T}$ is bounded if and only if it is continuous.
+\end{theorem}
+\begin{proof}
+	Consider a linear operator $\mathsf{T}:\mathcal{A}\to\mathcal{B}$.
+	\begin{itemize}
+		\item[$(\Rightarrow)$]
+			Suppose that $\mathsf{T}$ is bounded.
+			Let $\{a_n\}_{n=1}^\infty$ be a sequence in $\mathcal{A}$
+			such that $\| a_n - a \|_{\mathcal{A}} \to 0$ as $n\to\infty$.
+			Then,
+			\begin{align*}
+				\| \mathsf{T} a_n - \mathsf{T} a \|_{\mathcal{B}}
+				=
+				\| \mathsf{T} (a_n - a) \|_{\mathcal{B}}
+				\le
+				C \| a_n - a \|_{\mathcal{A}}
+				\to
+				0
+				\quad\text{as } n\to\infty.
+			\end{align*}
+			Hence, $\mathsf{T}$ is continuous.
+		\item[$(\Leftarrow)$]
+			Suppose that $\mathsf{T}$ is continuous.
+			We will show that there exists a constant $C>0$ such that
+			$\| \mathsf{T} a \|_{\mathcal{B}} \le C \| a \|_{\mathcal{A}}$
+			for all $a\in\mathcal{A}$.
+			Assume the contrary,
+			i.e., for any integer $n>0$,
+			there exists $a_n\in\mathcal{A}$ such that
+			\begin{align*}
+				\| \mathsf{T} a_n \|_{\mathcal{B}} > n \| a_n \|_{\mathcal{A}}.
+			\end{align*}
+			Define $b_n = a_n / (n \| a_n \|_{\mathcal{A}})$.
+			Then, $\| b_n \|_{\mathcal{A}} = 1/n \to 0$ as $n\to\infty$,
+			but
+			\begin{align*}
+				\| \mathsf{T} b_n \|_{\mathcal{B}}
+				=
+				\frac{\| \mathsf{T} a_n \|_{\mathcal{B}}}{n \| a_n \|_{\mathcal{A}}}
+				>
+				1
+				\quad\text{for all } n.
+			\end{align*}
+			This contradicts the continuity of $\mathsf{T}$,
+			since $\| b_n - 0 \|_{\mathcal{A}} \to 0$ as $n\to\infty$,
+			but
+			\begin{align*}
+				\| \mathsf{T} b_n - \mathsf{T} 0 \|_{\mathcal{B}}
+				= \| \mathsf{T} (b_n - 0) \|_{\mathcal{B}}
+				= \| \mathsf{T} b_n \|_{\mathcal{B}}
+				>
+				1
+				\quad\text{for all } n.
+			\end{align*}
+			Hence, $\mathsf{T}$ is bounded.
+			\qedhere
+	\end{itemize}
+\end{proof}
+
+% \begin{remark}
+% 	For our purposes in the context of \gls*{npiv},
+% 	it is clear that $\mathsf{T}$ is a linear operator,
+% 	which implies that $\mathsf{T}\inv$ is also a linear operator.
+% \end{remark}
+
+\begin{definition}[Compact Operator]\label{def-compact-operator}
+	A linear operator $\mathsf{T}:\mathcal{A}\to\mathcal{B}$ is said to be \emph{compact}
+	if for any bounded sequence $\{a_n\}_{n=1}^\infty$ in $\mathcal{A}$,
+	the sequence $\{\mathsf{T} a_n\}_{n=1}^\infty$ has a convergent subsequence in $\mathcal{B}$.
+\end{definition}
+
+% \begin{remark}
+% 	Compact operators can be viewed as infinite-dimensional analogues of matrices.
+% 	To see this, consider a matrix $\mathbf T\in\mathbb R^{m\times n}$ acting on vectors in $\mathbb R^n$.
+% 	Let $\{a_n\}_{n=1}^\infty$ be a bounded sequence in $\mathbb R^n$.
+% 	Since $\mathbf T$ is linear and finite-dimensional linear maps are continuous,
+% 	the sequence $\{\mathbf T a_n\}_{n=1}^\infty$ is bounded in $\mathbb R^m$.
+% 	Hence, $\{\mathbf T a_n\}_{n=1}^\infty$ admits a convergent subsequence.
+% 	This shows that any matrix defines a compact operator.
+% 	Compact operators generalize this property:
+% 	although their images live in infinite-dimensional spaces,
+% 	they behave as if only finitely many directions matter.
+% \end{remark}
+
+\begin{lemma}\label{lem-compact-unit-ball}
+	Let $\mathcal{A}$ be a normed space.
+	Then, the closed unit ball
+	\begin{align*}
+		B = \{ a\in\mathcal{A} : \| a \|_{\mathcal{A}} \le 1 \}
+	\end{align*}
+	is compact if and only if $\mathcal{A}$ is finite-dimensional.
+\end{lemma}
+\begin{proof}
+	Omitted.
+	Search ``Characterization of finite dimension''
+	or ``Riesz's lemma'' for details.
+\end{proof}
+
+% \begin{remark}
+% 	The intuition for \autoref{lem-compact-unit-ball} is straightforward.
+% 	In infinite-dimensional spaces,
+% 	we can always construct a bounded sequence that does not have a convergent subsequence.
+% 	Suppose that we are in $\reals^{\infty}$ with the usual $\mathcal{L}^2$ norm,
+% 	then consider the sequence of standard basis vectors $\{e_n\}_{n=1}^\infty$,
+% 	where $e_n$ has 1 in the $n$-th coordinate and 0 elsewhere.
+% 	Then, this sequence is bounded since $\| e_n \|_{\mathcal{L}^2} = 1$ for all $n$,
+% 	but it does not have any convergent subsequence.
+% \end{remark}
+
+\begin{theorem}[Ill-Posed Inverse]\label{thm-ill-posed-inverse}
+	Let $\mathsf T:\mathcal A\to\mathcal B$ be a linear, compact, injective operator between normed spaces,
+	where $\mathcal A$ is infinite-dimensional.
+	Then the inverse map
+	$\mathsf T^{-1}:\range(\mathsf T)\to\mathcal A$
+	is not bounded.
+\end{theorem}
+\begin{proof}
+	Since $\mathsf{T}$ is injective, the inverse map $\mathsf{T}\inv$ exists and is linear on $\range(\mathsf{T})$.
+	Suppose, toward a contradiction, that $\mathsf T^{-1}$ is bounded.
+	Let $\{b_n\}$ be a bounded sequence in $\range(\mathsf{T})$ and define $a_n:=\mathsf T^{-1}b_n$.
+	Then $\{a_n\}$ is bounded in $\mathcal A$.
+	Because $\mathsf T$ is compact, the sequence
+	\[
+	\{\mathsf T a_n\}=\{\mathsf T(\mathsf T^{-1} b_n)\}=\{b_n\}
+	\]
+	has a convergent subsequence in $\mathcal B$.
+	Hence the closed unit ball of $\range(\mathsf T)$ is relatively compact in $\mathcal B$.
+	Let $V:=\overline{\range(\mathsf T)}$ be the closure of $\range(\mathsf T)$ in $\mathcal B$.
+	Since the closed unit ball of $\range(\mathsf T)$ is relatively compact in $\mathcal B$,
+	the closed unit ball of $V$ is compact in $V$.
+	By \autoref{lem-compact-unit-ball}, $V$ is finite-dimensional. Therefore $\range(\mathsf T)\subset V$ is also
+	finite-dimensional.
+	Since $\mathsf T:\mathcal A\to \range(\mathsf T)$ is a linear bijection, $\mathcal A$ must be finite-dimensional,
+	contradicting the assumption that $\mathcal A$ is infinite-dimensional.
+	Therefore, $\mathsf T^{-1}$ is not bounded.
+\end{proof}
+
+\begin{theorem}[Compactness of the NPIV Operator]\label{thm-compactness-npiv}
+	Let $\mathsf{T}:\mathcal{G}\to\Pi$ be defined as in \eqref{eq-npiv-operator-t}
+	where $\mathcal G = \mathcal{L}^2(\mathcal{X}\times\mathcal{Z}_1)$ and $\Pi = \mathcal{L}^2(\mathcal{Z})$ are Hilbert spaces.
+	If
+	\begin{align*}
+		\int_{\mathcal Z}\int_{\mathcal X}
+		f_{X\given Z}(x\given z)^2
+		\diff x
+		\diff z
+		< \infty,
+	\end{align*}
+	then $\mathsf{T}$ is a Hilbert-Schmidt operator,
+	which implies that $\mathsf{T}$ is bounded and compact.
+\end{theorem}
+\begin{proof}
+	Omitted.
+	Search ``Hilbert-Schmidt integral operator'' for details.
+\end{proof}
 
 \end{document}

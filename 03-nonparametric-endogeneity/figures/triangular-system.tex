@@ -1,0 +1,41 @@
+\documentclass{standalone}
+%-----------------------------------------------------------------------------%
+%%% Color %%%
+\usepackage{xcolor}
+\definecolor{myred}{RGB}{229,0,0}
+\definecolor{myblue}{RGB}{0,98,144}
+\definecolor{myyellow}{RGB}{246,182,50}
+\definecolor{mygreen}{RGB}{75,108,89}
+\newcommand{\red}[1]{\textcolor{myred}{#1}}
+\newcommand{\blue}[1]{\textcolor{myblue}{#1}}
+\newcommand{\yellow}[1]{\textcolor{myyellow}{#1}}
+%-----------------------------------------------------------------------------%
+%%% TikZ %%%
+\usepackage{tikz}
+\usetikzlibrary{calc}
+% \usetikzlibrary{positioning}
+% \usetikzlibrary{patterns}
+% \usetikzlibrary{fit}
+% \usetikzlibrary{angles,quotes}
+% \usetikzlibrary{intersections}
+% \usetikzlibrary{decorations.markings}
+%-----------------------------------------------------------------------------%
+
+\begin{document}
+
+\begin{tikzpicture}[thick,line cap=round,xscale=1.5,scale=1.5]
+	\tikzstyle{bai}=[solid,circle,draw,inner sep=.07em,fill=white];
+	\tikzstyle{hei}=[solid,circle,draw,inner sep=.07em,fill];
+	\node (Z1) at (2,0) {$Z_{1i}$};
+	\node (Z2) at (-1,0) {$Z_{2i}$};
+	\node (X) at (0,0) {$X_i$};
+	\node (Y) at (1,0) {$Y_i$};
+	\node (U) at (0.5,1) {$U_i$};
+	\draw[->] (Z2) -- (X);
+	\draw[->] (Z1) to (Y);
+	\draw[->] (X) -- (Y);
+	\draw[->] (U) -- node[pos=0.5,solid,circle,inner sep=.01em,fill=white]{$\varepsilon_i$} (Y);
+	\draw[->] (U) -- (X);
+\end{tikzpicture}
+
+\end{document}

@@ -3,6 +3,7 @@
 MAIN := main
 NAME := $(shell dirname $(MAIN).tex | realpath | xargs -n1 basename)
 TEX_FILES := settings.sty
+FIGURES := $(shell find figures -name '*.tex' | sed 's/\.tex$$/\.pdf/')
 
 .PHONY: all clean
 
@@ -12,9 +13,13 @@ clean:
 	latexmk -C
 	rm -rf *-SAVE-ERROR
 	rm -rf $(NAME).pdf
+	cd figures && latexmk -C
 
 $(NAME).pdf: $(MAIN).pdf
 	cp $(MAIN).pdf $(NAME).pdf
 
-$(MAIN).pdf: $(MAIN).tex $(TEX_FILES)
+$(MAIN).pdf: $(MAIN).tex $(TEX_FILES) $(FIGURES)
 	latexmk -shell-escape -xelatex -synctex=1 $(MAIN).tex
+
+figures/%.pdf: figures/%.tex
+	latexmk -xelatex -outdir=$(<D) $<
