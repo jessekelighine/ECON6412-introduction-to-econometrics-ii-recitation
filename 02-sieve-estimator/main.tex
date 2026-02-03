@@ -15,128 +15,381 @@
 
 \maketitle
 
-\begin{remark}[Sieve Estimator v.s.\ Kernel Estimator]
+\begin{remark}[Sieve Estimator vs.\ Kernel Estimator]
 	A sieve estimator approximates an infinite-dimensional object, e.g., density function, conditional mean function, etc.,
 	by a sequence of finite-dimensional spaces that grow with the sample size.
-	Most importantly, a sieve estimator is a \emph{global} method that fits the entire function at once.
-	A kernel estimator on the other hand uses \emph{local} averaging to estimate functions.
-	Both are nonparametric methods, but they differ in implementation and properties.
+	For example, any analytical function can be approximated by Taylor series expansion.
+	And with more terms in the expansion, the approximation becomes more accurate.
+	This idea is different from kernel estimators,
+	which estimate functions using \emph{local} averages.
+	In contrast, sieve estimator is a \emph{global} method that fits the entire function at once.
 \end{remark}
 
-\section{Sieve Estimation and Series Approximation}
+\section{Sieve Estimator}
 
-Let $\{p_k\}_{k\ge1}$ be a basis for smooth functions.
-For a positive integer $\kappa$, define
+Suppose we observe \gls*{iid} data $\{(Y_i, X_i)\}_{i=1}^n$ generated from some model,
+and we want to learn the conditional mean function $g_0(x)=\E(Y_i\given X_i=x)$.
+Let $\mathcal{G}_n$ denote the space of candidate functions for $g_0$,
+which grows with the sample size $n$.
+The sieve estimator simply chooses the function in $\mathcal{G}_n$ that minimizes an empirical loss function.
+
+\begin{definition}[Sieve Estimator]\label{def-sieve-estimator}
+	The sieve estimator for the conditional mean function $\E(Y_i\given X_i=x)$
+	under squared error loss is defined as
+	\begin{align}\label{eq-sieve-estimator}
+		g_n
+		\coloneqq
+		\arg\min_{g\in\mathcal{G}_n}
+		\frac1n \sum_{i=1}^{n} (Y_i - g(X_i))^2,
+	\end{align}
+	where $\mathcal{G}_n$ is the \emph{sieve}, a sequence of function spaces that grow with $n$.
+\end{definition}
+
+\begin{remark}[Sieve vs.\ Series Estimator]\label{rem-choice-of-gn}
+	Spaces $\mathcal{G}_n$ can be defined in many ways.
+	For example, $\mathcal{G}_n$ can be polynomials of degree up to $\kappa(n)$, where $\kappa(n)$ grows with $n$:
+	\begin{align*}
+		\mathcal{G}_n
+		= \left\{ g: g(x) = \sum_{k=0}^{\kappa(n)} \theta_k p_k(x), \theta_k\in\reals \right\},
+	\end{align*}
+	where $p_k(x)=x^k$
+	and as $n\to\infty$, all analytic functions can be approximated arbitrarily well.
+	Other choices of $\mathcal{G}_n$ include sine and cosine series (Fourier series), Berstein polynomials, B-splines, etc.
+	These spaces can be defined by choosing different \emph{basis functions} $\{p_k\}_{k\ge0}$.
+	Constructing $\mathcal{G}_n$ using linear combinations of basis functions is a special case of sieve estimation
+	called \emph{series estimation}.
+\end{remark}
+
+\subsection{Example: Step Functions}\label{sec-step-functions}
+
+Suppose that $X_i$ have bounded support $\supp(X_i)=[0,1]$.
+The following step functions can be used as finer and finer approximations of any function on $[0,1]$ as $\kappa$ increases:
 \begin{align*}
-	P_{\kappa}(x) \coloneqq [1, p_1(x), \dots, p_{\kappa-1}(x)]\T,
+	p_{k,\kappa}(x)
+	=
+	\one\left\{x\in\left[\frac{k-1}{\kappa}, \frac{k}{\kappa}\right)\right\}
+	\quad\text{for}\quad k\in\{1,\dots,\kappa\}.
 \end{align*}
-so that $P_{\kappa}(x)\T\theta_{\kappa}$ approximates $g(x)$.
-A standard approximation assumption is that for some $\alpha>0$,
+The sieve is then
 \begin{align*}
-	\sup_x \left| P_{\kappa}(x)\T\theta_{\kappa} - g(x) \right| = O(\kappa^{-\alpha}).
+	\mathcal{G}_n
+	= \left\{ g: g(x) = \sum_{k=1}^{\kappa(n)} \theta_k p_{k,\kappa(n)}(x), \theta_k\in\reals \right\},
 \end{align*}
-For splines and power series, $\alpha = s/d$ when $g$ has $s$ continuous derivatives
-and $d$ is the dimension of $x$.
+Then, the resulting sieve estimator is a histogram-type estimator
+that fits a constant value in each of the $\kappa(n)$ bins.
+The sieve estimator here is \emph{local} in the sense that
+it only uses samples that fall into each \emph{bin} to estimate the function value in that bin.
+
+\begin{remark}
+	This is closely related to the \gls*{nw} estimator with a uniform kernel and bandwidth $h=1/\kappa(n)$,
+	but the two are \emph{not} the same.
+	This sieve estimator fits a constant value in each \emph{bin},
+	whereas \gls*{nw} estimator averages over a \emph{moving window} for each value of $x$.
+\end{remark}
+
+\section{Series Estimator}
+
+As we have seen in \autoref{rem-choice-of-gn},
+series estimation is a special case of sieve estimation
+where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis functions.
 
 \begin{definition}[Series Estimator]
-	The series estimator chooses
-	\begin{align*}
+	For basis functions $\{p_k\}_{k\ge0}$ and truncation parameter $\kappa(n)$,
+	the series estimator estimates
+	\begin{align}\label{eq-series-estimator}
 		\hat{\theta}_{n\kappa}
 		\in
 		\arg\min_{\theta}
 		\frac1n \sum_{i=1}^{n} \left[ Y_i - P_{\kappa}(X_i)\T\theta \right]^2,
-	\end{align*}
-	and sets $g_n(x)=P_{\kappa}(x)\T\hat{\theta}_{n\kappa}$.
-	The tuning parameter $\kappa$ can be chosen by cross-validation.
+	\end{align}
+	where $P_\kappa(x)=(p_0(x),...,p_{\kappa-1})\T$
+	and sets $g_n(x)=P_{\kappa(n)}(x)\T\hat{\theta}_{n\kappa}$.
 \end{definition}
 
-\begin{remark}[Sieve vs.\ Series]
-	Sieve estimation is a general framework that approximates an infinite-dimensional object
-	by a growing finite-dimensional space.
-	Series estimation is a special case in which the sieve is the linear span of basis functions
-	and estimation is linear in parameters (often least squares).
-	Thus, every series estimator is a sieve estimator, but not every sieve estimator is a series estimator.
+\begin{remark}[Design Matrix]\label{rem-design-matrix}
+	Whatever basis functions we choose,
+	since the estimation is linear in parameters,
+	the least squares criterion \eqref{eq-series-estimator} is quite easy to solve.
+	With our example data $\{(Y_i,X_i)\}_i$,
+	the usual design matrix for OLS with an intercept and one regressor is of dimension $n\times2$:
+	\begin{align*}
+		\XX
+		=
+		\begin{bmatrix*}
+			1 & X_i \\
+			\vdots & \vdots \\
+			1 & X_n
+		\end{bmatrix*}.
+	\end{align*}
+	Once we choose basis functions $\{p_k\}_{k\ge0}$ and a truncation parameter $\kappa(n)$,
+	we can construct the design matrix for series estimation as
+	\begin{align*}
+		\ZZ
+		=
+		\begin{bmatrix*}
+			P_{\kappa(n)}(X_1)\T \\
+			\vdots \\
+			P_{\kappa(n)}(X_n)\T
+		\end{bmatrix*}
+		=
+		\begin{bmatrix*}
+			p_0(X_1) & p_1(X_1) & \dots & p_{\kappa(n)-1}(X_1) \\
+			\vdots & \vdots & & \vdots \\
+			p_0(X_n) & p_1(X_n) & \dots & p_{\kappa(n)-1}(X_n)
+		\end{bmatrix*}.
+	\end{align*}
+	In many cases, $p_0(x)=1$ so that the intercept is included.
+	Under this notation, the original design matrix $\XX$ is simply $\ZZ$ with polynomial series and $\kappa(n)=2$.
+	Then, the series estimator can be computed as
+	\begin{align*}
+		\hat{\theta}_{n\kappa}
+		= (\ZZ\T\ZZ)\inv \ZZ\T \yy,
+		\quad\text{where}\quad
+		\yy = (Y_1, \dots, Y_n)\T.
+	\end{align*}
 \end{remark}
 
-\begin{remark}[Choice of Basis]
-	Power series (polynomials) are simple but can be numerically unstable.
-	B-splines are linear transformations of regression splines and often yield better approximation
-	with less multicollinearity.
+\begin{remark}[Things to Decide]
+	There are two things to decide when implementing a series estimator:
+	\begin{enumerate}
+		\item Choice of basis functions $\{p_k\}_{k\ge0}$.
+		\item Choice of truncation parameter $\kappa(n)$.
+	\end{enumerate}
+	Once these are decided, we can just use the design matrix approach laid out in \autoref{rem-design-matrix}
+	to compute the series estimator.
+	In general, polynomial series and B-splines are popular choices of basis functions,
+	although polynomial series have bad theoretical properties.
+	The truncation parameter $\kappa(n)$ can be chosen by \gls*{cv}.
+	The choice of these two components affects the properties of the series estimator,
 \end{remark}
 
-\section{Problems with Fully Nonparametric Methods}
-
-Nonparametric estimators reduce specification risk but face several practical limits.
-If $g$ is $r$-times continuously differentiable in a neighborhood of $x$ and $X\in\reals^d$,
-the fastest possible pointwise rate is $n^{-r/(2r+d)}$,
-which deteriorates quickly with $d$.
-Nonparametric estimates are also difficult to display and interpret when $d\ge3$,
-and they do not extrapolate beyond the support of the data.
-
-\section{Endogeneity in Nonparametric Regression}
-
-Consider the model
-\begin{align*}
-	Y = g_0(X, Z_1) + \varepsilon, \quad \E[\varepsilon \given Z]=0,
-	\quad Z=(Z_1,Z_2),
-\end{align*}
-where $X$ is endogenous and $Z_2$ is excluded from $g_0$ (an instrument).
-Define $\pi(z)\coloneqq \E[Y \given Z=z]$.
-Then
-\begin{align}\label{eq-npiv-integral}
-	\pi(z)
-	=
-	\int g_0(x,z_1) F(\diff x \given z),
-\end{align}
-an integral equation in $g_0$.
-Identification requires uniqueness of the solution to \eqref{eq-npiv-integral},
-which relies on exclusion restrictions and completeness-type conditions.
-
-\subsection{Ill-Posedness and Regularization}
-
-Solving the sample analog of \eqref{eq-npiv-integral} with nonparametric estimates of
-$\pi$ and $F(\cdot\given z)$ is an \emph{ill-posed inverse problem}:
-small estimation errors in the first stage can induce large errors in $\hat{g}$.
-Regularization is therefore necessary.
-
-\subsection{Sieve IV Estimation}
-
-A convenient regularization is a sieve approximation.
-Approximate $g_0$ by $\kappa$ basis terms and use $J$ basis terms for the instruments,
-then run a two-stage least squares regression in the series space.
-Typically, $J\ge \kappa$ and both diverge with $n$.
-
-\section{Control Function Methods}
-
-Consider a triangular system
-\begin{align*}
-	Y = g_0(X, Z_1) + \varepsilon, \quad X = \Phi_0(Z) + U,
-\end{align*}
-	with $\E[\varepsilon \given U, Z]=\E[\varepsilon \given U]\coloneqq \lambda(U)$.
-Then
-\begin{align*}
-	\E[Y \given X=x, Z=z] = g_0(x, z_1) + \lambda(u),
-\end{align*}
-so $g_0$ can be estimated by adding a control function for $U$.
-
-\begin{remark}[Two-Step Procedure]
-	First, estimate $U$ by residuals from a nonparametric regression of $X$ on $Z$.
-	Second, estimate $g_0$ via a nonparametric regression of $Y$ on $(X,Z_1,\hat{U})$,
-	often with an additive restriction for interpretability.
-	A location normalization is typically required because $g_0$ and $\lambda$ are not separately
-	identified in levels.
+\begin{remark}
+	The example in \autoref{sec-step-functions} is a special case of series estimator
+	where the basis functions are step functions.
 \end{remark}
 
-\section{An Application: Gasoline Demand}
+\subsection{Properties of Series Estimator}
 
-In empirical work, nonparametric IV and control function methods are often implemented
-with spline bases.
-For instance, one can estimate gasoline demand $Q=g(P,Y)+U$ using price as an endogenous regressor
-and a cost shifter (such as distance to a supply source) as an instrument.
-The sieve IV approach approximates $g$ with B-splines and applies 2SLS,
-while the control function approach adds the first-stage residual as an extra regressor.
+\begin{assumption}[Bias]\label{ass-bias}
+	There exists $\alpha>0$ and $\{\theta_{\kappa}\}_{\kappa}$ such that as $\kappa\to\infty$,
+	\begin{align*}
+		\sup_{x} |P_\kappa(x)\T\theta_\kappa - g_0(x)| = O(\kappa^{-\alpha}).
+	\end{align*}
+\end{assumption}
 
+% \begin{remark}
+% 	We implicitly assume that the support of $X_i$ is compact.
+% 	Most analyses of series estimator make this assumption.
+% \end{remark}
+
+\begin{remark}
+	\autoref{ass-bias} says that the ``largest'' bias of the series estimator should vanish as $\kappa\to\infty$.
+	For power series or B-splines under regularity conditions,
+	there is theory guaranteeing that \autoref{ass-bias} holds with
+	$\alpha=s/d$ where $s$ is the number of continuous derivatives (smoothness) of $g_0$,
+	i.e., $g_0\in\mathcal{C}^s$, and $d$ is the dimension of $x$.
+	Under standard assumptions of twice continuous differentiability of $g_0$,
+	we have $\alpha=2$ when $d=1$.
+	This is also the rate of convergence with kernel estimators.
+\end{remark}
+
+\begin{remark}[\emph{Local} and \emph{Global}]
+	Polynomial bases such as $1,x,x^2,\ldots$ are \emph{global} in the sense that each basis function is nonzero over the entire domain,
+	so adding higher-order terms affects the fitted function everywhere.
+	% As the number of polynomial terms increases,
+	% many basis functions are simultaneously active at each point,
+	% causing their effects to accumulate and amplifying estimation noise,
+	% particularly near the boundaries of the domain.
+	In contrast, spline bases are constructed from \emph{local} functions with compact support:
+	each spline basis function is nonzero only on a short interval,
+	and at any given point only a small, fixed number of basis functions overlap.
+	As the number of spline terms grows,
+	the basis becomes more flexible by refining these local pieces rather than by increasing global complexity.
+	This makes splines preferable for series estimation.
+\end{remark}
+
+% \begin{remark}
+% 	Since B-splines have bounded support,
+% 	it is somewhat similar to \autoref{eg-step-functions}.
+% 	This is why in class we commented on that B-spline basis functions
+% 	are ``local'' in a sense.
+% \end{remark}
+
+\begin{remark}[$\mathcal{L}^2(X)$ Norm]
+	Here we treat $g_n$ as a function of $x$.
+	Therefore, to discuss convergence of $g_n$ to $g_0$,
+	we must specify a norm on the relevant function space.
+	We work with the $\mathcal{L}^2(X)$ norm, which is particularly convenient in the context of series estimation.
+	Formally, for any square-integrable function $f$, define
+	\begin{align*}
+		\|f\|_{\mathcal{L}^2(X)}
+		\coloneqq \left(\E[f(X_i)^2]\right)^{1/2}
+		= \left(\int f(t)^2 \diff F_X(t) \right)^{1/2}
+	\end{align*}
+	where $F_X$ denotes the law (distribution) of $X_i$.
+	The $\mathcal{L}^2(X)$ norm of the difference between $g_n$ and $g_0$,
+	\begin{align*}
+		\|g_n - g_0\|_{\mathcal{L}^2(X)}
+		=
+		\left(
+			\int
+			\big(g_n(t) - g_0(t)\big)^2
+			\diff F_{X}(t)
+		\right)^{1/2},
+	\end{align*}
+	describes the distance between the two functions.
+	A few comments about this norm:
+	\begin{enumerate}
+		\item
+			Convergence in sup-norm (uniform convergence) implies convergence in $\mathcal{L}^2(X)$ norm.
+			Consequently, the condition in \autoref{ass-bias} implies that the bias converges at the same rate in the $\mathcal{L}^2(X)$ norm.
+		\item
+			Convergence in $\mathcal{L}^2(X)$ does not imply pointwise convergence;
+			pointwise convergence does not imply convergence in $\mathcal{L}^2(X)$.
+	\end{enumerate}
+\end{remark}
+
+\begin{remark}[Variance]
+	The series estimator can be written as an ordinary least squares estimator with $\kappa$ transformed regressors,
+	that is, just an \gls*{ols}.
+	Under standard regularity conditions for \gls*{ols},
+	the stochastic component of the series estimator satisfies
+	\begin{align*}
+		\|g_n-g_\kappa\|_{\mathcal L^2(X)}^2 = O_p(\kappa/n)
+		\quad\text{where}\quad
+		g_\kappa(x) = P_\kappa(x)\T \theta_\kappa.
+	\end{align*}
+	This is analogous to the fact that the variance of \gls*{ols} estimators converges at rate $1/n$.
+	To see why this is true heuristically,%
+	\footnote{
+	A rigorous proof can be found in Chapter 20 of \textcite{hansen-2022}.
+	The problem with this heuristic proof is that we are treating $\kappa$ as if it is fixed.
+	Nevertheless, the heuristic derivation presented here gives the right intuition
+	and is essentially what is done in the rigorous proof.
+	}
+	denote $Q_\kappa=\E P_\kappa(X_i)P_\kappa(X_i)\T$ and let $\epsilon$ denote the $n\times 1$ error with $\E\epsilon\epsilon\T=\sigma^2 I_n$ for simplicity.
+	Assume that the usual \gls*{ols} regularity conditions hold so that $\ZZ\T\ZZ/n\pto Q_\kappa$ for $\kappa$ fixed.
+	Then,
+	\begin{align*}
+		g_n(x) - g_\kappa(x)
+		&= P_\kappa(x)\T(\hat{\theta}_{n\kappa} - \theta_\kappa) \\
+		\implies
+		\|g_n - g_\kappa\|_{\mathcal L^2(X)}^2
+		&= (\hat{\theta}_{n\kappa} - \theta_\kappa)\T Q_\kappa (\hat{\theta}_{n\kappa} - \theta_\kappa) \\
+		&= \tr(\ZZ\T\epsilon\epsilon\T \ZZ (\ZZ\T \ZZ)\inv Q_\kappa (\ZZ\T \ZZ)\inv) \\
+		&= \tr(\ZZ\T(\sigma^2 I_n + o_p(1)) \ZZ (\ZZ\T \ZZ)\inv Q_\kappa (\ZZ\T \ZZ)\inv) \\
+		% &= \sigma^2 \tr(\ZZ\T\ZZ (\ZZ\T \ZZ)\inv Q_\kappa (\ZZ\T \ZZ)\inv) + o_p(1) \\
+		&= \sigma^2 \tr(Q_\kappa (\ZZ\T \ZZ)\inv) + o_p(1)
+		= \sigma^2 \frac1n \tr(I_\kappa) + o_p(1)
+		= O_p(\kappa/n).
+	\end{align*}
+	Usually, in \gls*{ols} we simply say that the variance is of order $1/n$, since the number of parameters is fixed.
+	Here, since $\kappa$ grows with $n$, we have to keep track of it.
+\end{remark}
+
+\begin{theorem}[Optimal Rate of Convergence of Series Estimator]\label{thm-optimal-rate-series}
+	Suppose that \autoref{ass-bias} holds.
+	Assuming that $g_0\in\mathcal{C}^s$ and $X_i$ is of dimension $d$,
+	the series estimator $g_n$ defined in \eqref{eq-series-estimator} satisfies
+	\begin{align*}
+		\|g_n - g_0\|_{\mathcal{L}^2(X)} = O_p\!\left(n^{-s/(2s+d)}\right).
+	\end{align*}
+\end{theorem}
+\begin{proof}
+	Let $g_\kappa(x)=P_\kappa(x)^\top\theta_\kappa$ denote a sieve approximation.
+	By \autoref{ass-bias}, we have $\|g_\kappa-g_0\|_{\mathcal{L}^2(X)} \le \|g_\kappa-g_0\|_\infty = O(\kappa^{-s/d})$.
+	Under standard regularity conditions for least squares, the variance converges at rate
+	$\|g_n-g_\kappa\|_{\mathcal{L}^2(X)}^2 = O_p(\kappa/n)$.
+	Therefore,
+	\begin{align*}
+		\|g_n-g_0\|_{\mathcal{L}^2(X)}
+		\le
+		\|g_n-g_\kappa\|_{\mathcal{L}^2(X)} + \|g_\kappa-g_0\|_{\mathcal{L}^2(X)}
+		= O_p\!\left(\sqrt{\frac{\kappa}{n}} + \kappa^{-s/d}\right).
+	\end{align*}
+	Balancing squared bias and variance, $\kappa^{-2s/d}\asymp \kappa/n$, yields
+	$\kappa \asymp n^{d/(2s+d)}$, and hence
+	\begin{align*}
+		\|g_n - g_0\|_{\mathcal{L}^2(X)} &= O_p\!\left(n^{-s/(2s+d)}\right).
+		\qedhere
+	\end{align*}
+\end{proof}
+
+\begin{remark}[Asymptotic Normality and Undersmoothing]
+	The series estimator is also asymptotically normal
+	with more technical conditions.
+	One thing to note is that we do not establish asymptotic normality on $\hat\theta_{n\kappa}$,
+	but rather on functionals of $g_n$.
+	This is because $\kappa$ grows with $n$, so the dimension of $\hat\theta_{n\kappa}$ also grows with $n$.
+	Similar to kernel estimators,
+	there is asymptotic bias that needs to be corrected.
+	We can also perform \emph{undersmoothing} in series estimation,
+	which means letting $\kappa$ grow faster than the optimal rate of $n^{1/5}$,
+	such that the bias vanishes faster than the variance.
+	Details can be found in Chapter 20 of \textcite{hansen-2022}.
+\end{remark}
+
+\section{Cutoff Selection}
+
+Usually, there is no closed form solution for the bias of series estimators.
+This makes plug-in type selectors for $\kappa$ impossible.
+Therefore, the most common method for choosing $\kappa$ is cross-validation (\gls*{cv}).
+
+\begin{definition}[Leave-One-Out \glsentrylong{cv}]\label{def-cross-validation}
+	The leave-one-out \gls*{cv} criterion for choosing $\kappa$ is given as
+	\begin{align*}
+		\text{CV}(\kappa)
+		=
+		\frac1n \sum_{i=1}^{n}
+		\left(
+			Y_i - P_\kappa(X_i)\T \hat{\theta}_{-i,n\kappa}
+		\right)^2,
+	\end{align*}
+	where $\hat{\theta}_{-i,n\kappa}$ is the series estimator computed
+	using all data except the $i$-th observation.
+	% The optimal truncation parameter is chosen as the minimizer of the \gls*{cv} criterion.
+\end{definition}
+
+\begin{remark}[Praxis of Choosing $\kappa$]
+	In most applications, $K$-fold \gls*{cv} is used instead of leave-one-out \gls*{cv} to reduce computational burden.
+	Also, after choosing $\kappa$ by \gls*{cv}, it is common practice to refit using $\kappa+1$ as the truncation parameter.
+\end{remark}
+
+% \appendix
+%
+% \section{B-Splines}
+%
+% Here we collect some basic facts about B-splines for reference.
+% There is no need to dig into the details for this class.
+%
+% \paragraph{Order and Degree.}
+%
+% A B-spline of order $m$ is a piecewise polynomial of degree $m-1$.
+% For example, a B-spline of order $1$ is a step function (piecewise constant),
+% a B-spline of order $2$ is piecewise linear, and so on.
+% The higher the order, the smoother the B-spline.
+%
+% \paragraph{Knots.}
+%
+% B-splines are defined over a set of \emph{knots} $\{t_i\}$.
+% These knots partition the support of $X_i$ into intervals.
+% Within each interval, the B-spline is a polynomial of degree $m-1$.
+% At the knots, the B-spline is continuous up to the $(m-2)$-th derivative.
+% For example, a B-spline of order $3$ (piecewise quadratic)
+% is continuous and has continuous first derivative at the knots.
+% Usually, the knots are chosen to be evenly spaced quantiles of the data.
+% Once the order and the number of knots are chosen, the dimension of the B-spline basis is determined.
+%
+% \paragraph{Support.}
+%
+% Each B-spline basis function is non-zero only over a few intervals defined by the knots.
+% More specifically, a B-spline of order $m$ is non-zero only on $m$ consecutive intervals.
+
+\vfill
 \section*{Acronyms}
 \printglossaries
+
+\section*{References}
+\printbibliography[heading=none]
 
 \end{document}

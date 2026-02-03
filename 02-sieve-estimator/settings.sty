@@ -80,8 +80,11 @@ citecolor=myblue}
 \newcommand{\reals}{\mathbb{R}}
 \newcommand{\yy}{\mathbf y}
 \newcommand{\XX}{\mathbf X}
+\newcommand{\ZZ}{\mathbf Z}
 \newcommand{\WW}{\mathbf W}
 \DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\tr}{tr}
 %-----------------------------------------------------------------------------%
 %%% Calculus %%%
 \newcommand{\diff}[2][\mathrm{d}]{\mathop{}\!{#1}{#2}}
@@ -132,8 +135,7 @@ postheadspace=1em,
 \renewcommand{\qedsymbol}{\blue{$\blacksquare$}}
 %-----------------------------------------------------------------------------%
 %%% TikZ Color Box %%%
-\usepackage[breakable]{tcolorbox}
-\tcbuselibrary{theorems,skins}
+\usepackage{tcolorbox}
 \makeatletter
 \tcbset{mycolorbox/.style={
 enhanced,sharp corners,frame hidden,boxrule=0sp,
@@ -146,6 +148,7 @@ colback=#1!5,borderline west={3pt}{0pt}{#1}}}
 \tcolorboxenvironment{lemma}{mycolorbox={myblue}}
 \tcolorboxenvironment{example}{mycolorbox={black}}
 \makeatother
+\tcbuselibrary{breakable,theorems,skins}
 %-----------------------------------------------------------------------------%
 %%% xeCJK %%%
 \usepackage{xeCJK}
@@ -172,4 +175,17 @@ colback=#1!5,borderline west={3pt}{0pt}{#1}}}
 \newacronym{clt}{CLT}{Central Limit Theorem}
 \newacronym{cv}{CV}{Cross Validation}
 \newacronym{nw}{NW}{Nadaraya-Watson}
+\newacronym{ols}{OLS}{Ordinary Least Squares}
+\newacronym{cdf}{CDF}{Cumulative Distribution Function}
+%-----------------------------------------------------------------------------%
+%%% Biblatex %%%
+\usepackage[
+hyperref=true,
+backend=biber,
+style=authoryear,
+sorting=nyt,
+backref=false,
+]{biblatex} 
+\addbibresource{references.bib}\urlstyle{tt}
+% \printbibliography[heading=none,title=\textsf{參考文獻}]
 %-----------------------------------------------------------------------------%
