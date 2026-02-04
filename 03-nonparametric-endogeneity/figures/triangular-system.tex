@@ -26,13 +26,16 @@
 \begin{tikzpicture}[thick,line cap=round,xscale=1.5,scale=1.5]
 	\tikzstyle{bai}=[solid,circle,draw,inner sep=.07em,fill=white];
 	\tikzstyle{hei}=[solid,circle,draw,inner sep=.07em,fill];
-	\node (Z1) at (2,0) {$Z_{1i}$};
-	\node (Z2) at (-1,0) {$Z_{2i}$};
+	\node (Z1) at (-1,-0.2) {$Z_{1i}$};
+	\node (Z2) at (-1,+0.2) {$Z_{2i}$};
 	\node (X) at (0,0) {$X_i$};
 	\node (Y) at (1,0) {$Y_i$};
 	\node (U) at (0.5,1) {$U_i$};
-	\draw[->] (Z2) -- (X);
-	\draw[->] (Z1) to (Y);
+	\draw[<->,dashed,opacity=0.2] (Z2) to[out=140,in=90] (U);
+	\draw[<->,dashed,opacity=0.2] (Z1) to[out=140,in=90] (U);
+	\draw[->] (Z1) to[out=0,in=180] (X);
+	\draw[->] (Z2) to[out=0,in=180] (X);
+	\draw[->] (Z1) to[out=0,in=-120,looseness=0.5] (Y);
 	\draw[->] (X) -- (Y);
 	\draw[->] (U) -- node[pos=0.5,solid,circle,inner sep=.01em,fill=white]{$\varepsilon_i$} (Y);
 	\draw[->] (U) -- (X);
