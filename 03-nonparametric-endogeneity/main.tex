@@ -342,36 +342,44 @@ We leave details to \autoref{sec-functional-analysis}.
 	A \emph{triangular system} is a system of equations of the form
 	\begin{align}
 		Y_i &= g_0(X_i, Z_{1i}) + \varepsilon_i, \label{eq-outcome-model}\\
-		X_i &= \Phi_0(Z_i,U_i), \label{eq-first-stage-model}
+		X_i &= \Phi_0(Z_i) + U_i, \label{eq-first-stage-model}
 	\end{align}
 	where $U_i$ and $\varepsilon_i$ are correlated,
-	and $\E(\varepsilon_i\given U_i, Z_i)=\E(\varepsilon_i\given U_i)$.
+	and
+	\begin{align}\label{eq-exclusion-restriction}
+		\E(\varepsilon_i\given U_i, Z_i)=\E(\varepsilon_i\given U_i).
+	\end{align}
 \end{definition}
 
 \begin{remark}[Triangle]
 	\begin{figure}[t]
 		\centering
 		\includegraphics[scale=1]{figures/triangular-system.pdf}
-		\caption{Triangular System.}
+		\caption{Triangular System described in \autoref{def-triangular-system}.}
 		\label{fig-triangular-system}
 	\end{figure}
 	The system is \emph{triangular} since we can represent it with a directed acyclic graph as in \autoref{fig-triangular-system}
 	where $X_i$, $Y_i$ and $U_i$ form a triangle.
 	The paths $Z_i\to X_i$ and $U_i\to X_i$ capture $\Phi_0$,
 	the paths $X_i\to Y_i$ and $Z_{1i}\to Y_i$ capture $g_0$,
-	and the path $U_i\to Y_i$ captures the endogeneity through the correlation between $U_i$ and $\varepsilon_i$.
+	and the path $U_i\to\varepsilon_i\to Y_i$ captures the endogeneity through the correlation between $U_i$ and $\varepsilon_i$.
+\end{remark}
+
+\begin{remark}[Exclusion Restriction]
+	Equation \eqref{eq-exclusion-restriction} is an \emph{exclusion restriction} on $Z_i$.
+	It says that once we control for $U_i$,
+	$Z_i$ does not provide any additional information about $\varepsilon_i$.
+	In \autoref{fig-triangular-system}, this is captured by the fact that there cannot be direct arrows from $Z_i$ to $\varepsilon_i$.
+	Arrows from $Z_i$ to $U_i$ or vice versa are allowed, denoted by the dashed grey arrows.
+	We will return to this point when in the identification section.
 \end{remark}
 
 \begin{remark}[First Stage Functional Form]
 	The first stage \eqref{eq-first-stage-model} is a structural equation for $X_i$.
-	Function $\Phi_0$ can be nonparametric,
-	but it has to be monotone in $U_i$ so that $U_i=\Phi_0\inv(X_i,Z_i)$ for identification.
-	In many applications, $\Phi_0$ is assumed to be additive in $U_i$ for simplicity:
-	\begin{align}\label{eq-additive-first-stage}
-		X_i = \Phi_0(Z_i) + U_i.
-	\end{align}
-	Note that additivity is not required for identification,
-	but it makes estimation easier.
+	Function $\Phi_0$ can be also take $U_i$ as argument,
+	but it has to be monotone in $U_i$ so that $U_i$ can be written as $\Phi_0\inv(X_i,Z_i)$ for identification.
+	In many applications, $\Phi_0$ is assumed to be additive in $U_i$ for simplicity,
+	but this is not necessary.
 \end{remark}
 
 % \begin{remark}[Linear Model]
@@ -387,15 +395,9 @@ We leave details to \autoref{sec-functional-analysis}.
 
 \subsection{Identification of \glsentrylong{cf}}
 
-The key assumption in the triangular system is that
-$\E(\varepsilon_i\given U_i, Z_i)=\E(\varepsilon_i\given U_i)$.
-This means that once we control for $U_i$,
-$Z_i$ does not provide any additional information about $\varepsilon_i$.
-In other words, all endogeneity in $X_i$ arises through $U_i$.
-The important implication is that if we can control for $U_i$ in the outcome equation, then $X_i$ becomes exogenous.
-
-To see this,
-start from \eqref{eq-outcome-model} and take expectation conditional on $X_i$ and $Z_i$:
+Now we discussion how under the triangular system in \autoref{def-triangular-system},
+the function $g_0$ is identified using the \gls*{cf} method.
+Start from \eqref{eq-outcome-model} and take expectation conditional on $X_i$ and $Z_i$:
 \begin{align}
 	\E(Y_i \given X_i=x, Z_i=z)
 	&= \E(g_0(X_i, Z_{1i}) \given X_i=x, Z_i=z) + \E(\varepsilon_i \given X_i=x, Z_i=z) \nonumber\\
@@ -409,16 +411,18 @@ the last equality follows from rewriting $\lambda(u)\coloneqq\E(\varepsilon_i\gi
 Hence, if we know $U_i$,
 we can recover $g_0$ by regressing $Y_i$ on $(X_i,Z_{1i})$ and $U_i$ nonparametrically,
 assuming additive separability.
+<<<<<<< HEAD
+=======
+This seems straightforward,
+but it is worth thinking carefully about the identification argument,
+and compare how it differs from \gls*{iv} or \gls*{npiv}.
+>>>>>>> 03-nonparametric-endogeneity
 
-\begin{remark}[Exclusion Restriction]
-	Exclusion restriction is the key for identification using \gls*{cf}.
-	Note that for $Z_i$ to be a valid instrument in this triangular system,
-	we need to impose the exclusion restriction that $Z_{2i}$ affects $Y_i$ only through $X_i$.
-	Function $g_0$ is identified at each point $(x,z_1)$ by varying $z_2$.
-	If exclusion restriction fails, i.e., if $g_0$ depends on $Z_{2i}$,
-	then both $g_0$ and $\lambda$ depend on the exact same argument $X_i$ and $Z_i$,
-	so they are not separately identified.
-\end{remark}
+% The key assumption in the triangular system is the \emph{exclusion restriction} \eqref{eq-exclusion-restriction}.
+% This means that once we control for $U_i$,
+% $Z_i$ does not provide any additional information about $\varepsilon_i$.
+% In other words, all endogeneity in $X_i$ arises through $U_i$.
+% The important implication is that if we can control for $U_i$ in the outcome equation, then $X_i$ becomes exogenous.
 
 \begin{remark}[Location of $g_0$]
 	A location normalization is typically required because $g_0$ and $\lambda$ are not separately identified in levels.
@@ -427,24 +431,90 @@ assuming additive separability.
 	Hence, we typically impose a normalization such as $\E(\lambda(U_i))=0$.
 \end{remark}
 
-\begin{remark}[Comparison with \gls*{iv} or \gls*{npiv}]
-	Note that the identification argument \gls*{cf} is quite different from that of \gls*{iv} or \gls*{npiv}.
-	For \gls*{iv} or \gls*{npiv},
+\begin{remark}[Exclusion Restriction Continued]\label{rem-exclusion-restriction-continued}
+	Exclusion restriction is the key for identification using \gls*{cf}.
+	Observe \eqref{eq-cf-cond-mean}.
+	The way to think about identification is that for any given $U_i$,
+	variation in $Z_i$ drives \emph{only} $X_i$ and not $\lambda$.
+	Hence, for each given $U_i$, we can vary $Z_i$ to trace out $g_0$.
+	If exclusion restriction fails,
+	then variation in $Z_i$ would also drive $\lambda$,
+	making it impossible to trace out $g_0$.
+\end{remark}
+
+\begin{remark}[Exclusion Restriction Continued Again]\label{rem-exclusion-restriction-continued-again}
+	Inspecting the argument laid out in \autoref{rem-exclusion-restriction-continued} reveals that
+	the exclusion restriction \eqref{eq-exclusion-restriction} we are assuming is too strong.
+	In fact, we can get away with
+	\begin{align}\label{eq-exclusion-restriction-prime}
+		\E(\varepsilon_i \given U_i, Z_i) = \E(\varepsilon_i \given U_i, Z_{1i}).
+		\tag{\ref{eq-exclusion-restriction}$'$}
+	\end{align}
+	That is, we only need to exclude $Z_{2i}$ from affecting $\varepsilon_i$ in \eqref{eq-outcome-model},
+	and $Z_{1i}$ can affect $\varepsilon_i$ freely.
+	Under \eqref{eq-exclusion-restriction-prime},
+	we can re-derive \eqref{eq-cf-cond-mean} as
+	\begin{align}\label{eq-cf-cond-mean-prime}
+		\E(Y_i \given X_i=x, Z_i=z)
+		% &= g_0(x, z_1) + \E(\varepsilon_i \given U_i=u, Z_i=z) \\
+		% &= g_0(x, z_1) + \E(\varepsilon_i \given U_i=u, Z_{1i}=z_1) \\
+		&= g_0(x, z_1) + \lambda(u,z_1).
+		\tag{\ref{eq-cf-cond-mean}$'$}
+	\end{align}
+	Following the same logic as in \autoref{rem-exclusion-restriction-continued},
+	for each given value of $U_i$ and $Z_{1i}$,
+	variation in $Z_{2i}$ drives only $X_i$ and not $\lambda$,
+	so we can still trace out $g_0$, identifying the model.
+	Note that \eqref{eq-exclusion-restriction-prime} is definitely not allowed in \gls*{iv} or \gls*{npiv}.
+\end{remark}
+
+% \begin{remark}
+% 	No where in the model do we assume that $U_i$ and $Z_i$ are independent.
+% 	This is not a problem in both \gls*{iv} (or \gls*{npiv}) and \gls*{cf} methods.
+% 	Identification of \gls*{iv} (or \gls*{npiv}) relies on orthogonality condition $\E(\varepsilon_i Z_i)=0$;
+% 	whereas \gls*{cf} relies on the \emph{conditional} orthogonality condition
+% 	\begin{align*}
+% 		\E((Z_i - \E(Z_i\given U_i)) \varepsilon_i \given U_i) = 0.
+% 	\end{align*}
+% \end{remark}
+
+\begin{remark}[Comparison with \gls*{iv}/\gls*{npiv}]
+	\autoref{rem-exclusion-restriction-continued-again} demonstrates that identification of \gls*{iv}/\gls*{npiv}
+	is very different from that of \gls*{cf}.
+	For \gls*{iv}/\gls*{npiv},
 	the main identifying condition is $\E(\varepsilon_i \given Z_i)=0$.
 	Under the \gls*{cf} assumption that $\E(\varepsilon_i\given U_i, Z_i)=\E(\varepsilon_i\given U_i)$,
-	we could have $\E(\varepsilon_i\given Z_i)\neq0$.
-	This is not a problem for identification using \gls*{cf},
-	since we can control for the source of endogeneity $U_i$ directly.
-	In \gls*{iv} or \gls*{npiv},
-	we cannot control for $U_i$ directly since it is unobserved,
-	so we have to rely on the moment condition $\E(\varepsilon_i \given Z_i)=0$.
+	we have
+	\begin{align*}
+		\E(\varepsilon_i \given Z_i)
+		= \E( \E(\varepsilon_i \given U_i, Z_i) \given Z_i )
+		= \E( \E(\varepsilon_i \given U_i) \given Z_i )
+		= \E(\lambda(U_i) \given Z_i).
+	\end{align*}
+	Thus, we cannot conclude that $\E(\varepsilon_i \given Z_i)=0$.
+	On the other hand, given $\E(\varepsilon_i \given Z_i)=0$,
+	we cannot conclude that \eqref{eq-exclusion-restriction} holds.
+	This shows that
+	\begin{enumerate}
+		\item
+			\gls*{cf} and \gls*{iv}/\gls*{npiv} are two non-nested approaches to deal with endogeneity.
+		\item
+			The identification arguments underlying the two approaches are fundamentally different,
+			despite both methods exploiting instruments to address endogeneity.
+	\end{enumerate}
+	In \gls*{iv}/\gls*{npiv},
+	endogeneity is purged by projecting the endogenous regressor onto the exogenous instrument space,
+	that is, it is a \emph{moment-based} strategy exploiting $\E(\varepsilon_i \given Z_i)=0$;
+	in \gls*{cf},
+	endogeneity is purged by controlling for the confounder $U_i$ directly,
+	that is, it is a \emph{structural} method exploiting the exclusion restriction
+	$\E(\varepsilon_i\given U_i, Z_i)=\E(\varepsilon_i\given U_i)$.
 \end{remark}
 
 \subsection{Estimation of \glsentrylong{cf}}
 
 Given the form \eqref{eq-cf-cond-mean},
-we can estimate $g_0$ using the following two-step procedure.
-Assuming that $\Phi_{0}$ satisfies \eqref{eq-additive-first-stage}, we do the following:
+we can estimate $g_0$ using the following two-step procedure:
 \begin{enumerate}
 	\item
 		Estimate $U_i$ by residuals $\hat{U}_i$ of a nonparametric regression of $X_i$ on $Z_i$.
