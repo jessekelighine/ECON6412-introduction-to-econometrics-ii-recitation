@@ -215,21 +215,21 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 % 	are ``local'' in a sense.
 % \end{remark}
 
-\begin{remark}[$\mathcal{L}^2(X)$ Norm]
+\begin{remark}[$\mathcal{L}^2(F_X)$ Norm]
 	Here we treat $g_n$ as a function of $x$.
 	Therefore, to discuss convergence of $g_n$ to $g_0$,
 	we must specify a norm on the relevant function space.
-	We work with the $\mathcal{L}^2(X)$ norm, which is particularly convenient in the context of series estimation.
+	We work with the $\mathcal{L}^2(F_X)$ norm, which is particularly convenient in the context of series estimation.
 	Formally, for any square-integrable function $f$, define
 	\begin{align*}
-		\|f\|_{\mathcal{L}^2(X)}
+		\|f\|_{\mathcal{L}^2(F_X)}
 		\coloneqq \left(\E[f(X_i)^2]\right)^{1/2}
 		= \left(\int f(t)^2 \diff F_X(t) \right)^{1/2}
 	\end{align*}
 	where $F_X$ denotes the law (distribution) of $X_i$.
-	The $\mathcal{L}^2(X)$ norm of the difference between $g_n$ and $g_0$,
+	The $\mathcal{L}^2(F_X)$ norm of the difference between $g_n$ and $g_0$,
 	\begin{align*}
-		\|g_n - g_0\|_{\mathcal{L}^2(X)}
+		\|g_n - g_0\|_{\mathcal{L}^2(F_X)}
 		=
 		\left(
 			\int
@@ -241,11 +241,11 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 	A few comments about this norm:
 	\begin{enumerate}
 		\item
-			Convergence in sup-norm (uniform convergence) implies convergence in $\mathcal{L}^2(X)$ norm.
-			Consequently, the condition in \autoref{ass-bias} implies that the bias converges at the same rate in the $\mathcal{L}^2(X)$ norm.
+			Convergence in sup-norm (uniform convergence) implies convergence in $\mathcal{L}^2(F_X)$ norm.
+			Consequently, the condition in \autoref{ass-bias} implies that the bias converges at the same rate in the $\mathcal{L}^2(F_X)$ norm.
 		\item
-			Convergence in $\mathcal{L}^2(X)$ does not imply pointwise convergence;
-			pointwise convergence does not imply convergence in $\mathcal{L}^2(X)$.
+			Convergence in $\mathcal{L}^2(F_X)$ does not imply pointwise convergence;
+			pointwise convergence does not imply convergence in $\mathcal{L}^2(F_X)$.
 	\end{enumerate}
 \end{remark}
 
@@ -303,23 +303,23 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 	Assuming that $g_0\in\mathcal{C}^s$ and $X_i$ is of dimension $d$,
 	the series estimator $g_n$ defined in \eqref{eq-series-estimator} satisfies
 	\begin{align*}
-		\|g_n - g_0\|_{\mathcal{L}^2(X)} = O_p\!\left(n^{-s/(2s+d)}\right).
+		\|g_n - g_0\|_{\mathcal{L}^2(F_X)} = O_p\!\left(n^{-s/(2s+d)}\right).
 	\end{align*}
 \end{theorem}
 \begin{proof}
 	Let $g_\kappa(x)=P_\kappa(x)^\top\theta_\kappa$ denote a sieve approximation.
-	By \autoref{ass-bias}, we have $\|g_\kappa-g_0\|_{\mathcal{L}^2(X)} \le \|g_\kappa-g_0\|_\infty = O(\kappa^{-s/d})$.
+	By \autoref{ass-bias}, we have $\|g_\kappa-g_0\|_{\mathcal{L}^2(F_X)} \le \|g_\kappa-g_0\|_\infty = O(\kappa^{-s/d})$.
 	Combine this with the result from \autoref{thm-stochastic-component}, we have
 	\begin{align*}
-		\|g_n-g_0\|_{\mathcal{L}^2(X)}
+		\|g_n-g_0\|_{\mathcal{L}^2(F_X)}
 		\le
-		\|g_n-g_\kappa\|_{\mathcal{L}^2(X)} + \|g_\kappa-g_0\|_{\mathcal{L}^2(X)}
+		\|g_n-g_\kappa\|_{\mathcal{L}^2(F_X)} + \|g_\kappa-g_0\|_{\mathcal{L}^2(F_X)}
 		= O_p\!\left(\sqrt{\frac{\kappa}{n}} + \kappa^{-s/d}\right).
 	\end{align*}
 	Balancing squared bias and variance, $\kappa^{-2s/d}\asymp \kappa/n$, yields
 	$\kappa \asymp n^{d/(2s+d)}$, and hence
 	\begin{align*}
-		\|g_n - g_0\|_{\mathcal{L}^2(X)} &= O_p\!\left(n^{-s/(2s+d)}\right).
+		\|g_n - g_0\|_{\mathcal{L}^2(F_X)} &= O_p\!\left(n^{-s/(2s+d)}\right).
 		\qedhere
 	\end{align*}
 \end{proof}
@@ -339,7 +339,7 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 
 \begin{remark}[Choice of Basis Functions]
 	Note that the rate of convergence given in \autoref{thm-optimal-rate-series} does not depend on the choice of basis functions $\{p_k\}_{k\ge0}$.
-	This is only true if we consider $\mathcal{L}^2(X)$ norm.
+	This is only true if we consider $\mathcal{L}^2(F_X)$ norm.
 	If we move to, e.g., the sup-norm, then properties of basis functions matter, since
 	\begin{align*}
 		\sup_{x} |g_n - g_0|
@@ -376,7 +376,7 @@ Therefore, the most common method for choosing $\kappa$ is cross-validation (\gl
 	% The optimal truncation parameter is chosen as the minimizer of the \gls*{cv} criterion.
 \end{definition}
 
-\begin{remark}[Praxis of Choosing $\kappa$]
+\begin{remark}[Practical Considerations of Choosing $\kappa$]
 	In most applications, $K$-fold \gls*{cv} is used instead of leave-one-out \gls*{cv} to reduce computational burden.
 	In practice, the \gls*{cv} criterion often suggests a parsimonious model, i.e., small $\kappa$.
 	Thus, after choosing $\kappa$ by \gls*{cv}, it is common practice to refit using $\kappa+1$ or even $\kappa+2$
