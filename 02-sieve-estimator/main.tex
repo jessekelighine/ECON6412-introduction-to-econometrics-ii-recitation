@@ -173,7 +173,11 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 \begin{assumption}[Bias]\label{ass-bias}
 	There exists $\alpha>0$ and $\{\theta_{\kappa}\}_{\kappa}$ such that as $\kappa\to\infty$,
 	\begin{align*}
-		\sup_{x} |P_\kappa(x)\T\theta_\kappa - g_0(x)| = O(\kappa^{-\alpha}).
+		\delta_\kappa
+		\coloneqq
+		\sup_{x} |\text{Bias}_\kappa(x)| = O(\kappa^{-\alpha})
+		\quad\text{where}\quad
+		\text{Bias}_\kappa(x) = P_\kappa(x)\T\theta_\kappa - g_0(x).
 	\end{align*}
 \end{assumption}
 
@@ -252,7 +256,7 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 \begin{theorem}[Convergence of Stochastic Component]\label{thm-stochastic-component}
 	Under regularity conditions, we have
 	\begin{align*}
-		\|g_n-g_\kappa\|_{\mathcal L^2(X)}^2 = O_p(\kappa/n)
+		\|g_n-g_\kappa\|_{\mathcal{L}^2(F_X)}^2 = O_p(\kappa/n)
 		\quad\text{where}\quad
 		g_\kappa(x) = P_\kappa(x)\T \theta_\kappa
 	\end{align*}
@@ -298,6 +302,8 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 	Here, since $\kappa$ grows with $n$, we have to keep track of it.
 \end{remark}
 
+\subsubsection{Consistency and Rate of Convergence}
+
 \begin{theorem}[Optimal Rate of Convergence of Series Estimator]\label{thm-optimal-rate-series}
 	Suppose that \autoref{ass-bias} holds.
 	Assuming that $g_0\in\mathcal{C}^s$ and $X_i$ is of dimension $d$,
@@ -324,19 +330,6 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 	\end{align*}
 \end{proof}
 
-\begin{remark}[Asymptotic Normality and Undersmoothing]
-	The series estimator is also asymptotically normal
-	under more technical conditions.
-	One thing to note is that we do not establish asymptotic normality on $\hat\theta_{n\kappa}$,
-	but rather on functionals of $g_n$.
-	This is because $\kappa$ grows with $n$, so the dimension of $\hat\theta_{n\kappa}$ also grows with $n$.
-	Similar to kernel estimators, there is asymptotic bias that needs to be corrected.
-	We can also perform \emph{undersmoothing} in series estimation,
-	which means letting $\kappa$ grow faster than the optimal rate of $n^{1/5}$,
-	such that the bias vanishes faster than the variance.
-	Details can be found in Chapter 20 of \textcite{hansen-2022}.
-\end{remark}
-
 \begin{remark}[Choice of Basis Functions]
 	Note that the rate of convergence given in \autoref{thm-optimal-rate-series} does not depend on the choice of basis functions $\{p_k\}_{k\ge0}$.
 	This is only true if we consider $\mathcal{L}^2(F_X)$ norm.
@@ -350,9 +343,45 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 	For power series, $\zeta(\kappa)=O(\kappa)$,
 	whereas for B-splines, $\zeta(\kappa)=O(\sqrt{\kappa})$.
 	This justifies the intuition in \autoref{rem-local-and-global}.
+\end{remark}
+
+\subsubsection{Asymptotic Normality}
+
+The series estimator is also asymptotically normal
+under more technical conditions,
+we will not dive into the details of these conditions here.
+One thing to note is that we do not establish asymptotic normality on $\hat\theta_{n\kappa}$,
+but rather on functionals of $g_n$.
+This is because $\kappa$ grows with $n$, so the dimension of $\hat\theta_{n\kappa}$ also grows with $n$.
+One common functional is the pointwise value $g_n(x_0)$ for some fixed $x_0$.
+
+\begin{theorem}[Asymptotic Normality]\label{thm-asymptotic-normality}
+	Under regularity conditions,
+	for any fixed $x$ as $n\to\infty$ and $\kappa\to\infty$,
+	we have
+	\begin{align*}
+		\sqrt{\frac{n}{\text{Var}_\kappa(x)}}
+		\Big(
+		g_n(x) - g_0(x) - \text{Bias}_\kappa(x)
+		\Big)
+		\dto \mathcal{N}(0, 1),
+	\end{align*}
+	where $\text{Var}_\kappa(x)=P_\kappa(x)\T Q_\kappa\inv\E(P_\kappa(X_i)P_\kappa(X_i)\T\epsilon_i^2) Q_\kappa\inv P_\kappa(x)$
+\end{theorem}
+
+\begin{remark}
 	The parameter $\zeta(\kappa)$ also appears in the technical conditions
 	for asymptotic normality of series estimators.
 	See Chapter 20 of \textcite{hansen-2022} for details.
+\end{remark}
+
+\begin{remark}[Undersmoothing]
+	Similar to kernel estimators, there is asymptotic bias that needs to be corrected.
+	We can also perform \emph{undersmoothing} in series estimation,
+	a sufficient condition is to let $n\delta_\kappa^2\to0$ as $n\to\infty$
+	such that the bias vanishes.
+	This condition can be weakened,
+	details are found in Chapter 20 of \textcite{hansen-2022}.
 \end{remark}
 
 \section{Cutoff Selection}
