@@ -16,13 +16,13 @@
 \maketitle
 
 \begin{remark}[Sieve Estimator vs.\ Kernel Estimator]
-	A sieve estimator approximates an infinite-dimensional object, e.g., density function, conditional mean function, etc.,
+	A sieve estimator approximates an infinite-dimensional object, e.g., a density function, a conditional mean function, etc.,
 	by a sequence of finite-dimensional spaces that grow with the sample size.
-	For example, any analytical function can be approximated by Taylor series expansion.
+	For example, any analytic function can be approximated by a Taylor series expansion.
 	And with more terms in the expansion, the approximation becomes more accurate.
 	This idea is different from kernel estimators,
 	which estimate functions using \emph{local} averages.
-	In contrast, sieve estimator is a \emph{global} method that fits the entire function at once.
+	In contrast, the sieve estimator is a \emph{global} method that fits the entire function at once.
 \end{remark}
 
 \section{Sieve Estimator}
@@ -54,7 +54,7 @@ The sieve estimator simply chooses the function in $\mathcal{G}_n$ that minimize
 	\end{align*}
 	where $p_k(x)=x^k$
 	and as $n\to\infty$, all analytic functions can be approximated arbitrarily well.
-	Other choices of $\mathcal{G}_n$ include sine and cosine series (Fourier series), Berstein polynomials, B-splines, etc.
+	Other choices of $\mathcal{G}_n$ include sine and cosine series (Fourier series), Bernstein polynomials, B-splines, etc.
 	These spaces can be defined by choosing different \emph{basis functions} $\{p_k\}_{k\ge0}$.
 	Constructing $\mathcal{G}_n$ using linear combinations of basis functions is a special case of sieve estimation
 	called \emph{series estimation}.
@@ -62,7 +62,7 @@ The sieve estimator simply chooses the function in $\mathcal{G}_n$ that minimize
 
 \subsection{Example: Step Functions}\label{sec-step-functions}
 
-Suppose that $X_i$ have bounded support $\supp(X_i)=[0,1]$.
+Suppose that $X_i$ has bounded support $\supp(X_i)=[0,1]$.
 The following step functions can be used as finer and finer approximations of any function on $[0,1]$ as $\kappa$ increases:
 \begin{align*}
 	p_{k,\kappa}(x)
@@ -102,7 +102,7 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 		\arg\min_{\theta}
 		\frac1n \sum_{i=1}^{n} \left[ Y_i - P_{\kappa}(X_i)\T\theta \right]^2,
 	\end{align}
-	where $P_\kappa(x)=(p_0(x),...,p_{\kappa-1})\T$
+	where $P_\kappa(x)=(p_0(x),...,p_{\kappa-1}(x))\T$
 	and sets $g_n(x)=P_{\kappa(n)}(x)\T\hat{\theta}_{n\kappa}$.
 \end{definition}
 
@@ -116,7 +116,7 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 		\XX
 		=
 		\begin{bmatrix*}
-			1 & X_i \\
+			1 & X_1 \\
 			\vdots & \vdots \\
 			1 & X_n
 		\end{bmatrix*}.
@@ -160,7 +160,7 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 	In general, polynomial series and B-splines are popular choices of basis functions,
 	although polynomial series have bad theoretical properties.
 	The truncation parameter $\kappa(n)$ can be chosen by \gls*{cv}.
-	The choice of these two components affects the properties of the series estimator,
+	The choice of these two components affects the properties of the series estimator.
 \end{remark}
 
 \begin{remark}
@@ -173,7 +173,11 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 \begin{assumption}[Bias]\label{ass-bias}
 	There exists $\alpha>0$ and $\{\theta_{\kappa}\}_{\kappa}$ such that as $\kappa\to\infty$,
 	\begin{align*}
-		\sup_{x} |P_\kappa(x)\T\theta_\kappa - g_0(x)| = O(\kappa^{-\alpha}).
+		\delta_\kappa
+		\coloneqq
+		\sup_{x} |\text{Bias}_\kappa(x)| = O(\kappa^{-\alpha})
+		\quad\text{where}\quad
+		\text{Bias}_\kappa(x) = P_\kappa(x)\T\theta_\kappa - g_0(x).
 	\end{align*}
 \end{assumption}
 
@@ -183,7 +187,7 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 % \end{remark}
 
 \begin{remark}
-	\autoref{ass-bias} is uniform convergence result as $\kappa\to\infty$, not just pointwise.
+	\autoref{ass-bias} is a uniform convergence result as $\kappa\to\infty$, not just pointwise.
 	For power series or B-splines under regularity conditions,
 	there is theory guaranteeing that \autoref{ass-bias} holds with
 	$\alpha=s/d$ where $s$ is the number of continuous derivatives (smoothness) of $g_0$,
@@ -215,21 +219,21 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 % 	are ``local'' in a sense.
 % \end{remark}
 
-\begin{remark}[$\mathcal{L}^2(X)$ Norm]
+\begin{remark}[$\mathcal{L}^2(F_X)$ Norm]
 	Here we treat $g_n$ as a function of $x$.
 	Therefore, to discuss convergence of $g_n$ to $g_0$,
 	we must specify a norm on the relevant function space.
-	We work with the $\mathcal{L}^2(X)$ norm, which is particularly convenient in the context of series estimation.
+	We work with the $\mathcal{L}^2(F_X)$ norm, which is particularly convenient in the context of series estimation.
 	Formally, for any square-integrable function $f$, define
 	\begin{align*}
-		\|f\|_{\mathcal{L}^2(X)}
+		\|f\|_{\mathcal{L}^2(F_X)}
 		\coloneqq \left(\E[f(X_i)^2]\right)^{1/2}
 		= \left(\int f(t)^2 \diff F_X(t) \right)^{1/2}
 	\end{align*}
 	where $F_X$ denotes the law (distribution) of $X_i$.
-	The $\mathcal{L}^2(X)$ norm of the difference between $g_n$ and $g_0$,
+	The $\mathcal{L}^2(F_X)$ norm of the difference between $g_n$ and $g_0$,
 	\begin{align*}
-		\|g_n - g_0\|_{\mathcal{L}^2(X)}
+		\|g_n - g_0\|_{\mathcal{L}^2(F_X)}
 		=
 		\left(
 			\int
@@ -241,22 +245,22 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 	A few comments about this norm:
 	\begin{enumerate}
 		\item
-			Convergence in sup-norm (uniform convergence) implies convergence in $\mathcal{L}^2(X)$ norm.
-			Consequently, the condition in \autoref{ass-bias} implies that the bias converges at the same rate in the $\mathcal{L}^2(X)$ norm.
+			Convergence in sup-norm (uniform convergence) implies convergence in $\mathcal{L}^2(F_X)$ norm.
+			Consequently, the condition in \autoref{ass-bias} implies that the bias converges at the same rate in the $\mathcal{L}^2(F_X)$ norm.
 		\item
-			Convergence in $\mathcal{L}^2(X)$ does not imply pointwise convergence;
-			pointwise convergence does not imply convergence in $\mathcal{L}^2(X)$.
+			Convergence in $\mathcal{L}^2(F_X)$ does not imply pointwise convergence;
+			pointwise convergence does not imply convergence in $\mathcal{L}^2(F_X)$.
 	\end{enumerate}
 \end{remark}
 
 \begin{theorem}[Convergence of Stochastic Component]\label{thm-stochastic-component}
 	Under regularity conditions, we have
 	\begin{align*}
-		\|g_n-g_\kappa\|_{\mathcal L^2(X)}^2 = O_p(\kappa/n)
+		\|g_n-g_\kappa\|_{\mathcal{L}^2(F_X)}^2 = O_p(\kappa/n)
 		\quad\text{where}\quad
 		g_\kappa(x) = P_\kappa(x)\T \theta_\kappa
 	\end{align*}
-	with $\theta_\kappa$ being the projection coefficient $\E(P_\kappa(X_i)P_\kappa(X_i)\T)\inv\E P_\kappa(X_i)g_0(X_i)$.
+	with $\theta_\kappa$ being the projection coefficient $\E(P_\kappa(X_i)P_\kappa(X_i)\T)\inv\E[P_\kappa(X_i)g_0(X_i)]$.
 \end{theorem}
 
 \begin{remark}
@@ -269,7 +273,7 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 	% 	\quad\text{where}\quad
 	% 	g_\kappa(x) = P_\kappa(x)\T \theta_\kappa.
 	% \end{align*}
-	The results in \autoref{thm-stochastic-component}
+	The result in \autoref{thm-stochastic-component}
 	is analogous to the fact that the variance of \gls*{ols} estimators converges at rate $1/n$.
 	To see why this is true heuristically,%
 	\footnote{
@@ -298,48 +302,37 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 	Here, since $\kappa$ grows with $n$, we have to keep track of it.
 \end{remark}
 
+\subsubsection{Consistency and Rate of Convergence}
+
 \begin{theorem}[Optimal Rate of Convergence of Series Estimator]\label{thm-optimal-rate-series}
 	Suppose that \autoref{ass-bias} holds.
 	Assuming that $g_0\in\mathcal{C}^s$ and $X_i$ is of dimension $d$,
 	the series estimator $g_n$ defined in \eqref{eq-series-estimator} satisfies
 	\begin{align*}
-		\|g_n - g_0\|_{\mathcal{L}^2(X)} = O_p\!\left(n^{-s/(2s+d)}\right).
+		\|g_n - g_0\|_{\mathcal{L}^2(F_X)} = O_p\!\left(n^{-s/(2s+d)}\right).
 	\end{align*}
 \end{theorem}
 \begin{proof}
 	Let $g_\kappa(x)=P_\kappa(x)^\top\theta_\kappa$ denote a sieve approximation.
-	By \autoref{ass-bias}, we have $\|g_\kappa-g_0\|_{\mathcal{L}^2(X)} \le \|g_\kappa-g_0\|_\infty = O(\kappa^{-s/d})$.
+	By \autoref{ass-bias}, we have $\|g_\kappa-g_0\|_{\mathcal{L}^2(F_X)} \le \|g_\kappa-g_0\|_\infty = O(\kappa^{-s/d})$.
 	Combine this with the result from \autoref{thm-stochastic-component}, we have
 	\begin{align*}
-		\|g_n-g_0\|_{\mathcal{L}^2(X)}
+		\|g_n-g_0\|_{\mathcal{L}^2(F_X)}
 		\le
-		\|g_n-g_\kappa\|_{\mathcal{L}^2(X)} + \|g_\kappa-g_0\|_{\mathcal{L}^2(X)}
+		\|g_n-g_\kappa\|_{\mathcal{L}^2(F_X)} + \|g_\kappa-g_0\|_{\mathcal{L}^2(F_X)}
 		= O_p\!\left(\sqrt{\frac{\kappa}{n}} + \kappa^{-s/d}\right).
 	\end{align*}
 	Balancing squared bias and variance, $\kappa^{-2s/d}\asymp \kappa/n$, yields
 	$\kappa \asymp n^{d/(2s+d)}$, and hence
 	\begin{align*}
-		\|g_n - g_0\|_{\mathcal{L}^2(X)} &= O_p\!\left(n^{-s/(2s+d)}\right).
+		\|g_n - g_0\|_{\mathcal{L}^2(F_X)} &= O_p\!\left(n^{-s/(2s+d)}\right).
 		\qedhere
 	\end{align*}
 \end{proof}
 
-\begin{remark}[Asymptotic Normality and Undersmoothing]
-	The series estimator is also asymptotically normal
-	under more technical conditions.
-	One thing to note is that we do not establish asymptotic normality on $\hat\theta_{n\kappa}$,
-	but rather on functionals of $g_n$.
-	This is because $\kappa$ grows with $n$, so the dimension of $\hat\theta_{n\kappa}$ also grows with $n$.
-	Similar to kernel estimators, there is asymptotic bias that needs to be corrected.
-	We can also perform \emph{undersmoothing} in series estimation,
-	which means letting $\kappa$ grow faster than the optimal rate of $n^{1/5}$,
-	such that the bias vanishes faster than the variance.
-	Details can be found in Chapter 20 of \textcite{hansen-2022}.
-\end{remark}
-
 \begin{remark}[Choice of Basis Functions]
 	Note that the rate of convergence given in \autoref{thm-optimal-rate-series} does not depend on the choice of basis functions $\{p_k\}_{k\ge0}$.
-	This is only true if we consider $\mathcal{L}^2(X)$ norm.
+	This is only true if we consider $\mathcal{L}^2(F_X)$ norm.
 	If we move to, e.g., the sup-norm, then properties of basis functions matter, since
 	\begin{align*}
 		\sup_{x} |g_n - g_0|
@@ -350,19 +343,54 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 	For power series, $\zeta(\kappa)=O(\kappa)$,
 	whereas for B-splines, $\zeta(\kappa)=O(\sqrt{\kappa})$.
 	This justifies the intuition in \autoref{rem-local-and-global}.
+\end{remark}
+
+\subsubsection{Asymptotic Normality}
+
+The series estimator is also asymptotically normal
+under more technical conditions, but we will not dive into the details of these conditions here.
+One thing to note is that we do not establish asymptotic normality on $\hat\theta_{n\kappa}$,
+but rather on functionals of $g_n$.
+This is because $\kappa$ grows with $n$, so the dimension of $\hat\theta_{n\kappa}$ also grows with $n$.
+One common functional is the pointwise value $g_n(x_0)$ for some fixed $x_0$.
+
+\begin{theorem}[Asymptotic Normality]\label{thm-asymptotic-normality}
+	Let $\epsilon_i=Y_i-g_0(X_i)$.
+	Under regularity conditions,
+	for any fixed $x$ as $n\to\infty$ and $\kappa\to\infty$,
+	we have
+	\begin{align*}
+		\sqrt{\frac{n}{\text{Var}_\kappa(x)}}
+		\Big(
+		g_n(x) - g_0(x) - \text{Bias}_\kappa(x)
+		\Big)
+		\dto \mathcal{N}(0, 1),
+	\end{align*}
+	where $\text{Var}_\kappa(x)=P_\kappa(x)\T Q_\kappa\inv\E(P_\kappa(X_i)P_\kappa(X_i)\T\epsilon_i^2) Q_\kappa\inv P_\kappa(x)$
+\end{theorem}
+
+\begin{remark}
 	The parameter $\zeta(\kappa)$ also appears in the technical conditions
 	for asymptotic normality of series estimators.
 	See Chapter 20 of \textcite{hansen-2022} for details.
 \end{remark}
 
+\begin{remark}[Undersmoothing]
+	Similar to kernel estimators, there is asymptotic bias that needs to be corrected.
+	We can also perform \emph{undersmoothing} in series estimation,
+	a sufficient condition is to let $n\delta_\kappa^2\to0$ as $n\to\infty$
+	such that the bias vanishes.
+	This condition can be weakened; details are found in Chapter 20 of \textcite{hansen-2022}.
+\end{remark}
+
 \section{Cutoff Selection}
 
 Usually, there is no closed form solution for the bias of series estimators.
-This makes plug-in type selectors for $\kappa$ impossible.
+This makes plug-in-type selectors for $\kappa$ impossible.
 Therefore, the most common method for choosing $\kappa$ is cross-validation (\gls*{cv}).
 
 \begin{definition}[Leave-One-Out \glsentrylong{cv}]\label{def-cross-validation}
-	The leave-one-out \gls*{cv} criterion for choosing $\kappa$ is given as
+	The leave-one-out \gls*{cv} criterion for choosing $\kappa$ is given by
 	\begin{align*}
 		\text{CV}(\kappa)
 		=
@@ -376,7 +404,7 @@ Therefore, the most common method for choosing $\kappa$ is cross-validation (\gl
 	% The optimal truncation parameter is chosen as the minimizer of the \gls*{cv} criterion.
 \end{definition}
 
-\begin{remark}[Praxis of Choosing $\kappa$]
+\begin{remark}[Practical Considerations of Choosing $\kappa$]
 	In most applications, $K$-fold \gls*{cv} is used instead of leave-one-out \gls*{cv} to reduce computational burden.
 	In practice, the \gls*{cv} criterion often suggests a parsimonious model, i.e., small $\kappa$.
 	Thus, after choosing $\kappa$ by \gls*{cv}, it is common practice to refit using $\kappa+1$ or even $\kappa+2$
