@@ -33,10 +33,8 @@
 		\item \gls*{npiv} method.
 		\item \gls*{cf} method.
 	\end{enumerate}
-	These methods are nonparametric analogues of \gls*{iv} and control function methods
-	in parametric regression.
-	When you are confounded by the nonparametric machinery,
-	remember that these methods are just glorified versions of the familiar \gls*{iv} and control function methods.
+	These methods are nonparametric analogues of \gls*{iv} and
+	\gls*{cf} methods in parametric regression.
 \end{remark}
 
 
@@ -116,9 +114,9 @@ That is, if the following inverse exists,
 then we can recover $g_0$.
 
 \begin{remark}[Operator $\mathsf{T}$ in Linear \gls*{iv} Model]
-	Note that \eqref{eq-npiv-inverse} looks very similar to solving for $\beta_0$ in \autoref{rem-iv-model}
-	where $\mathsf{T}\inv$ is analogous to dividing by $\E(X_i\given Z_i)$, and $\pi$ is $\E(Y_i\given Z_i)$.
-	This is the nonparametric analogue of solving for $\beta_0$ in \autoref{rem-iv-model}.
+	% Note that \eqref{eq-npiv-inverse} looks very similar to solving for $\beta_0$ in \autoref{rem-iv-model}
+	% where $\mathsf{T}\inv$ is analogous to dividing by $\E(X_i\given Z_i)$, and $\pi$ is $\E(Y_i\given Z_i)$.
+	% This is the nonparametric analogue of solving for $\beta_0$ in \autoref{rem-iv-model}.
 	In the linear \gls*{iv} model \eqref{eq-iv-model},
 	the operator $\mathsf{T}$ acts on functions $g$ that are linear in $x$ and $z_1$.
 	Specifically,
@@ -154,10 +152,9 @@ We don't require $g_1 = g_2$ pointwise,
 we just require that they are equal almost everywhere with respect to some measure.
 Hence, we use the $\mathcal{L}^2$ norm to define $\| \cdot \|_{\mathcal{G}}$:
 \begin{align*}
-	\| g \|_{\mathcal{L}^2} = \left( \int_{\mathcal{X}\times\mathcal{Z}_1} g(x,z_1)^2 \diff \mu(x,z_1) \right)^{1/2}
+	\| g \|_{\mathcal{L}^2} = \left( \int_{\mathcal{X}\times\mathcal{Z}_1} g(x,z_1)^2 \diff F_{X,Z_1}(x,z_1) \right)^{1/2}
 \end{align*}
-for some measure $\mu$ on $\mathcal{X}\times\mathcal{Z}_1$,
-this is typically just their joint distribution.
+where $F_{X,Z_1}$ is the joint distribution of $(X_i,Z_{1i})$.
 If two functions $g_1$ and $g_2$ are such that $\|g_1-g_2\|_{\mathcal{L}^2}=0$,
 then they are equal almost everywhere.
 This norm is defined on $\mathcal{G}$, which is often defined to be the space of square-integrable functions $\mathcal{L}^2$,
@@ -265,7 +262,8 @@ We leave details to \autoref{sec-functional-analysis}.
 	Let $\mathsf T:\mathcal G\to\Pi$ be the operator defined in \eqref{eq-npiv-operator},
 	where $\mathcal G$ is Hilbert space of functions on $\mathcal X\times\mathcal{Z}_1$,
 	and $\Pi$ is a Hilbert space of functions on $\mathcal Z$.
-	If \nameref{def-completeness} holds,
+	Under some regularity conditions,
+	if \nameref{def-completeness} holds,
 	then the inverse map
 	$\mathsf T^{-1}:\range(\mathsf T)\to\mathcal G$
 	exists, but it is not continuous.
@@ -273,7 +271,7 @@ We leave details to \autoref{sec-functional-analysis}.
 \begin{proof}
 	If $\mathsf{T}$ is a compact operator,
 	the result follows directly from \autoref{thm-ill-posed-inverse}.
-	Under mild regularity conditions, by \autoref{thm-compactness-npiv}, $\mathsf{T}$ is a compact operator.
+	Under regularity conditions, by \autoref{thm-compactness-npiv}, $\mathsf{T}$ is a compact operator.
 \end{proof}
 
 \begin{remark}[Singular-Value Expansion]
@@ -409,7 +407,8 @@ The second equality follows from the fact that $U_i$ can be written as a functio
 the third equality follows from the key assumption $\E(\varepsilon_i\given U_i, Z_i)=\E(\varepsilon_i\given U_i)$;
 the last equality follows from rewriting $\lambda(u)\coloneqq\E(\varepsilon_i\given U_i=u)$.
 Hence, if we know $U_i$,
-we can recover $g_0$ by regressing $Y_i$ on $X_i$, $Z_{1i}$, and $U_i$ nonparametrically.
+we can recover $g_0$ by regressing $Y_i$ on $(X_i,Z_{1i})$ and $U_i$ nonparametrically,
+assuming additive separability.
 
 \begin{remark}[Exclusion Restriction]
 	Exclusion restriction is the key for identification using \gls*{cf}.
@@ -450,7 +449,8 @@ Assuming that $\Phi_{0}$ satisfies \eqref{eq-additive-first-stage}, we do the fo
 	\item
 		Estimate $U_i$ by residuals $\hat{U}_i$ of a nonparametric regression of $X_i$ on $Z_i$.
 	\item
-		Estimate $g_0$ via a nonparametric regression of $Y_i$ on $X_i$, $Z_1$, and $\hat{U}_i$.
+		Estimate $g_0$ via a nonparametric regression of $Y_i$ on $(X_i,Z_1)$ and $\hat{U}_i$,
+		assuming additive separability.
 \end{enumerate}
 Both steps can be implemented using series or kernel methods.
 
@@ -458,7 +458,7 @@ Both steps can be implemented using series or kernel methods.
 	Since $\hat{U}_i$ is a generated regressor,
 	we need to account for the estimation error in the first stage
 	when running the second stage and conducting inference.
-	We will learn more about how these type of problems can be handled in later parts of the course.
+	We will learn more about how these types of problems can be handled in later parts of the course.
 \end{remark}
 
 \vfill
@@ -468,7 +468,7 @@ Both steps can be implemented using series or kernel methods.
 \clearpage
 \appendix
 
-\section{Crash Course in Functional Analysis}\label{sec-functional-analysis}
+\section{Details in Functional Analysis}\label{sec-functional-analysis}
 
 \begin{definition}[Linear Operator]\label{def-linear-operator}
 	Let $\mathcal{A}$ and $\mathcal{B}$ be two normed spaces with norms $\| \cdot \|_{\mathcal{A}}$ and $\| \cdot \|_{\mathcal{B}}$ respectively.
@@ -570,36 +570,111 @@ Both steps can be implemented using series or kernel methods.
 % \end{remark}
 
 \begin{definition}[Compact Operator]\label{def-compact-operator}
+	Let $\mathcal{A}$ and $\mathcal{B}$ be two normed spaces.
 	A linear operator $\mathsf{T}:\mathcal{A}\to\mathcal{B}$ is said to be \emph{compact}
 	if for any bounded sequence $\{a_n\}_{n=1}^\infty$ in $\mathcal{A}$,
 	the sequence $\{\mathsf{T} a_n\}_{n=1}^\infty$ has a convergent subsequence in $\mathcal{B}$.
 \end{definition}
 
-% \begin{remark}
-% 	Compact operators can be viewed as infinite-dimensional analogues of matrices.
-% 	To see this, consider a matrix $\mathbf T\in\mathbb R^{m\times n}$ acting on vectors in $\mathbb R^n$.
-% 	Let $\{a_n\}_{n=1}^\infty$ be a bounded sequence in $\mathbb R^n$.
-% 	Since $\mathbf T$ is linear and finite-dimensional linear maps are continuous,
-% 	the sequence $\{\mathbf T a_n\}_{n=1}^\infty$ is bounded in $\mathbb R^m$.
-% 	Hence, $\{\mathbf T a_n\}_{n=1}^\infty$ admits a convergent subsequence.
-% 	This shows that any matrix defines a compact operator.
-% 	Compact operators generalize this property:
-% 	although their images live in infinite-dimensional spaces,
-% 	they behave as if only finitely many directions matter.
-% \end{remark}
+\begin{remark}
+	Compact operators can be viewed as infinite-dimensional analogues of matrices.
+	To see this, consider a matrix $\mathbf T\in\mathbb R^{m\times n}$ acting on vectors in $\mathbb R^n$.
+	Let $\{a_n\}_{n=1}^\infty$ be a bounded sequence in $\mathbb R^n$.
+	Since $\mathbf T$ is linear and finite-dimensional linear maps are continuous,
+	the sequence $\{\mathbf T a_n\}_{n=1}^\infty$ is bounded in $\mathbb R^m$.
+	Hence, $\{\mathbf T a_n\}_{n=1}^\infty$ admits a convergent subsequence.
+	This shows that any matrix defines a compact operator.
+	Compact operators generalize this property:
+	although their images live in infinite-dimensional spaces,
+	they behave as if only finitely many directions matter.
+\end{remark}
 
-\begin{lemma}\label{lem-compact-unit-ball}
-	Let $\mathcal{A}$ be a normed space.
-	Then, the closed unit ball
+
+\begin{theorem}[Riesz's Lemma]\label{lem-riesz-lemma}
+	Let $\mathcal{A}$ be a normed space with norm $\| \cdot \|_{\mathcal{A}}$,
+	and let $\mathcal{M}\subsetneq\mathcal{A}$ be a proper closed subspace.
+	Let $\alpha$ be arbitrary between $(0,1)$.
+	Then, there exists $a\notin\mathcal{M}$ with $\| a \|_{\mathcal{A}} = 1$
+	and $\|a-m\|_{\mathcal{A}}>\alpha$ $\forall m\in\mathcal{M}$.
+\end{theorem}
+\begin{proof}
+	Let $a_0\in\mathcal{A}\backslash\mathcal{M}$.
+	Because $\mathcal{M}$ is closed,
 	\begin{align*}
-		B = \{ a\in\mathcal{A} : \| a \|_{\mathcal{A}} \le 1 \}
+		d = \inf_{m\in\mathcal{M}} \| a_0 - m \|_{\mathcal{A}} > 0.
 	\end{align*}
+	Choose $\epsilon>0$ such that $d/(d+\epsilon)>\alpha$.
+	Then, there exists $m_0\in\mathcal{M}$ such that
+	$\| a_0 - m_0 \|_{\mathcal{A}} < d + \epsilon$.
+	Define $a = (a_0 - m_0) / \| a_0 - m_0 \|_{\mathcal{A}}$ so that $\| a \|_{\mathcal{A}} = 1$.
+	Then, for any $m\in\mathcal{M}$, we have
+	\begin{align*}
+		\| a - m \|_{\mathcal{A}}
+		&=
+		\| a_0 - m_0 \|_{\mathcal{A}}\inv
+		\| a_0 - (m_0 + \| a_0 - m_0 \|_{\mathcal{A}} m) \|_{\mathcal{A}} \\
+		&\geq \| a_0 - m_0 \|_{\mathcal{A}}\inv d \qquad\text{by definition of $d$}\\
+		&> (d+\epsilon)\inv d \qquad\text{by choice of $m_0$}\\
+		&> \alpha. \qquad\text{by choice of $\epsilon$}
+		\tag*{\qedhere}
+	\end{align*}
+\end{proof}
+
+% \begin{lemma}
+% 	Let $\mathcal{A}$ and $\mathcal{B}$ be two normed spaces.
+% 	If a linear operator $\mathsf{T}:\mathcal{A}\to\mathcal{B}$ is compact,
+% 	then it is bounded.
+% \end{lemma}
+% \begin{proof}
+% 	Assume the contrary, that $\mathsf{T}$ is not bounded.
+% 	Then, for any integer $n>0$,
+% 	there exists $a_n\in\mathcal{A}$ such that
+% 	$\| \mathsf{T} a_n \|_{\mathcal{B}} > n \| a_n \|_{\mathcal{A}}$.
+% 	Define $b_n = a_n / \| a_n \|_{\mathcal{A}}$.
+% 	Then, $\| b_n \|_{\mathcal{A}} = 1$ for all $n$,
+% 	but
+% 	\begin{align*}
+% 		\| \mathsf{T} b_n \|_{\mathcal{B}}
+% 		=
+% 		\frac{\| \mathsf{T} a_n \|_{\mathcal{B}}}{\| a_n \|_{\mathcal{A}}}
+% 		>
+% 		n
+% 		\quad\forall n.
+% 	\end{align*}
+% 	This contradicts the compactness of $\mathsf{T}$,
+% 	since $\{b_n\}_{n=1}^\infty$ is a bounded sequence in $\mathcal{A}$,
+% 	but $\{\mathsf{T} b_n\}_{n=1}^\infty$ does not have any convergent subsequence in $\mathcal{B}$.
+% 	Hence, $\mathsf{T}$ is bounded.
+% \end{proof}
+
+\begin{lemma}[Characterization of Finite Dimension]\label{lem-compact-unit-ball}
+	Let $\mathcal{A}$ be a normed space with norm $\| \cdot \|_{\mathcal{A}}$.
+	Then, the closed unit ball $B = \{ a\in\mathcal{A} : \| a \|_{\mathcal{A}} \le 1 \}$
 	is compact if and only if $\mathcal{A}$ is finite-dimensional.
 \end{lemma}
 \begin{proof}
-	Omitted.
-	Search ``Characterization of finite dimension''
-	or ``Riesz's lemma'' for details.
+	\begin{itemize}
+		\item[$(\Rightarrow)$]
+			Suppose that $B$ is compact.
+			Assume the contrary, that $\mathcal{A}$ is infinite-dimensional.
+			Using \autoref{lem-riesz-lemma},
+			we can construct a sequence $\{a_n\}_{n=1}^\infty$ in $B$ such that
+			$\| a_n - a_m \|_{\mathcal{A}} > \alpha > 0$ for any $n\neq m$.
+			This can be constructed inductively by letting $\mathcal{M}$ be the span of $\{a_1,\ldots,a_{n-1}\}$
+			when choosing $a_n$.
+			Then, $\{a_n\}_{n=1}^\infty$ is a bounded sequence in $B$,
+			but it does not have any convergent subsequence in $\mathcal{A}$.
+			This contradicts the compactness of $B$.
+			Hence, $\mathcal{A}$ is finite-dimensional.
+		\item[$(\Leftarrow)$]
+			Suppose that $\mathcal{A}$ is finite-dimensional.
+			Then, $\mathcal{A}$ is isomorphic to $\reals^d$ for $d=\dim(\mathcal{A})$.
+			Under this isomorphism,
+			$B$ corresponds to a closed and bounded subset of $\reals^d$.
+			By Heine-Borel theorem,
+			$B$ is compact in $\mathcal{A}$.
+			\qedhere
+	\end{itemize}
 \end{proof}
 
 % \begin{remark}
@@ -613,51 +688,62 @@ Both steps can be implemented using series or kernel methods.
 % 	but it does not have any convergent subsequence.
 % \end{remark}
 
-\begin{theorem}[Ill-Posed Inverse]\label{thm-ill-posed-inverse}
+\begin{theorem}[Ill-Posed Inverse with Compact Operators]\label{thm-ill-posed-inverse}
 	Let $\mathsf T:\mathcal A\to\mathcal B$ be a linear, compact, injective operator between normed spaces,
 	where $\mathcal A$ is infinite-dimensional.
-	Then the inverse map
+	Then, the inverse map
 	$\mathsf T^{-1}:\range(\mathsf T)\to\mathcal A$
 	is not bounded.
 \end{theorem}
 \begin{proof}
-	Since $\mathsf{T}$ is injective, the inverse map $\mathsf{T}\inv$ exists and is linear on $\range(\mathsf{T})$.
-	Suppose, toward a contradiction, that $\mathsf T^{-1}$ is bounded.
-	Let $\{b_n\}$ be a bounded sequence in $\range(\mathsf{T})$ and define $a_n:=\mathsf T^{-1}b_n$.
-	Then $\{a_n\}$ is bounded in $\mathcal A$.
-	Because $\mathsf T$ is compact, the sequence
-	\[
-	\{\mathsf T a_n\}=\{\mathsf T(\mathsf T^{-1} b_n)\}=\{b_n\}
-	\]
-	has a convergent subsequence in $\mathcal B$.
-	Hence the closed unit ball of $\range(\mathsf T)$ is relatively compact in $\mathcal B$.
-	Let $V:=\overline{\range(\mathsf T)}$ be the closure of $\range(\mathsf T)$ in $\mathcal B$.
-	Since the closed unit ball of $\range(\mathsf T)$ is relatively compact in $\mathcal B$,
-	the closed unit ball of $V$ is compact in $V$.
-	By \autoref{lem-compact-unit-ball}, $V$ is finite-dimensional. Therefore $\range(\mathsf T)\subset V$ is also
-	finite-dimensional.
-	Since $\mathsf T:\mathcal A\to \range(\mathsf T)$ is a linear bijection, $\mathcal A$ must be finite-dimensional,
-	contradicting the assumption that $\mathcal A$ is infinite-dimensional.
+	Assume the contrary, that $\mathsf T^{-1}$ is bounded.
+	Then, define the identify map $\mathsf I_{\mathcal A}=\mathsf T^{-1}\circ \mathsf T$.
+	Because $\mathsf T$ is compact and $\mathsf T^{-1}$ is bounded, the composition $\mathsf{I}_{\mathcal A}$ is compact.
+	Let $B_{\mathcal A} = \{ a\in\mathcal{A} : \| a \|_{\mathcal{A}} \le 1 \}$ be the closed unit ball in $\mathcal A$.
+	The image $\mathsf{I}_{\mathcal A}(B_{\mathcal A})$ is relatively compact in $\mathcal A$ since $\mathsf{I}_{\mathcal A}$ is compact.
+	However, since $\mathsf{I}_{\mathcal A}(B_{\mathcal A})=B_{\mathcal A}$, it follows that $B_{\mathcal A}$ is relatively compact in $\mathcal A$.
+	Since $B_{\mathcal A}$ is closed in $\mathcal A$, it follows that $B_{\mathcal A}$ is compact in $\mathcal A$.
+	By \autoref{lem-compact-unit-ball}, this implies that $\mathcal A$ is finite-dimensional, a contradiction.
 	Therefore, $\mathsf T^{-1}$ is not bounded.
 \end{proof}
 
-\begin{theorem}[Compactness of the NPIV Operator]\label{thm-compactness-npiv}
+\begin{theorem}\label{thm-compactness-npiv}
 	Let $\mathsf{T}:\mathcal{G}\to\Pi$ be defined as in \eqref{eq-npiv-operator-t}
-	where $\mathcal G = \mathcal{L}^2(\mathcal{X}\times\mathcal{Z}_1)$ and $\Pi = \mathcal{L}^2(\mathcal{Z})$ are Hilbert spaces.
+	where $\mathcal G = \mathcal{L}^2(F_{X,Z_1})$ and $\Pi = \mathcal{L}^2(F_{Z_1,Z_2})$ are Hilbert spaces.
 	If
-	\begin{align*}
-		\int_{\mathcal Z}\int_{\mathcal X}
-		f_{X\given Z}(x\given z)^2
-		\diff x
-		\diff z
+	\begin{align}\label{eq-hilbert-schmidt-integral-condition}
+		\int_{\mathcal Z_1}
+		\int_{\mathcal Z_2}
+		\int_{\mathcal X}
+		\left(\frac{ f_{X\given Z}(x\given z_1,z_2) }{ f_{X\given Z_1}(x\given z_1) }\right)^2
+		\diff F_{X\given Z_1}(x\given z_1)
+		\diff F_{Z_2\given Z_1}(z_2\given z_1)
+		\diff F_{Z_1}(z_1)
 		< \infty,
-	\end{align*}
-	then $\mathsf{T}$ is a Hilbert-Schmidt operator,
-	which implies that $\mathsf{T}$ is bounded and compact.
+	\end{align}
+	then $\mathsf{T}$ is bounded and compact.
 \end{theorem}
 \begin{proof}
 	Omitted.
-	Search ``Hilbert-Schmidt integral operator'' for details.
+	Essentially, the condition \eqref{eq-hilbert-schmidt-integral-condition} ensures that $\mathsf{T}$ is a Hilbert-Schmidt integral operator,
+	which implies that $\mathsf{T}$ is bounded and compact.
 \end{proof}
+
+\begin{remark}
+	The condition \eqref{eq-hilbert-schmidt-integral-condition} is not obvious,
+	but if the densities are all bounded above and have bounded supports,
+	then the condition is satisfied.
+\end{remark}
+
+\begin{remark}
+	The purpose of \autoref{thm-ill-posed-inverse} and \autoref{thm-compactness-npiv} is to show that
+	it is not unthinkable for $\mathsf{T}\inv$ to be discontinuous in the \gls*{npiv} setting.
+	\autoref{thm-compactness-npiv} is only one of the sufficient conditions for $\mathsf{T}$ to be compact,
+	and \autoref{thm-ill-posed-inverse} is only one of the sufficient conditions for $\mathsf{T}\inv$ to be unbounded.
+	The general message is that in infinite-dimensional spaces,
+	continuity of $\mathsf{T}$ does not imply continuity of $\mathsf{T}\inv$.
+	With no guarantee that $\mathsf{T}\inv$ is continuous,
+	we have to be careful when dealing with $\mathsf{T}\inv$.
+\end{remark}
 
 \end{document}
