@@ -26,7 +26,7 @@
 		\quad\text{if}\quad
 		\E(\varepsilon_i \given X_i) = 0.
 	\end{align*}
-	We used either kernel or series method to estimate the conditional mean function $g_0$.
+	We used either kernel or series methods to estimate the conditional mean function $g_0$.
 	What if $X_i$ is endogenous, i.e., $\E(\varepsilon_i \given X_i) \ne 0$?
 	In this note, we discuss two approaches to handle endogeneity in nonparametric regression:
 	\begin{enumerate}
@@ -83,7 +83,7 @@ Let's try to follow the steps laid out in \autoref{rem-iv-model}.
 Define $\pi(z)\coloneqq \E(Y_i \given Z_i=z)$.
 Let $F_{X\given Z}$ denote the conditional distribution of $X_i$ given $Z_i$.
 Let $\mathcal{X}$, $\mathcal{Z}_1$, and $\mathcal{Z}_2$ denote the supports of $X_i$, $Z_{1i}$, and $Z_{2i}$ respectively.
-Take expectation of \eqref{eq-npiv-model} conditional on $Z_i$ and we have
+Take the expectation of \eqref{eq-npiv-model} conditional on $Z_i$ and we have
 \begin{align}\label{eq-npiv-cond-mean}
 	\pi(z)
 	= \E(g_0(X_i, z_1) \given Z_i=z) + \underbrace{\E(\varepsilon_i \given Z_i=z)}_{=0}
@@ -104,14 +104,14 @@ With this operator, we can rewrite \eqref{eq-npiv-cond-mean} as
 \begin{align}\label{eq-npiv-operator}
 	\pi = \mathsf{T} g_0,
 \end{align}
-Function $\pi$ is something we can estimate from data,
-operator $\mathsf{T}$ is also estimable from data since it only involves the distribution $F_{X\given Z}$.
+Function $\pi$ is something we can estimate from data.
+Operator $\mathsf{T}$ is also estimable from data since it only involves the distribution $F_{X\given Z}$.
 Hence, to recover $g_0$, we just need to invert $\mathsf{T}$.
 That is, if the following inverse exists,
 \begin{align}\label{eq-npiv-inverse}
 	g_0 = \mathsf{T}^{-1} \pi.
 \end{align}
-then we can recover $g_0$.
+Then we can recover $g_0$.
 
 \begin{remark}[Operator $\mathsf{T}$ in Linear \gls*{iv} Model]
 	% Note that \eqref{eq-npiv-inverse} looks very similar to solving for $\beta_0$ in \autoref{rem-iv-model}
@@ -146,7 +146,7 @@ Formally, we require that for any function $g_1,g_2\in\mathcal{G}$, we have
 	\implies
 	\| g_1 - g_2 \|_{\mathcal{G}} = 0.
 \end{align}
-The notation $\| \cdot \|_{\mathcal{G}}$ denotes the norm on space $\mathcal{G}$.
+The notation $\| \cdot \|_{\mathcal{G}}$ denotes the norm on the space $\mathcal{G}$.
 \footnote{
 We don't require $g_1 = g_2$ pointwise,
 we just require that they are equal almost everywhere with respect to some measure.
@@ -162,7 +162,7 @@ i.e., the Hilbert space with the $\mathcal{L}^2$ norm.
 }
 An immediate implication of this is that the larger $\mathcal{G}$ is,
 the harder it is for $\mathsf{T}$ to be one-to-one.
-It is not easy see what conditions are needed for $\mathsf{T}$ to be one-to-one.
+It is not easy to see what conditions are needed for $\mathsf{T}$ to be one-to-one.
 However, it is easy to construct cases where $g_0$ is not identified.
 
 \begin{example}[Failure of Identification]
@@ -260,7 +260,7 @@ We leave details to \autoref{sec-functional-analysis}.
 
 \begin{corollary}[Ill-Posedness of \gls*{npiv}]
 	Let $\mathsf T:\mathcal G\to\Pi$ be the operator defined in \eqref{eq-npiv-operator},
-	where $\mathcal G$ is Hilbert space of functions on $\mathcal X\times\mathcal{Z}_1$,
+	where $\mathcal G$ is a Hilbert space of functions on $\mathcal X\times\mathcal{Z}_1$,
 	and $\Pi$ is a Hilbert space of functions on $\mathcal Z$.
 	Under some regularity conditions,
 	if \nameref{def-completeness} holds,
@@ -299,7 +299,7 @@ We leave details to \autoref{sec-functional-analysis}.
 	arbitrarily small components of $h$ in directions associated with small $\mu_k$ are amplified without bound.
 \end{remark}
 
-\begin{remark}[Lack of Ill-Posedness of in Parametric Models]
+\begin{remark}[Lack of Ill-Posedness in Parametric Models]
 	In finite-dimensional (parametric) settings,
 	we only have finitely many basis functions,
 	hence, all the singular values $\mu_k$ are uniformly bounded away from zero.
@@ -333,7 +333,7 @@ We leave details to \autoref{sec-functional-analysis}.
 
 \begin{remark}[Structure of Endogeneity]
 	In \gls*{npiv}, we exploited the moment condition $\E(\varepsilon_i \given Z_i)=0$ to identify and estimate $g_0$.
-	Importantly, we do not impose any structure of how endogeneity arises in $X_i$.
+	Importantly, we do not impose any structure in how endogeneity arises in $X_i$.
 	If we are willing to impose some structure on the endogeneity,
 	we can control for it using the \gls*{cf} method.
 \end{remark}
@@ -359,7 +359,7 @@ We leave details to \autoref{sec-functional-analysis}.
 		\label{fig-triangular-system}
 	\end{figure}
 	The system is \emph{triangular} since we can represent it with a directed acyclic graph as in \autoref{fig-triangular-system}
-	where $X_i$, $Y_i$ and $U_i$ form a triangle.
+	where $X_i$, $Y_i$, and $U_i$ form a triangle.
 	The paths $Z_i\to X_i$ and $U_i\to X_i$ capture $\Phi_0$,
 	the paths $X_i\to Y_i$ and $Z_{1i}\to Y_i$ capture $g_0$,
 	and the path $U_i\to\varepsilon_i\to Y_i$ captures the endogeneity through the correlation between $U_i$ and $\varepsilon_i$.
@@ -371,12 +371,12 @@ We leave details to \autoref{sec-functional-analysis}.
 	$Z_i$ does not provide any additional information about $\varepsilon_i$.
 	In \autoref{fig-triangular-system}, this is captured by the fact that there cannot be direct arrows from $Z_i$ to $\varepsilon_i$.
 	Arrows from $Z_i$ to $U_i$ or vice versa are allowed, denoted by the dashed grey arrows.
-	We will return to this point when in the identification section.
+	We will return to this point in the identification section.
 \end{remark}
 
 \begin{remark}[First Stage Functional Form]
 	The first stage \eqref{eq-first-stage-model} is a structural equation for $X_i$.
-	Function $\Phi_0$ can be also take $U_i$ as argument,
+	Function $\Phi_0$ can also take $U_i$ as argument,
 	but it has to be monotone in $U_i$ so that $U_i$ can be written as $\Phi_0\inv(X_i,Z_i)$ for identification.
 	In many applications, $\Phi_0$ is assumed to be additive in $U_i$ for simplicity,
 	but this is not necessary.
@@ -395,9 +395,9 @@ We leave details to \autoref{sec-functional-analysis}.
 
 \subsection{Identification of \glsentrylong{cf}}
 
-Now we discussion how under the triangular system in \autoref{def-triangular-system},
+Now we discuss how, under the triangular system in \autoref{def-triangular-system},
 the function $g_0$ is identified using the \gls*{cf} method.
-Start from \eqref{eq-outcome-model} and take expectation conditional on $X_i$ and $Z_i$:
+Start from \eqref{eq-outcome-model} and take the expectation conditional on $X_i$ and $Z_i$:
 \begin{align}
 	\E(Y_i \given X_i=x, Z_i=z)
 	&= \E(g_0(X_i, Z_{1i}) \given X_i=x, Z_i=z) + \E(\varepsilon_i \given X_i=x, Z_i=z) \nonumber\\
@@ -411,12 +411,9 @@ the last equality follows from rewriting $\lambda(u)\coloneqq\E(\varepsilon_i\gi
 Hence, if we know $U_i$,
 we can recover $g_0$ by regressing $Y_i$ on $(X_i,Z_{1i})$ and $U_i$ nonparametrically,
 assuming additive separability.
-<<<<<<< HEAD
-=======
 This seems straightforward,
 but it is worth thinking carefully about the identification argument,
-and compare how it differs from \gls*{iv} or \gls*{npiv}.
->>>>>>> 03-nonparametric-endogeneity
+and compare this with \gls*{iv} or \gls*{npiv}.
 
 % The key assumption in the triangular system is the \emph{exclusion restriction} \eqref{eq-exclusion-restriction}.
 % This means that once we control for $U_i$,
@@ -469,7 +466,7 @@ and compare how it differs from \gls*{iv} or \gls*{npiv}.
 \end{remark}
 
 % \begin{remark}
-% 	No where in the model do we assume that $U_i$ and $Z_i$ are independent.
+% 	Nowhere in the model do we assume that $U_i$ and $Z_i$ are independent.
 % 	This is not a problem in both \gls*{iv} (or \gls*{npiv}) and \gls*{cf} methods.
 % 	Identification of \gls*{iv} (or \gls*{npiv}) relies on orthogonality condition $\E(\varepsilon_i Z_i)=0$;
 % 	whereas \gls*{cf} relies on the \emph{conditional} orthogonality condition
@@ -519,7 +516,7 @@ we can estimate $g_0$ using the following two-step procedure:
 	\item
 		Estimate $U_i$ by residuals $\hat{U}_i$ of a nonparametric regression of $X_i$ on $Z_i$.
 	\item
-		Estimate $g_0$ via a nonparametric regression of $Y_i$ on $(X_i,Z_1)$ and $\hat{U}_i$,
+		Estimate $g_0$ via a nonparametric regression of $Y_i$ on $(X_i,Z_{1i})$ and $\hat{U}_i$,
 		assuming additive separability.
 \end{enumerate}
 Both steps can be implemented using series or kernel methods.
@@ -767,7 +764,7 @@ Both steps can be implemented using series or kernel methods.
 \end{theorem}
 \begin{proof}
 	Assume the contrary, that $\mathsf T^{-1}$ is bounded.
-	Then, define the identify map $\mathsf I_{\mathcal A}=\mathsf T^{-1}\circ \mathsf T$.
+	Then, define the identity map $\mathsf I_{\mathcal A}=\mathsf T^{-1}\circ \mathsf T$.
 	Because $\mathsf T$ is compact and $\mathsf T^{-1}$ is bounded, the composition $\mathsf{I}_{\mathcal A}$ is compact.
 	Let $B_{\mathcal A} = \{ a\in\mathcal{A} : \| a \|_{\mathcal{A}} \le 1 \}$ be the closed unit ball in $\mathcal A$.
 	The image $\mathsf{I}_{\mathcal A}(B_{\mathcal A})$ is relatively compact in $\mathcal A$ since $\mathsf{I}_{\mathcal A}$ is compact.
