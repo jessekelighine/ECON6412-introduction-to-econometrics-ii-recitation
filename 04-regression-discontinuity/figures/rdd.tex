@@ -1,0 +1,49 @@
+\documentclass{standalone}
+%-----------------------------------------------------------------------------%
+%%% Color %%%
+\usepackage{xcolor}
+\definecolor{myred}{RGB}{229,0,0}
+\definecolor{myblue}{RGB}{0,98,144}
+\definecolor{myyellow}{RGB}{246,182,50}
+\definecolor{mygreen}{RGB}{75,108,89}
+\newcommand{\red}[1]{\textcolor{myred}{#1}}
+\newcommand{\blue}[1]{\textcolor{myblue}{#1}}
+\newcommand{\yellow}[1]{\textcolor{myyellow}{#1}}
+%-----------------------------------------------------------------------------%
+%%% TikZ %%%
+\usepackage{tikz}
+\usetikzlibrary{calc}
+% \usetikzlibrary{positioning}
+% \usetikzlibrary{patterns}
+% \usetikzlibrary{fit}
+% \usetikzlibrary{angles,quotes}
+\usetikzlibrary{intersections}
+% \usetikzlibrary{decorations.markings}
+%-----------------------------------------------------------------------------%
+%%% TikZ Background %%%
+% \pgfdeclarelayer{background}
+% \pgfdeclarelayer{foreground}
+% \pgfsetlayers{background,main,foreground}
+%-----------------------------------------------------------------------------%
+\newcommand{\C}[1]{0.5,0.45 + 0.25 * #1}
+%-----------------------------------------------------------------------------%
+
+\begin{document}
+
+\begin{tikzpicture}[thick,line cap=round,xscale=1.5,scale=3]
+	\tikzstyle{bai}=[solid,circle,draw,inner sep=.07em,fill=white];
+	\tikzstyle{hei}=[solid,circle,draw,inner sep=.07em,fill];
+	\coordinate (c) at (0.5,0);
+	\draw[name path=cutoff,myred] (c) -- +(0,1);
+	\draw[smooth,myblue] plot coordinates { (0/6,0.10) (1/6,0.3) (2/6,0.35) (\C0) };
+	\draw[smooth,myblue,dashed,name path=mu0] plot coordinates { (\C0) (4/6,0.6) (5/6,0.7) (1,0.6) } node[right]{$\mu_0$};
+	\draw[smooth,mygreen,dashed] plot coordinates { (0/6,0.05) (1/6,0.2) (2/6,0.5) (\C1) };
+	\draw[smooth,mygreen,name path=mu1] plot coordinates { (\C1) (4/6,0.8) (5/6,0.85) (1,0.8) } node[right]{$\mu_1$};
+	\draw[line width=0.2em,myyellow] (\C0) -- node[pos=0.85,right]{$\tau(c)$} (\C1);
+	\draw[<->] (0,1) node[above]{$y$} -- (0,0) -- (1,0) node[right]{$x$};
+	\node[bai,label=below:{$c$}] at (c) {};
+	\node[bai] at (\C0) {};
+	\node[hei] at (\C1) {};
+\end{tikzpicture}
+
+\end{document}

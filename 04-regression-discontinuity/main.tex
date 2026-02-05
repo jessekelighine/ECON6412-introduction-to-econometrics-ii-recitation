@@ -1,0 +1,374 @@
+%!TEX program = xelatex
+\documentclass[a4paper,12pt]{article}
+\usepackage{fontspec}\defaultfontfeatures{Ligatures=TeX}
+\usepackage[a4paper,vmargin={3cm,3.5cm},hmargin={3cm,3cm}]{geometry}
+%-----------------------------------------------------------------------------%
+\usepackage{settings}
+%-----------------------------------------------------------------------------%
+%%% Title %%%
+\title{G6412 Recitation Notes: Regression Discontinuity}
+\author{Jesse Chieh Chen\\\href{mailto:cc5229@columbia.edu}{cc5229@columbia.edu}}
+\date{\today}
+%-----------------------------------------------------------------------------%
+
+\begin{document}
+
+\maketitle
+
+\noindent
+One of the most common and natural use cases for nonparametric regression in microeconomics is in the context of \gls*{rd}.
+The purpose of \gls*{rd} is to estimate the causal effect of a treatment or intervention
+when treatment assignment is determined by whether an observed running variable crosses a sharp/fuzzy cutoff.
+
+\section{Model Setup}
+
+Let $Y_i$ denote the outcome for unit $i$,
+let $X_i$ denote a continuous variable,
+and let $W_i$ denote a binary treatment indicator defined as
+\begin{align*}
+	W_i & = \one\{X_i \geq c\},
+\end{align*}
+for some \emph{known} cutoff $c \in \reals$.
+The continuous variable $X_i$ that determines the treatment assignment is called the \emph{running variable} or \emph{forcing variable}.
+Let $Y_i(1)$ and $Y_i(0)$ denote the potential outcomes for unit $i$ under treatment and control, respectively.
+The observed outcome is given by
+\begin{align*}
+	Y_i & = W_i Y_i(1) + (1 - W_i) Y_i(0).
+\end{align*}
+under \gls*{sutva}.
+The parameter of interest is the \gls*{ate} $\tau$ or the \gls*{cate} $\tau(x)$ where
+\begin{align*}
+	\tau(x) &\coloneqq \E(Y_i(1) - Y_i(0) \given X_i = x)
+	\quad\text{and}\quad
+	\tau \coloneqq \E(Y_i(1) - Y_i(0)).
+\end{align*}
+The goal is to understand whether these parameters can be identified and estimated.
+
+\begin{remark}[Covariates]
+	We might also want the outcome to be affected by some covariates $Z_i$.
+	In that case, we can modify the \gls*{cate} to be
+	\begin{align*}
+		\tau(x,z) &\coloneqq \E(Y_i(1) - Y_i(0) \given X_i = x, Z_i = z).
+	\end{align*}
+	For identification, there is no problem as long as we stratify by $Z_i$.
+	That is, everything is conducted conditional on $Z_i = z$.
+	However, in practice, we may have to deal with the curse of dimensionality.
+\end{remark}
+
+\begin{remark}[Sharpness vs. Fuzziness]
+	In a \emph{sharp} \gls*{rd}, the treatment assignment is perfectly determined by the running variable crossing the cutoff.
+	In a \emph{fuzzy} \gls*{rd}, the treatment assignment is only partially determined by the running variable crossing the cutoff.
+	Formally, in a fuzzy \gls*{rd}, the treatment assignment probability
+	\begin{align*}
+		p(x) = \Pr(W_i = 1 \given X_i = x)
+	\end{align*}
+	is discontinuous at $x = c$,
+	but $p(x)\neq1$ for $x \geq c$ and $p(x)\neq0$ for $x < c$.
+	Sharp \gls*{rd} is a special case of fuzzy \gls*{rd} where
+	\begin{align}\label{eq-sharp-rdd}
+		p(x) = 
+		\begin{cases*}
+			0, & if $x < c$, \\
+			1, & if $x \geq c$.
+		\end{cases*}
+	\end{align}
+\end{remark}
+
+\section{Identification}
+
+\begin{figure}[t]
+	\centering
+	\includegraphics[scale=1]{figures/rdd.pdf}
+	\caption{Regression Discontinuity Design.}
+	\label{fig-rdd}
+\end{figure}
+
+First, let's consider \gls*{cate}:
+\begin{align*}
+	\tau(x)
+	= \E(Y_i(1) - Y_i(0) \given X_i = x)
+	= \mu_1(x) - \mu_0(x).
+\end{align*}
+where $\mu_w(x)\coloneqq\E(Y_i(w)\given X_i=x)$ for $w\in\{0,1\}$
+are the conditional mean functions of the potential outcomes.
+The problem of identifying $\tau(x)$ thus boils down to identifying $\mu_1(x)$ and $\mu_0(x)$,
+at least at specific values of $x$.
+The only object that is observable is the conditional mean function of the observed outcome $\E(Y_i\given X_i=x)$,
+which can be expressed as:
+\begin{align}
+	\E(Y_i\given X_i=x)
+	&= \E(Y_i(1)\given X_i=x) p(x) + \E(Y_i(0)\given X_i=x) (1-p(x)) \nonumber\\
+	&=
+	\begin{cases*}
+		\mu_0(x), & if $x < c$, \\
+		\mu_1(x), & if $x \geq c$,
+	\end{cases*}
+	\label{eq-observed-mean}
+\end{align}
+since in sharp \gls*{rd}, $p(x)$ is given by \eqref{eq-sharp-rdd}.
+This immediately poses a problem for identification:
+for any $x$, we can only observe either $\mu_0(x)$ or $\mu_1(x)$, but not both.
+This is the fundamental problem of causal inference.
+An illustration is given in \autoref{fig-rdd}.
+The function $\mu_1$ is only observed to the right of the cutoff $c$,
+and the function $\mu_0$ is only observed to the left of the cutoff $c$,
+never simultaneously.
+
+Thus, $\tau(x)$ is not identified for any $x$ without any assumptions.
+Motivated by the form of \eqref{eq-observed-mean},
+the most obvious assumption we can make is that $\mu_0(x)$ and $\mu_1(x)$ are continuous,
+so that at least we can ``fill in'' the missing boundary at $c$.
+
+\begin{assumption}[Continuity]\label{ass-continuity}
+	The conditional mean functions 
+	\begin{align}\label{eq-conditional-mean}
+		\mu_w(x) \coloneqq \E(Y_i(w)\given X_i=x)
+	\end{align}
+	for $w\in\{0,1\}$ are continuous.
+\end{assumption}
+
+\begin{remark}[Continuity]
+	There is also a more technical reason for imposing continuity.
+	With continuous $X_i$, conditional mean functions are only identified up to modifications on sets of measure zero.
+	Thus, the value at a single point is not pinned down without a regularity condition.
+	For \gls*{rd}, we need the left-hand limit of $\mu_0$ and the right-hand limit of $\mu_1$ at $c$ to equal their point values,
+	so left-continuity of $\mu_0$ and right-continuity of $\mu_1$ suffice.
+	Nevertheless, full continuity is reasonable enough that we are willing to just assume it anyway.
+\end{remark}
+
+With continuity, we can take the limit of $\mu_0$ as $x\uparrow c$
+and of $\mu_1$ as $x\downarrow c$:
+\begin{align*}
+	\mu_0(c)
+	&= \lim_{x\uparrow c} \mu_0(x)
+	= \lim_{x\uparrow c} \E(Y_i\given X_i=x), \\
+	\mu_1(c)
+	&= \lim_{x\downarrow c} \mu_1(x)
+	= \lim_{x\downarrow c} \E(Y_i\given X_i=x).
+\end{align*}
+Hence, \gls*{cate} at $c$ is identified as
+\begin{align}
+	\tau(c)
+	= \mu_1(c) - \mu_0(c)
+	% &= \E(Y_i\given X_i = c) - \lim_{x\uparrow c} \E(Y_i\given X_i=x) \nonumber\\
+	&= \lim_{x\downarrow c} \E(Y_i\given X_i = x) - \lim_{x\uparrow c} \E(Y_i\given X_i=x). \label{eq-cate-identification}
+\end{align}
+This is what local polynomial or kernel estimators target in practice.
+
+Now, what about \gls*{cate} at other values of $x$ and \gls*{ate}?
+Unfortunately, without further assumptions, these parameters are not identified.
+Continuity itself is an extrapolation assumption,
+but only a very mild one,
+since the point of extrapolation is a limit point of the observed data.
+To identify $\tau(x)$ for $x\neq c$,
+we would need to extrapolate beyond the boundary,
+which requires much stronger assumptions.
+In the nonparametric setting,
+the only assumption we are willing to make is smoothness,
+but smoothness alone cannot help with extrapolation.
+Hence, we have the following result:
+
+\begin{theorem}[Identification of \gls*{cate} in Sharp \gls*{rd}]
+	Under \autoref{ass-continuity}, $\tau(x)$ is nonparametrically identified at $c$,
+	but nonparametrically unidentified at $x\neq c$.
+\end{theorem}
+
+And since $\tau$ is a function of $\tau(x)$, it is also not identified without further assumptions.
+This, again, is the fundamental problem of causal inference.
+In \autoref{fig-rdd},
+one can see that without further assumptions,
+$\mu_0$ and $\mu_1$ can take on any shapes away from the cutoff $c$,
+making $\tau(x)$ for $x\neq c$ and $\tau$ not identified.
+
+\section{Estimation}
+
+As we can see from \eqref{eq-cate-identification},
+the task of estimation is to estimate the conditional mean functions $\mu_0$ and $\mu_1$ at the boundary $c$.
+Functions $\mu_0$ and $\mu_1$ are identified as $\E(Y_i\given X_i=x)$ on their respective domains.
+Hence, the estimation problem is a classic conditional mean regression problem.
+If we are unwilling to make any parametric assumptions,
+the natural choice is to use the local polynomial regression estimator.
+Typically, people won't do beyond local cubic regression as they require high orders of smoothness.
+Then, the critical problem is the choice of bandwidth.
+
+\begin{remark}
+	\gls*{nw} estimator is not recommended for \gls*{rd} estimation
+	since it is known to have boundary bias.
+	Recall that \gls*{nw} is not \emph{design-adaptive},
+	i.e., its bias depends on the derivative of the design density $f_X(\cdot)$.
+	This problem is exacerbated at the boundary, where the density of $X_i$ is only estimated from one side.
+	Intuitively, \gls*{nw} performs a local constant fit.
+	It estimates the regression function as a weighted average and is therefore agnostic to the local slope.
+	Near the cutoff, this averaging becomes one-sided, and the estimator interprets the slope of the regression function as a level shift.
+	In contrast, local linear estimators exploit information about the slope to extrapolate to the boundary,
+	thereby removing the design-induced bias and yielding a smaller bias for boundary estimates.
+\end{remark}
+
+\begin{remark}[Covariates]
+	If other covariates $Z_i$ are present,
+	we then estimate the conditional mean function $\E(Y_i\given X_i=x, Z_i=z)$.
+	The \gls*{cate} at cutoff $c$, conditional on $Z_i=z$,
+	is then identified as the difference between the right and left limits of this function as $x$ approaches $c$.
+	Although the running variable $X_i$ itself does not introduce a curse of dimensionality,
+	the inclusion of many covariates $Z_i$ can make nonparametric estimation challenging in practice.
+\end{remark}
+
+\subsection{Bandwidth Selection for \gls*{rd}}
+
+Recall that the choice of bandwidth determines the bias-variance trade-off.
+The theory we developed before is still valid,
+but the \emph{optimal} bandwidth will be different due to two reasons:
+\begin{enumerate}
+	\item We are estimating the conditional mean function at the boundary.
+	\item We only care about the conditional mean function at the boundary.
+\end{enumerate}
+These features imply a different bandwidth choice in \gls*{rd} settings.
+\textcite{imbens-kalyanaraman-2012} derive a data-driven bandwidth selector
+that minimizes the asymptotic \gls*{mse} of the \gls*{rd} estimator and achieves the optimal rate of convergence.
+Building on this result, \textcite{calonico-cattaneo-titiunik-2014}
+propose bias correction and robust variance estimation procedures that deliver valid inference when using \gls*{mse}-optimal bandwidths.
+
+\subsection{\textcite{imbens-kalyanaraman-2012}}
+
+\textcite{imbens-kalyanaraman-2012} propose choosing the bandwidth $h$ for local linear regression
+by minimizing the asymptotic \gls*{mse} of the \gls*{rd} estimator $\hat\tau(c)=\hat\mu_1(c)-\hat\mu_0(c)$:
+\begin{align*}
+	\text{\gls*{mse}}(h)
+	= \text{Bias}(\hat\tau(c))^2 + \text{Var}(\hat\tau(c))
+\end{align*}
+where $\hat\mu_w(c)$ denotes the local polynomial estimator of $\mu_w(c)$ for $w\in\{0,1\}$.
+
+\begin{theorem}[Bias]\label{thm-bias}
+	Under standard smoothness assumptions,
+	\begin{align*}
+		\text{Bias}(\hat\tau(c)) = C_1 h^2  + o(h^2),
+		\quad\text{where}\quad
+		C_1 = \frac12 \Big(\mu_1''(c) - \mu_0''(c)\Big) K_1
+	\end{align*}
+	and $K_1$ is a constant that depends on the choice of kernel.
+\end{theorem}
+
+\begin{remark}
+	Compare this result to the bias result for interior point estimation.
+	Because estimation occurs at a boundary,
+	the leading bias of the local linear estimator depends on the curvature of the regression functions on \emph{each side} of the cutoff.
+\end{remark}
+
+\begin{theorem}[Variance]\label{thm-variance}
+	Under standard regularity conditions,
+	\begin{align*}
+		\text{Var}(\hat\tau(c)) = C_2 \frac{1}{n h} + o\left(\frac1{nh}\right)
+		\quad\text{where}\quad
+		C_2 = \frac{\sigma_1^2(c) + \sigma_0^2(c)}{f_X(c)} K_2
+	\end{align*}
+	with $\sigma_w^2(c) = \var(Y_i(w)\given X_i=c)$ for $w\in\{0,1\}$
+	and $K_2$ is a constant that depends on the choice of kernel.
+\end{theorem}
+
+\begin{remark}
+	Compare this result to the variance result for interior point estimation.
+	The only difference now is that we have conditional variances contributed from both sides of the cutoff.
+\end{remark}
+
+\paragraph{The Criterion.}
+
+Combining the two terms, we should select $h$ to solve
+\begin{align*}
+	h^*
+	=
+	\arg\min_h
+	\left\{
+	C_1 h^4 + C_2 \frac{1}{n h}
+	\right\}.
+\end{align*}
+Solving the first-order condition yields $h^* \propto n^{-1/5}$,
+the same rate as \gls*{mse}-optimal bandwidth selection for kernel density estimation and local linear regression.
+The constants $C_1$ and $C_2$ are unknown and are estimated using a plug-in procedure
+based on higher-order local polynomial regressions,
+estimates of the density of $X_i$ at the cutoff, and conditional variance estimates.
+
+\subsection{\textcite{calonico-cattaneo-titiunik-2014}}
+
+Instead of undersmoothing to eliminate bias,
+\textcite{calonico-cattaneo-titiunik-2014} propose explicitly estimating and correcting
+for the leading bias term and adjusting the variance accordingly.
+\textcite{calonico-cattaneo-titiunik-2014} estimate the second derivatives $\mu_1''(c)$ and $\mu_0''(c)$
+using a higher-order local polynomial regression (typically local quadratic).
+The bias-corrected estimator is then defined as
+\begin{align*}
+	\hat\tau^{\text{BC}}(c)
+	\coloneqq
+	\hat\tau(c)
+	- \widehat{\text{Bias}}(\hat\tau(c)).
+\end{align*}
+Since bias correction introduces additional sampling variability,
+\textcite{calonico-cattaneo-titiunik-2014} derive a robust variance estimator that accounts for the estimation of the bias term.
+This enables robust inference at the optimal rate.
+
+% \begin{remark}
+% 	Importantly, \textcite{calonico-cattaneo-titiunik-2014} do not replace bandwidth selection developed by \textcite{imbens-kalyanaraman-2012}.
+% 	Instead, they show that valid inference can be conducted using \gls*{mse}-optimal bandwidths once bias
+% 	correction and robust variance estimation are applied.
+% \end{remark}
+
+\begin{figure}[t]
+	\centering
+	\begin{Verbatim}
+	=======================================================
+	Method         Coef. Std.  Err.  z     P>|z| [95% C.I.]
+	=======================================================
+	Conventional   7.414 1.459 5.083 0.000 [4.555 , 10.273]
+	Bias-Corrected 7.507 1.459 5.146 0.000 [4.647 , 10.366]
+	Robust         7.507 1.741 4.311 0.000 [4.094 , 10.919]
+	=======================================================
+	\end{Verbatim}
+	\caption{\texttt{rdrobust} Output Example.}
+	\label{fig-rdrobust-output}
+\end{figure}
+
+\begin{remark}
+There are companion packages for \textcite{calonico-cattaneo-titiunik-2014} in both R and Stata called 
+	\href{https://rdpackages.github.io/rdrobust/}{\texttt{rdrobust}}.
+	When you use the \texttt{rdrobust} package,
+	the test results are presented as shown in \autoref{fig-rdrobust-output}.
+	The \texttt{Conventional} row represents using the \textcite{imbens-kalyanaraman-2012} optimal bandwidth without bias correction;
+	the \texttt{Bias-Corrected} row represents using the optimal bandwidth with bias correction, but with the na\"ive variance estimator;
+	the \texttt{Robust}  row represents using the optimal bandwidth with bias correction and robust variance.
+	Hence, we can see that the coefficients for \texttt{Bias-Corrected} and \texttt{Robust} are the same.
+\end{remark}
+
+\section{Validity Tests}
+
+The identification assumption for \gls*{rd} is \autoref{ass-continuity}.
+There are no direct tests for this assumption, since the potential outcome functions
+$\mu_0$ and $\mu_1$ are not jointly observable.
+However, there are several indirect or falsification tests that can be used to assess
+whether continuity of $\mu_0$ and $\mu_1$ at the cutoff is plausible.
+\begin{enumerate}
+	\item\textbf{Density Continuity}:
+		Test for continuity of the density of the running variable $f_X$ at the cutoff $c$.
+		A discontinuity in $f_X$ suggests precise manipulation or sorting around the cutoff.
+	\item\textbf{Covariate Balance}:
+		Apply the same \gls*{rd} procedure to predetermined covariates that should not be affected by treatment.
+		Discontinuities in these covariates at $c$ provide evidence against the continuity of $\mu_0$ and $\mu_1$.
+\end{enumerate}
+Apart from these diagnostics, researchers also conduct tests aimed at assessing whether
+the estimated discontinuity is likely to be spurious rather than causal.
+Below are two commonly used falsification checks in practice.
+\begin{enumerate}
+	\item\textbf{Placebo Cutoffs}:
+		Estimate \gls*{rd} effects at values of the running variable where no change in treatment assignment occurs.
+		Significant discontinuities at placebo cutoffs indicate model misspecification or spurious jumps unrelated to the treatment.
+	\item\textbf{Donut \gls*{rd}}:
+		Re-estimate the \gls*{rd} effect after excluding observations in a small neighborhood around the cutoff.
+		Stability of the estimates supports the plausibility of continuity in the presence of potential fine manipulation.
+\end{enumerate}
+
+\vfill
+\section*{Acronyms}
+\printglossaries
+
+\section*{References}
+\printbibliography[heading=none]
+
+\end{document}
