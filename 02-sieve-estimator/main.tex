@@ -16,13 +16,13 @@
 \maketitle
 
 \begin{remark}[Sieve Estimator vs.\ Kernel Estimator]
-	A sieve estimator approximates an infinite-dimensional object, e.g., density function, conditional mean function, etc.,
+	A sieve estimator approximates an infinite-dimensional object, e.g., a density function, a conditional mean function, etc.,
 	by a sequence of finite-dimensional spaces that grow with the sample size.
-	For example, any analytical function can be approximated by Taylor series expansion.
+	For example, any analytic function can be approximated by a Taylor series expansion.
 	And with more terms in the expansion, the approximation becomes more accurate.
 	This idea is different from kernel estimators,
 	which estimate functions using \emph{local} averages.
-	In contrast, sieve estimator is a \emph{global} method that fits the entire function at once.
+	In contrast, the sieve estimator is a \emph{global} method that fits the entire function at once.
 \end{remark}
 
 \section{Sieve Estimator}
@@ -54,7 +54,7 @@ The sieve estimator simply chooses the function in $\mathcal{G}_n$ that minimize
 	\end{align*}
 	where $p_k(x)=x^k$
 	and as $n\to\infty$, all analytic functions can be approximated arbitrarily well.
-	Other choices of $\mathcal{G}_n$ include sine and cosine series (Fourier series), Berstein polynomials, B-splines, etc.
+	Other choices of $\mathcal{G}_n$ include sine and cosine series (Fourier series), Bernstein polynomials, B-splines, etc.
 	These spaces can be defined by choosing different \emph{basis functions} $\{p_k\}_{k\ge0}$.
 	Constructing $\mathcal{G}_n$ using linear combinations of basis functions is a special case of sieve estimation
 	called \emph{series estimation}.
@@ -62,7 +62,7 @@ The sieve estimator simply chooses the function in $\mathcal{G}_n$ that minimize
 
 \subsection{Example: Step Functions}\label{sec-step-functions}
 
-Suppose that $X_i$ have bounded support $\supp(X_i)=[0,1]$.
+Suppose that $X_i$ has bounded support $\supp(X_i)=[0,1]$.
 The following step functions can be used as finer and finer approximations of any function on $[0,1]$ as $\kappa$ increases:
 \begin{align*}
 	p_{k,\kappa}(x)
@@ -102,7 +102,7 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 		\arg\min_{\theta}
 		\frac1n \sum_{i=1}^{n} \left[ Y_i - P_{\kappa}(X_i)\T\theta \right]^2,
 	\end{align}
-	where $P_\kappa(x)=(p_0(x),...,p_{\kappa-1})\T$
+	where $P_\kappa(x)=(p_0(x),...,p_{\kappa-1}(x))\T$
 	and sets $g_n(x)=P_{\kappa(n)}(x)\T\hat{\theta}_{n\kappa}$.
 \end{definition}
 
@@ -116,7 +116,7 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 		\XX
 		=
 		\begin{bmatrix*}
-			1 & X_i \\
+			1 & X_1 \\
 			\vdots & \vdots \\
 			1 & X_n
 		\end{bmatrix*}.
@@ -160,7 +160,7 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 	In general, polynomial series and B-splines are popular choices of basis functions,
 	although polynomial series have bad theoretical properties.
 	The truncation parameter $\kappa(n)$ can be chosen by \gls*{cv}.
-	The choice of these two components affects the properties of the series estimator,
+	The choice of these two components affects the properties of the series estimator.
 \end{remark}
 
 \begin{remark}
@@ -187,7 +187,7 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 % \end{remark}
 
 \begin{remark}
-	\autoref{ass-bias} is uniform convergence result as $\kappa\to\infty$, not just pointwise.
+	\autoref{ass-bias} is a uniform convergence result as $\kappa\to\infty$, not just pointwise.
 	For power series or B-splines under regularity conditions,
 	there is theory guaranteeing that \autoref{ass-bias} holds with
 	$\alpha=s/d$ where $s$ is the number of continuous derivatives (smoothness) of $g_0$,
@@ -260,7 +260,7 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 		\quad\text{where}\quad
 		g_\kappa(x) = P_\kappa(x)\T \theta_\kappa
 	\end{align*}
-	with $\theta_\kappa$ being the projection coefficient $\E(P_\kappa(X_i)P_\kappa(X_i)\T)\inv\E P_\kappa(X_i)g_0(X_i)$.
+	with $\theta_\kappa$ being the projection coefficient $\E(P_\kappa(X_i)P_\kappa(X_i)\T)\inv\E[P_\kappa(X_i)g_0(X_i)]$.
 \end{theorem}
 
 \begin{remark}
@@ -273,7 +273,7 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 	% 	\quad\text{where}\quad
 	% 	g_\kappa(x) = P_\kappa(x)\T \theta_\kappa.
 	% \end{align*}
-	The results in \autoref{thm-stochastic-component}
+	The result in \autoref{thm-stochastic-component}
 	is analogous to the fact that the variance of \gls*{ols} estimators converges at rate $1/n$.
 	To see why this is true heuristically,%
 	\footnote{
@@ -348,14 +348,14 @@ where the sieve space $\mathcal{G}_n$ is defined by linear combinations of basis
 \subsubsection{Asymptotic Normality}
 
 The series estimator is also asymptotically normal
-under more technical conditions,
-we will not dive into the details of these conditions here.
+under more technical conditions, but we will not dive into the details of these conditions here.
 One thing to note is that we do not establish asymptotic normality on $\hat\theta_{n\kappa}$,
 but rather on functionals of $g_n$.
 This is because $\kappa$ grows with $n$, so the dimension of $\hat\theta_{n\kappa}$ also grows with $n$.
 One common functional is the pointwise value $g_n(x_0)$ for some fixed $x_0$.
 
 \begin{theorem}[Asymptotic Normality]\label{thm-asymptotic-normality}
+	Let $\epsilon_i=Y_i-g_0(X_i)$.
 	Under regularity conditions,
 	for any fixed $x$ as $n\to\infty$ and $\kappa\to\infty$,
 	we have
@@ -380,18 +380,17 @@ One common functional is the pointwise value $g_n(x_0)$ for some fixed $x_0$.
 	We can also perform \emph{undersmoothing} in series estimation,
 	a sufficient condition is to let $n\delta_\kappa^2\to0$ as $n\to\infty$
 	such that the bias vanishes.
-	This condition can be weakened,
-	details are found in Chapter 20 of \textcite{hansen-2022}.
+	This condition can be weakened; details are found in Chapter 20 of \textcite{hansen-2022}.
 \end{remark}
 
 \section{Cutoff Selection}
 
 Usually, there is no closed form solution for the bias of series estimators.
-This makes plug-in type selectors for $\kappa$ impossible.
+This makes plug-in-type selectors for $\kappa$ impossible.
 Therefore, the most common method for choosing $\kappa$ is cross-validation (\gls*{cv}).
 
 \begin{definition}[Leave-One-Out \glsentrylong{cv}]\label{def-cross-validation}
-	The leave-one-out \gls*{cv} criterion for choosing $\kappa$ is given as
+	The leave-one-out \gls*{cv} criterion for choosing $\kappa$ is given by
 	\begin{align*}
 		\text{CV}(\kappa)
 		=
