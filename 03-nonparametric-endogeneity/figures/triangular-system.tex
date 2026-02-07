@@ -37,19 +37,24 @@
 			\node[circle,draw] (Z2) at (-1,0) {$Z_{2i}$};
 			\node[circle,draw] (X) at (0,0) {$X_i$};
 			\node[circle,draw] (Y) at (1,0) {$Y_i$};
-			\node[circle,draw,dotted] (U) at (0.5,1) {$U_i$};
-			\node[bai,dotted] (e) at ($(U)!0.5!(Y)$) {$\varepsilon_i$};
+			\node[circle,draw=black!20] (U) at (0.5,1) {$U_i$};
+			\node[bai,draw=black!20] (e) at ($(U)!0.5!(Y)$) {$\varepsilon_i$};
 		\end{scope}
 	\end{pgfonlayer}
 	\begin{scope}[thick,line cap=round]
-		\draw[densely dotted,opacity=0.2] (Z2) to[out=90,in=-180] (U);
-		\draw[densely dotted,opacity=0.2] (Z1) to[out=0,in=0] (U);
-		\draw[densely dotted,opacity=0.2] (Z1) to[out=0,in=0] (e);
+		\draw[densely dotted,opacity=0.1] (Z2) to[out=90,in=-180] (U);
+		\draw[densely dotted,opacity=0.1] (Z1) to[out=180,in=-90] (Z2);
+		\draw[densely dotted,opacity=0.1] (Z1) to[out=0,in=0,looseness=1.2] (U);
+		% \draw[densely dotted,opacity=0.1] (Z1) to[out=0,in=0] (e);
+		\draw[myred,dotted] (Z2) to[out=90,in=70,looseness=2] node[pos=0.45,scale=1.8,sloped]{$\times$} (e);
+		\draw[myred,dotted] (X) -- node[pos=0.6,scale=1.8,sloped]{$\times$} (e);
+		\draw[myred,dotted] (Z1) to[out=0,in=0] node[pos=0.5,scale=1.8,sloped]{$\times$} (e);
+		\draw[dotted] (U) -- (e);
 		\draw[->] (Z1) to (X);
 		\draw[->] (Z2) to (X);
 		\draw[->] (Z1) to (Y);
 		\draw[->] (X) -- (Y);
-		\draw[->] (U) -- (Y);
+		\draw[->] (e) -- (Y);
 		\draw[->] (U) -- (X);
 	\end{scope}
 \end{tikzpicture}
