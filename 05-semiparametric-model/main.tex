@@ -1,0 +1,636 @@
+%!TEX program = xelatex
+\documentclass[a4paper,12pt]{article}
+\usepackage{fontspec}\defaultfontfeatures{Ligatures=TeX}
+\usepackage[a4paper,vmargin={3cm,3.5cm},hmargin={3cm,3cm}]{geometry}
+%-----------------------------------------------------------------------------%
+\usepackage{settings}
+%-----------------------------------------------------------------------------%
+%%% Title %%%
+\title{G6412 Recitation Notes: Semiparametric Model}
+\author{Jesse Chieh Chen\\\href{mailto:cc5229@columbia.edu}{cc5229@columbia.edu}}
+\date{\today}
+%-----------------------------------------------------------------------------%
+
+\begin{document}
+
+\maketitle
+
+\begin{definition}[Semiparametric Model]\label{def-semiparametric-model}
+	A \textit{semiparametric model} is a statistical model
+	whose parameter space contains both finite-dimensional (parametric) and infinite-dimensional (nonparametric) components.
+\end{definition}
+
+\begin{remark}[Terminology]
+	Note that any model that does not fully specify the data distribution can be considered \emph{semiparametric}.
+	For example, \gls*{ols}, \gls*{gmm}, and \gls*{iv} are all semiparametric in this sense,
+	since they only impose moment conditions rather than a full specification of the data distribution.
+	In our discussion, we will focus on semiparametric models that include \emph{unknown functions} as infinite-dimensional parameters.
+\end{remark}
+
+In this note, we will discuss two common classes of semiparametric models:
+the \nameref{sec-single-index-model} and the \nameref{sec-partially-linear-model}.
+
+\section{\glsentrylong{sim}}\label{sec-single-index-model}
+
+\begin{definition}[\glsentrylong{sim}]\label{def-single-index-model}
+	A \textit{\gls*{sim}} is a semiparametric model of the form
+	\begin{align*}
+		m(x) \equiv \E(Y_i\given X_i=x) = G(x\T\beta)
+	\end{align*}
+	where $G:\reals\to\reals$ is an unknown link function.
+\end{definition}
+
+\begin{remark}[Index]
+	The index in a \gls*{sim} need not be linear.
+	More generally, one may replace the linear index $x\T\beta$ with a known function
+	$h(x,\beta)$ that is parametric in $\beta$.
+	This is the source of possible misspecification in the \gls*{sim}.
+	Nevertheless, we will focus on the most common linear index specification.
+\end{remark}
+
+\begin{example}[Selection Model]\label{eg-selection-model}
+	Selection models or binary choice models are special cases of the \gls*{sim} where $Y_i$ is binary.
+	Consider the model of the form
+	\begin{align*}
+		Y_i = \one\{X_i\T\beta \geq U_i\}.
+	\end{align*}
+	where $U_i$ is independent of $X_i$.
+	Then, we have
+	\begin{align*}
+		\E(Y_i\given X_i=x) = \Pr(x\T\beta \geq U_i) = G(x\T\beta)
+	\end{align*}
+	where $G(z) = \Pr(U_i \le z)$ denotes the \gls*{cdf} of $U_i$.
+	If $U_i$ follows known distributions such as the standard normal distribution,
+	then the model reduces to a probit model.
+\end{example}
+
+\begin{remark}[\gls*{glm}]
+	If the link function $G$ is known,
+	then the \gls*{sim} reduces to a parametric model.
+	In particular, when $G$ is a link function associated with an exponential-family likelihood,
+	the model reduces to a \gls*{glm},
+	which includes linear, logit, probit, Poisson regression, etc., as special cases.
+\end{remark}
+
+\subsection{Identification}
+
+Two immediate problems arise when trying to identify the parameters of a \gls*{sim}:
+Location and scale normalization, and discrete covariates.
+
+\subsubsection{Problem 1: Location and Scale Normalization}
+
+We can shift and scale the index without changing the regression function $m(x)$.
+If we redefined $\tilde{G}(t)\coloneqq G((t - a)/b)$ and $\tilde\beta \coloneqq b\beta$ for any $a\in\reals$ and $b\neq 0$,
+then
+\begin{align}
+	m(x) = G(x\T\beta) = \tilde G(a + x\T\tilde\beta).
+\end{align}
+These invariances are intrinsic to the model and cannot be resolved without
+additional restrictions.
+Accordingly, normalization restrictions are imposed to achieve point identification.
+Throughout, we set $a=0$ and impose a normalization on $\beta$.
+
+\begin{remark}[Normalization on $\beta$]
+	Normalization restrictions on $\beta$ are not entirely innocuous.
+	In many applications, we don't really know whether $\beta$ is positive or negative.
+	If we impose $\|\beta\|=1$, then the sign of $\beta$ is not identified.
+	Furthermore, we typically test for $H_0:\beta=0$, so the normalization $\|\beta\|=1$ wouldn't be valid under the null hypothesis.
+	In practice, we often impose that $\beta_k=1$ for some $k$-th covariate,
+	and every other component of $\beta$ is interpreted relative to the $k$-th component.
+\end{remark}
+
+\subsubsection{Problem 2: Discrete Covariates}
+
+Another problem is that when $x$ consists only of discrete covariates,
+the index structure generally imposes \emph{no} restrictions on the regression function $m(x)$.
+When running \gls*{ols} with an unrestricted regression function and only discrete covariates,
+\gls*{ols} devolves to a fully nonparametric regression of $Y_i$ on $X_i$, yielding cell-mean estimators.
+Thus, the single-index restriction has no identifying content in this case.
+Therefore, we require that at least one covariate be continuously distributed.
+
+\subsubsection{Conditions for Identification}
+
+It turns out that, under mild regularity conditions on the link function $G$,
+the above two problems are the only sources of non-identification in the \gls*{sim}.
+
+\begin{theorem}[Identification of \gls*{sim}]
+	Suppose that the function $G$ is differentiable and not constant on the support of $X_i\T\beta$.
+	Also suppose that the continuous component of $X_i$ has sufficient variation.
+	Then, $\beta$ is identified up to scale and location normalizations.
+\end{theorem}
+\begin{proof}
+	\textcite{ichimura-1993} Theorem 4.1.
+\end{proof}
+
+\begin{remark}[Rank Condition]
+	If $X_i$ only contains continuous covariates,
+	then a sufficient condition for identification is that $\var(X_i)$ has full rank.
+\end{remark}
+
+\subsection{Estimation}
+
+\subsubsection{\textcite{ichimura-1993}: Profiling Estimator}
+
+If $G$ were known, estimation of $\beta$ would reduce to a standard \gls*{nls} problem:
+\begin{align}\label{eq-nls-estimator-sim}
+	\hat\beta_n^{\text{\gls*{nls}}}
+	&\coloneqq
+	\arg\min_{\beta}
+	\frac{1}{n}\sum_{i=1}^{n}
+	w(X_i)(Y_i - G(X_i\T\beta))^2
+\end{align}
+where $w:\mathcal{X}\to\reals$ is a weighting function.
+Conversely, if $\beta$ is known, estimation of $G$ reduces to a one-dimensional
+nonparametric regression of $Y_i$ on $X_i\T\beta$.
+This motivates a \emph{concentrating} or \emph{profiling} approach.
+For each candidate $\beta$, define
+\begin{align}
+	G_\beta(t) \coloneqq \E(Y_i \given X_i\T\beta = t),
+\end{align}
+and let $\hat G_\beta$ denote a nonparametric estimator of $G_\beta$, e.g., a kernel or series estimator.
+Substituting $\hat G_\beta$ into the \gls*{nls} criterion \eqref{eq-nls-estimator-sim} yields the
+profiled objective function, and the \gls*{sim} estimator is then defined as
+\begin{align}\label{eq-sim-estimator}
+	\hat\beta_n^{\text{Profiling}}
+	\coloneqq
+	\arg\min_{\beta}
+	\frac{1}{n}
+	\sum_{i=1}^{n}
+	w(X_i)(Y_i - \hat G_\beta(X_i\T\beta))^2.
+\end{align}
+\textcite{ichimura-1993} shows that $\hat\beta_n^{\text{\text{Profiling}}}$ is $\sqrt{n}$-consistent and asymptotically normal 
+under regularity conditions and appropriate undersmoothing of $\hat G_\beta$.
+This implies that $G$ can be estimated at the usual optimal nonoparmetric rate.
+
+\begin{remark}[Undersmoothing]
+	To obtain standard $\sqrt{n}$-asymptotic normality for $\hat\beta_n^{\text{\gls*{sim}}}$,
+	the bias of the nonparametric estimator $\hat G_\beta$ must be of order $o(n^{-1/2})$.
+	This requires \emph{undersmoothing} the nonparametric estimator.
+	For local linear smoothing this corresponds to $\sqrt{n} h^2 \to 0$ \parencite{ichimura-1993}.
+\end{remark}
+
+\begin{remark}[Oracle Property]
+	The profiling estimator is first-order equivalent to the infeasible estimator
+	that treats the link function $G$ as known (up to the inherent index normalizations).
+	Hence, the profiling estimator is said to have a form of an \emph{oracle property}:
+	estimating $G$ does not affect the $\sqrt{n}$ asymptotic distribution of
+	$\hat\beta_n^{\text{Profiling}}$ under undersmoothing and regularity conditions.
+	Intuitively,
+	this property is due to the fact that $\beta$ is shared across different values of the index,
+	so that the estimation error in $\hat G_\beta$ can be \emph{averaged out} after aggregation.
+\end{remark}
+
+\begin{remark}[\gls*{mle}]
+	If $Y_i$ is binary as in \autoref{eg-selection-model},
+	then instead of doing least squares as in \eqref{eq-sim-estimator}, we can do profiled \gls*{mle} as follows:
+	\begin{align}
+		\hat\beta_n^{\text{\gls*{mle}}}
+		&\coloneqq
+		\arg\max_{\beta}
+		\frac{1}{n}\sum_{i=1}^{n}
+		\Big(
+		Y_i \log \hat G_\beta(X_i\T\beta) +
+		(1-Y_i) \log (1-\hat G_\beta(X_i\T\beta))
+		\Big).
+	\end{align}
+	Under regularity conditions,
+	this estimator is the most efficient for $\beta$, and no weighting function is required.
+	Typically, we need to trim $\hat G_\beta(X_i\T\beta)$ to ensure that it is bounded between $0$ and $1$.
+	This estimator is proposed by \textcite{klein-spady-1993}.
+\end{remark}
+
+\begin{remark}[Choice of Hyper-parameter]
+	The profiling estimator requires choosing a nonparametric estimator $\hat G_\beta$ and its associated hyper-parameters,
+	e.g., the bandwidth $h_n$ for kernel smoothing or the number of series terms $\kappa_n$ for series estimation.
+	The choice of these hyper-parameters can affect the finite-sample performance of the estimator.
+	While undersmoothing is required for asymptotic normality, it may not always yield the best finite-sample performance.
+\end{remark}
+
+\begin{remark}[Computation]
+	The objective function in \eqref{eq-sim-estimator} appears simple,
+	but it is non-convex and may have multiple local minima.
+	Hence, numerical optimization of the profiling estimator can be challenging,
+	and the resulting estimator may be sensitive to the choice of starting values.
+	This motivates alternative approaches that does not require nonlinear optimization.
+\end{remark}
+
+\subsubsection{\textcite{powell-stock-stoker-1989}: \glsentryshort{dwade}}
+
+\gls*{dwade},
+proposed by \textcite{powell-stock-stoker-1989}, avoids profiling and nonlinear optimization altogether.
+First, take the gradient of the regression function $m(x)$ with respect to $x$:
+\begin{align}
+	m(x) = \E(Y_i\given X_i=x) = G(x\T\beta)
+	\implies
+	\nabla m(x) = \dot G(x\T\beta) \beta.
+\end{align}
+Therefore, for any weighting function $w$,
+\begin{align}
+	\E w(X_i)\nabla m(X_i)
+	=
+	\E[w(X_i)\dot G(X_i\T\beta)]\beta,
+\end{align}
+so that $\E w(X_i)\nabla m(X_i)$ is proportional to $\beta$.
+However, without weighting,
+estimating $\E[\nabla m(X_i)]$ requires averaging derivatives of a high-dimensional regression function,
+whose estimation error does not vanish fast enough after aggregation.
+Intuitively, this is due to the fact that local regression estimators contain a random denominator.
+\textcite{powell-stock-stoker-1989} propose the specific choice $w(x)=f_X(x)$,
+the probability density function of $X_i$, hence the name \gls*{dwade}.
+This particular choice yields the following key identity for rewriting the population moment condition after integration by parts.
+Consider the $k$-th component of $\E f_X(X_i) \nabla m(X_i)$:
+\begin{align}
+	\E \left[f_X(X_i) \Deriv[\partial]{x_k}{m(X_i)}\right]
+	&= \int_\reals \Deriv[\partial]{x_k}{m(x)} f_X(x)^2 \diff x \nonumber\\
+	&= \underbrace{\left.\Big[m(x)f_X(x)^2\Big]\right|_{x=-\infty}^{x=\infty}}_{=0} - 2 \int_\reals m(x) \Deriv[\partial]{x_k}{f_X(x)} f_X(x) \diff x \nonumber\\
+	&= - 2 \E \left[Y_i \Deriv[\partial]{x_k}{f_X(x)}\right]
+\end{align}
+which eliminates the unknown regression function $m(x)$ entirely.
+Let $\nabla\hat f_X$ denote a nonparametric estimator of $\nabla f_X$.
+Then, the resulting estimator
+\begin{align}\label{eq-dwade-estimator}
+	\hat\beta_n^{\text{\gls*{dwade}}}
+	= \frac{\hat\beta_n}{\|\hat\beta_n\|}
+	\quad\text{where}\quad
+	\hat\beta_n
+	&\coloneqq
+	- \frac{2}{n}\sum_{i=1}^{n} Y_i \nabla \hat f_{X,-i}(X_i)
+\end{align}
+is $\sqrt{n}$-consistent and asymptotically normal under regularity conditions
+and appropriate undersmoothing of $\nabla\hat f_X$.
+Note that $\hat f_{X,-i}(x)$ denotes a leave-one-out estimator of $f_X(x)$,
+which is used to avoid the bias from using the same observation in both the regression and density estimation steps.
+
+\begin{remark}
+	The main advantage of \gls*{dwade} is its computational simplicity:
+	it is fast to compute and does not require profiling or nonlinear optimization.
+	However, the price we pay is that the estimator is \emph{not} efficient for $\beta$.
+	In contrast,
+	the profiling estimator of \textcite{ichimura-1993} can attain semiparametric efficiency
+	when the weighting function is chosen optimally.
+\end{remark}
+
+\begin{remark}
+	One limitation of \gls*{dwade} is that it does not allow for covariates that are functions of other covariates,
+	e.g., $X_i=(X_{1i},X_{2i})$ where $X_{2i}=h(X_{1i})$ for some known function $h$.
+	This is because the key identity relies on integration by parts, which requires that the support of $X_i$ be $\reals^d$.
+	Hence, the common practice of including polynomial terms or interactions in $X_i$ is not compatible with \gls*{dwade}.
+\end{remark}
+
+\begin{remark}[\gls*{dwade} as U-Statistic]
+	The \gls*{dwade} estimator can be expressed as a U-statistic of order $2$,
+	which allows us to derive its asymptotic distribution using the theory of U-statistics.
+	A brief introduction to U-Statistics is provided in \autoref{sec-u-statistics}.
+\end{remark}
+
+\section{\glsentrylong{plm}}\label{sec-partially-linear-model}
+
+\begin{definition}[\glsentrylong{plm}]\label{def-partially-linear-model}
+	A \textit{\gls*{plm}} is a semiparametric model of the form
+	\begin{align*}
+		m(x) \equiv \E(Y_i\given X_i=x) = x_1\T\beta + g(x_2)
+	\end{align*}
+	where $X_{1i}$ and $X_{2i}$ are two disjoint subsets of the covariates $X_i=(X_{1i}\T,X_{2i}\T)\T$,
+	and $g$ is an unknown function.
+\end{definition}
+
+\begin{remark}
+	\gls*{plm} and \gls*{sim} do not nest each other.
+	However, both models nest linear regression as a special case:
+	the \gls*{plm} when $g$ is linear,
+	and the \gls*{sim} when both $g$ is linear and $h$ is linear in $\beta$.
+\end{remark}
+
+\begin{example}[Mincer Equation]
+	When specifying a Mincer equation,
+	our primary interest is in the effect of education on earnings.
+	However, we don't want to impose functional forms for the effects of work experience on earnings.
+	A \gls*{plm} can be used to model this relationship as follows:
+	\begin{align*}
+		\log(\text{Earnings}_i) = \beta_0 + \beta_1 \text{Education}_i + g(\text{Experience}_i) + \varepsilon_i
+	\end{align*}
+	where $\beta_0$ and $\beta_1$ are the parametric components of interest,
+	and $g$ is an unknown function capturing the effects of work experience nonparametrically.
+\end{example}
+
+\subsection{Identification}
+
+Write the \gls*{plm} in the following form:
+\begin{align}
+	Y_i = X_{1i}\T\beta + g(X_{2i}) + \varepsilon_i
+\end{align}
+where $\E(\varepsilon_i\given X_i) = 0$.
+Then, we can partial out the nonparametric component $g(X_{2i})$ by
+first taking conditional expectations given $X_{2i}$
+and then subtracting the resulting equation from the original equation:
+\begin{align}\label{eq-partialling-out}
+	Y_i - \E(Y_i\given X_{2i})
+	&= \big(X_{1i} - \E(X_{1i}\given X_{2i})\big)\T\beta
+	+ U_i
+\end{align}
+where $U_i= \varepsilon_i - \E(\varepsilon_i\given X_{2i})$ and
+we have $\E(U_i\given X_{2i})=0$.
+Note that \eqref{eq-partialling-out} is a standard linear regression model with covariates $X_{1i} - \E(X_{1i}\given X_{2i})$ and error term $U_i$,
+meaning that identification is just the usual rank condition for linear regression.
+That is, $\beta$ is identified if $\E\var(X_{1i}\given X_{2i})$ has full rank.
+
+\begin{remark}
+	If $X_{1i}$ and $X_{2i}$ are not disjoint, then the model is not identified.
+	To see this, suppose that $X_{1i}=[X_{11i}\T,X_{3i}\T]\T$ and $X_{2i}=[X_{21i}\T,X_{3i}\T]\T$
+	where $X_{3i}$ are the common covariates in both $X_{1i}$ and $X_{2i}$.
+	Then, we can rewrite the model as
+	\begin{align*}
+		Y_i
+		= X_{11i}\T\beta_{1} + X_{3i}\T\beta_{3} + g(X_{2i}) + \varepsilon_i
+		= X_{11i}\T\beta_{1} + \tilde g(X_{2i}) + \tilde\varepsilon_i
+	\end{align*}
+	where $\tilde g(X_{2i}) = g(X_{2i}) + X_{3i}\T\beta_3$.
+	This shows that the effect of $X_{3i}$ is not identified separately from the nonparametric component $\tilde g$.
+	In terms of the rank condition,
+	the regressor $X_{3i} - \E(X_{3i}\given X_{2i})\equiv 0$
+	since $X_{3i}$ is measurable with respect to $X_{2i}$.
+	Consequently, the matrix $\E\var(X_{1i}\given X_{2i})$ can be written as
+	\begin{align*}
+		\E
+		\begin{bmatrix*}
+			\var(X_{11i}\given X_{2i}) & \cov(X_{11i},X_{3i}\given X_{2i}) \\
+			\cov(X_{3i},X_{11i}\given X_{2i}) & \var(X_{3i}\given X_{2i})
+		\end{bmatrix*}
+		=
+		\E
+		\begin{bmatrix*}
+			\var(X_{11i}\given X_{2i}) & 0 \\
+			0 & 0
+		\end{bmatrix*}.
+	\end{align*}
+	Clearly, this matrix does not have full rank, so $\beta$ is not identified.
+\end{remark}
+
+\subsection{Estimation}
+
+\subsubsection{\textcite{robinson-1988}: Partialling-Out Estimator}
+
+This suggests the following two-step estimation procedure:
+\begin{enumerate}
+	\item
+		Estimate $\E(Y_i\given X_{2i})$ and $\E(X_{1i}\given X_{2i})$ nonparametrically.
+		Let the resulting estimators be $\hat\E(Y_i\given X_{2i})$ and $\hat\E(X_{1i}\given X_{2i})$.
+	\item
+		Run \gls*{ols} of $Y_i - \hat\E(Y_i\given X_{2i})$ on $X_{1i}-\hat\E(X_{1i}\given X_{2i})$ to obtain estimator $\hat\beta_n$.
+\end{enumerate}
+\textcite{robinson-1988} showed that under regularity conditions,
+the estimator $\hat\beta_n$ is $\sqrt{n}$-consistent and asymptotically normal.
+Moreover, under homoskedasticity,
+the estimator attains the semiparametric efficiency bound
+when the nonparametric components are estimated using optimal smoothing parameters.
+
+\begin{remark}[Orthogonality]
+	The $\sqrt{n}$ convergence rate of the partialling-out
+	estimator does \emph{not} require undersmoothing of the first-stage nonparametric estimators.
+	This is because the estimating equation \eqref{eq-partialling-out} is, in a sense,
+	\emph{orthogonal} to the first-stage estimation error:
+	as long as the nuisance functions $\E(Y_i\given X_{2i})$ and $\E(X_{1i}\given X_{2i})$ are estimated consistently at a sufficiently fast rate,
+	the small errors do not affect the estimator of $\beta$ at the first order.
+	This property is known as \emph{Neyman orthogonality}.
+	We will discuss orthogonality and its relation to semiparametric
+	efficiency in more detail later in the course.
+\end{remark}
+
+\vfill
+\section*{Acronyms}
+\printglossaries
+
+\section*{References}
+\printbibliography[heading=none]
+
+\clearpage
+\appendix
+
+\section{Brief Introduction to U-Statistics and Its Connection to \gls*{dwade}}\label{sec-u-statistics}
+
+U-statistics is a general class of statistics that include many common estimators as special cases, such as sample means, variances, etc.
+Conceptually, U-statistics can be thought of as a generalized form of sample averages, where instead of averaging over individual observations, we average over combinations of observations.
+The theory of U-statistics provides tools for analyzing their asymptotic properties.
+In our case, the \gls*{dwade} estimator can be expressed as a U-statistic, which allows us to derive its asymptotic distribution.
+This brief introduction is largely based on Chapter 12 of \textcite{van-der-vaart-1998}.
+
+\begin{definition}[U-Statistic]\label{def-u-statistics}
+	Let $X_1,\ldots,X_n$ be an \gls*{iid} sample from some distribution $P$,
+	and let $h:\mathcal{X}^m\to\reals$ be a symmetric function of $m$ arguments.
+	Then, the \textit{U-statistic} with kernel $h$ is defined as
+	\begin{align}\label{eq-u-statistic}
+		U_n
+		&\coloneqq
+		\binom{n}{m}^{-1}
+		\sum_{1\leq i_1 < i_2 < \cdots < i_m \leq n}
+		h(X_{i_1}, X_{i_2}, ..., X_{i_m}).
+	\end{align}
+	Since $h$ takes $m$ arguments,
+	this U-statistic is said to be of \textit{order} $m$.
+\end{definition}
+
+\begin{remark}
+	Note that the sum in \eqref{eq-u-statistic} is taken over \emph{all} combinations of $m$ distinct indices from $\{1,\ldots,n\}$,
+	which is different from a simple average over $n$ observations.
+\end{remark}
+
+\begin{theorem}[Unbiasedness]
+	Let $\theta=\E h(X_1,...,X_m)$.
+	Then $U_n$ is an unbiased estimator of $\theta$, i.e., $\E U_n = \theta$.
+\end{theorem}
+\begin{proof}
+	The $U_n$ statistics is a simple average of unbiased estimators of $\theta$.
+\end{proof}
+
+\begin{example}[Mean]
+	If $h(X_i)\coloneqq X_i$, then $U_n$ reduces to the sample mean $\bar{X}_n$.
+\end{example}
+
+\begin{example}[Variance]
+	If $h(X_i,X_j) \coloneqq (X_i - X_j)^2/2$, then $U_n$ is an unbiased estimator of the variance $\var(X_i)$.
+	To see this, note that
+	\begin{align*}
+		\E h(X_i,X_j)
+		&= \E\left[\frac{(X_i - X_j)^2}{2}\right] \\
+		% &= \E\left[\frac{(X_i - \E X_i + \E X_i - X_j)^2}{2}\right] \\
+		% &= \E\left[\frac{(X_i - \E X_i)^2 + (\E X_i - X_j)^2 + 2(X_i - \E X_i)(\E X_i - X_j)}{2}\right] \\
+		&= \E\left[\frac{(X_i - \E X_i)^2 + (X_j - \E X_j)^2}{2}\right]
+		= \var(X_i).
+	\end{align*}
+	In fact, $U_n$ is just the usual sample variance estimator written differently:
+	\begin{align*}
+		U_n = \frac{1}{n-1}\sum_{i=1}^{n} (X_i - \bar{X}_n)^2.
+	\end{align*}
+\end{example}
+
+\subsection{Asymptotic Properties}
+
+\begin{definition}[H\'{a}jek Projection]\label{def-hajek-projection}
+	Define the \emph{H\'{a}jek Projection} of $U_n-\theta$ onto the space of statistics of the form $\sum_{i=1}^{n} g(X_i)$ for some $g$ as
+	\begin{gather}\label{eq-u-statistics-projection}
+		\hat{U}_n
+		\coloneqq \sum_{i=1}^{n} \E(U_n-\theta\given X_i)
+		= \frac{m}{n} \sum_{i=1}^{n} h_1(X_i)
+		\shortintertext{where}
+		h_1(x) \coloneqq \E h(x,X_2,...,X_m) - \theta.
+	\end{gather}
+	The second equality in \eqref{eq-u-statistics-projection} follows from the symmetry of $h$.
+\end{definition}
+
+\begin{lemma}[Projection]\label{lem-u-statistics-projection}
+	Suppose that $\mathcal{S}_n$ are linear subspaces of random variables with finite second moments that contains constants.
+	Let $T_n$ be a random variable with $L^2$-projection $\hat{S}_n$ onto $\mathcal{S}_n$.
+	If $\var T_n / \var \hat{S}_n\to1$, then
+	\begin{align*}
+		Q_n \pto 0 
+		\quad\text{where}\quad
+		Q_n = \frac{T_n-\E T_n}{\sqrt{\var T_n}} - \frac{\hat{S}_n-\E \hat{S}_n}{\sqrt{\var \hat{S}_n}}.
+	\end{align*}
+\end{lemma}
+\begin{proof}
+	We follow the proof of Theorem 11.2 of \textcite{van-der-vaart-1998}.
+	We can actually show that the $\var Q_n\to0$.
+	We have
+	\begin{align*}
+		\var Q_n
+		= \var\left(\frac{T_n-\E T_n}{\sqrt{\var T_n}} - \frac{\hat{S}_n-\E \hat{S}_n}{\sqrt{\var \hat{S}_n}}\right)
+		= 2 - 2 \frac{\cov(T_n,\hat{S}_n)}{\sqrt{\var T_n \var \hat{S}_n}}.
+	\end{align*}
+	Since $\hat{S}_n$ is the $L^2$-projection of $T_n$ onto $\mathcal{S}_n$,
+	we have $\cov(T_n-\hat{S}_n,S)=0$ for all $S\in\mathcal{S}_n$.
+	Choosing $S=\hat{S}_n$, we have $\cov(T_n,\hat{S}_n) = \var \hat{S}_n$.
+	Therefore, we have
+	\begin{align*}
+		\var Q_n
+		&= 2 - 2 \frac{\var \hat{S}_n}{\sqrt{\var T_n \var \hat{S}_n}}
+		= 2 - 2 \sqrt{\frac{\var \hat{S}_n}{\var T_n}}
+		\to 0.
+		\qedhere
+	\end{align*}
+\end{proof}
+
+\begin{theorem}[Asymptotic Normality]\label{thm-u-statistics-asymptotic-normality}
+	Let $\{X_i\}_{i=1}^{n}$ be \gls*{iid} and $U_n$ be a U-statistic of order $m$ with kernel $h$.
+	If $\E h^2(X_1,...,X_m)<\infty$, then 
+	\begin{align*}
+		\sqrt{n}(U_n-\theta) \dto \mathcal{N}(0, m^2 \zeta_1)
+	\end{align*}
+	as $n\to\infty$ where $\zeta_1\coloneqq\var h_1(X_i)<\infty$.
+\end{theorem}
+\begin{proof}
+	We follow the proof of Theorem 12.3 in \textcite{van-der-vaart-1998}.
+	First, note that $\E\hat U_n = 0$ since $\E h_1(X_i)=0$.
+	Then, we have
+	\begin{align*}
+		\var \hat{U}_n
+		&= \frac{m^2}{n^2} \sum_{i=1}^{n} \var h_1(X_i)
+		= \frac{m^2}{n} \zeta_1.
+	\end{align*}
+	by \eqref{eq-u-statistics-projection}, \gls*{iid} of $X_i$, and definition of $\zeta_1$.
+	Therefore, we have $\sqrt{n}(\hat{U}_n - 0)\dto\mathcal{N}(0,m^2\zeta_1)$ by standard \gls*{clt}.
+	If $\sqrt{n}(U_n-\theta-\hat{U}_n)\pto0$, then by Slutsky's theorem, we are done.
+	By \autoref{lem-u-statistics-projection}, we only need to establish that $\var \hat{U}_n/\var U_n\to1$.
+	Consider the variance decomposition
+	\begin{align*}
+		\var U_n
+		&= \E\var(U_n\given X_1) + \var\E(U_n\given X_1) \\
+	&= \E\var(U_n\given X_1) + \var \hat{U}_n.
+	\end{align*}
+	For the first term, we have
+	\begin{align*}
+		\var(U_n\given X_1)
+		&= \var\left[\binom{n}{m}^{-1} \sum_{1\leq i_1 < \cdots < i_m \leq n} h(X_{i_1},...,X_{i_m}) \given[\middle] X_1\right] \\
+		&= \var\left[\binom{n}{m}^{-1} \sum_{2\leq i_2 < \cdots < i_m \leq n} h(X_{1},X_{i2}...,X_{i_m}) \given[\middle] X_1\right] \\
+		&= \binom{n}{m}^{-2} \var\left[ \sum_{2\leq i_2 < \cdots < i_m \leq n} h(X_{1},X_{i2}...,X_{i_m}) \given[\middle] X_1\right] \\
+		&\leq \binom{n}{m}^{-2} \E\left[ \left(\sum_{2\leq i_2 < \cdots < i_m \leq n} h(X_{1},X_{i2}...,X_{i_m})\right)^2 \given[\middle] X_1\right] \\
+		&\leq \binom{n}{m}^{-2} \binom{n-1}{m-1} \sum_{2\leq i_2 < \cdots < i_m \leq n} \E\left( h^2(X_{1},X_{i2}...,X_{i_m}) \given[\middle] X_1\right) \\
+		&= \underbrace{\binom{n}{m}^{-2} \binom{n-1}{m-1}^2}_{=(m/n)^2} \E\left( h^2(X_{1},X_{2}...,X_{m}) \given[\middle] X_1\right).
+	\end{align*}
+	The second equality is due to the fact that the only terms in the sum that are not constant given $X_1$ are those that contain $X_1$;
+	the first inequality is due to Jensen's inequality;
+	the second inequality is due to Cauchy-Schwartz and the fact that there are $\binom{n-1}{m-1}$ terms in the sum.
+	And since $\E h^2(X_1,...,X_m)<\infty$, we have $\E\var(U_n\given X_1)=O(1/n^2)$.
+	Therefore, we have $\var \hat{U}_n/\var U_n \to 1$.
+\end{proof}
+
+\subsection{Connection to \gls*{dwade}}
+
+The \gls*{dwade} estimator can be expressed as a \nameref{def-u-statistics} of order $2$.
+To see this, note that the leave-one-out estimator $\hat f_{X,-i}(x)$ can be written as
+\begin{align*}
+	\hat f_{X,-i}(x)=\frac{1}{(n-1)h_n^d}\sum_{j\neq i}K\!\left(\frac{X_j-x}{h_n}\right),
+\end{align*}
+where $X_i$ is a $d$-dimensional vector and $K:\reals^d\to\reals$ is a differentiable kernel function.
+Hence, by the chain rule
+\begin{align*}
+	\nabla \hat f_{X,-i}(X_i)
+	=
+	-\frac{1}{(n-1)h_n^{d+1}}
+	\sum_{j\neq i}\nabla K\!\left(\frac{X_j-X_i}{h_n}\right).
+\end{align*}
+Substituting into \eqref{eq-dwade-estimator} yields
+\begin{gather}\label{eq-dwade-u-statistic-almost}
+	\hat\beta_n^{\text{\gls*{dwade}}}
+	=
+	-\frac{2}{n(n-1)}
+	\sum_i \sum_{j\neq i} \phi_n(Z_i,Z_j)
+	\tag{\ref{eq-dwade-estimator}$'$} \\
+	\shortintertext{where}
+	\phi_n(Z_i,Z_j) = \frac1{h_n^{d+1}} Y_i \nabla K\!\left(\frac{X_j-X_i}{h_n}\right)
+	\quad\text{and}\quad
+	Z_i = (Y_i,X_i).
+\end{gather}
+\autoref{eq-dwade-u-statistic-almost} is not a \nameref{def-u-statistics} because the kernel $\phi_n$ is not symmetric in $i$ and $j$.
+However, we can symmetrize the kernel by defining
+\begin{align}
+	\tilde\phi_n(Z_i,Z_j)
+	= -\frac12 \Big(\phi_n(Z_i,Z_j) + \phi_n(Z_j,Z_i)\Big)
+\end{align}
+and we have
+\begin{align}\label{eq-dwade-u-statistic}
+	\hat\beta_n^{\text{\gls*{dwade}}}
+	&=
+	-\frac{2}{n(n-1)}
+	\sum_i \sum_{j\neq i}
+	\phi_n(Z_i,Z_j)
+	=
+	\binom{n}{2}^{-1}
+	\sum_{1\le i<j\le n}
+	\tilde\phi_n(Z_i,Z_j).
+	\tag{\ref{eq-dwade-estimator}$''$}
+\end{align}
+Hence, $\hat\beta_n^{\text{\gls*{dwade}}}$ is a U-statistic of order $2$.
+Note that the kernel $\tilde\phi_n$ depends on $n$ through the bandwidth $h_n$,
+so technically, $\hat\beta_n^{\text{\gls*{dwade}}}$ is a \emph{triangular array} of U-statistics.
+
+\begin{remark}[Triangular-array U-statistics]
+	The representation in \eqref{eq-dwade-u-statistic} shows that
+	\gls*{dwade} is a \emph{triangular array} of U-statistics,
+	since the kernel $\tilde\phi_n$ depends on $n$ through the bandwidth $h_n$.
+	Still, for each fixed $n$, we can apply \nameref{def-hajek-projection} and obtain
+	\begin{align}\label{eq-dwade-hajek-projection}
+		\tilde\beta_n^{\text{\gls*{dwade}}}
+		\coloneqq
+		\sum_{i=1}^{n} \E(\hat\beta_n^{\text{\gls*{dwade}}}-\E\hat\beta_n^{\text{\gls*{dwade}}}\given Z_i)
+		= \frac{2}{n}\sum_{i=1}^n \tilde\phi_{1,n}(Z_i).
+	\end{align}
+	Note that we have $\E\tilde\beta_n^{\text{\gls*{dwade}}} = 0$ and $\var\tilde\beta_n^{\text{\gls*{dwade}}}=(4/n)\zeta_{1,n}$.
+	As long as we place some regularity conditions on the behavior of $\zeta_{1,n}$ as $n\to\infty$,
+	asymptotic normality of $\tilde\beta_n^{\text{\gls*{dwade}}}$ can be obtained via Lindeberg-Feller \gls*{clt}.
+	Then, asymptotic normality for $\hat\beta_n^{\text{\gls*{dwade}}}$ can be obtained following the same proof strategy as in \autoref{thm-u-statistics-asymptotic-normality}.
+\end{remark}
+
+\begin{remark}[Undersmoothing]
+	Note that in \eqref{eq-dwade-hajek-projection},
+	instead of centering at $\beta$,
+	we are centered at $\E\hat\beta_{n}^{\text{\gls*{dwade}}}$.
+	And since $\hat\beta_{n}^{\text{\gls*{dwade}}}$ is an average of \gls*{kde}'s,
+	it is not surprising that $\hat\beta_{n}^{\text{\gls*{dwade}}}$ is biased in general.
+	Hence, it suffers from the same asymptotic bias problem as in \gls*{kde},
+	and this is why we need to \emph{undersmooth} to obtain asymptotic normality for $\hat\beta_n^{\text{\gls*{dwade}}}$.
+	In particular, if $f_X$ is twice continuously differentiable and $h_n$ is the bandwidth used in the kernel estimator $\hat f_X$,
+	then the bias of $\hat\beta_n^{\text{\gls*{dwade}}}$ is of order $h_n^2$.
+	Choosing $h_n$ such that $\sqrt n h_n^2\to0$ ensures that the bias is of order $o(n^{-1/2})$ and hence does not affect the asymptotic distribution of $\hat\beta_n^{\text{\gls*{dwade}}}$.
+\end{remark}
+
+\end{document}
