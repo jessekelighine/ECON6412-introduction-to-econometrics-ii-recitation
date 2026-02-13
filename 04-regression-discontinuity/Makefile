@@ -1,7 +1,7 @@
 # LaTeX Makefile
 
 MAIN := main
-NAME := $(shell dirname $(MAIN).tex | realpath | xargs -n1 basename)
+NAME := $(notdir $(CURDIR))
 FIGURES := $(shell find figures -name '*.tex' | sed 's/\.tex$$/\.pdf/')
 TEX_FILES := settings.sty references.bib
 

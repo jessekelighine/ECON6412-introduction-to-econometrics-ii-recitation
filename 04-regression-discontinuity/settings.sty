@@ -148,19 +148,6 @@ colback=#1!5,borderline west={3pt}{0pt}{#1}}}
 \tcolorboxenvironment{example}{mycolorbox={black}}
 \makeatother
 %-----------------------------------------------------------------------------%
-%%% xeCJK %%%
-\usepackage{xeCJK}
-\newcommand{\chmainfont}{GenWanMinTJ-L}
-\newcommand{\chsansfont}{NotoSansCJKkr-Regular}
-\newcommand{\chboldfont}{NotoSansCJKkr-Bold}
-\newcommand{\chmonofont}{jf-openhuninn-2.0}
-\newcommand{\chitalfont}{LXGWWenKaiTC-Regular}
-\setCJKmainfont{\chmainfont}[BoldFont=\chboldfont,ItalicFont=\chitalfont]
-\setCJKsansfont{\chsansfont}[BoldFont=\chboldfont]
-\setCJKmonofont{\chmonofont}
-\xeCJKsetup{PunctStyle=kaiming,CheckFullRight=true,CJKmath=true}
-\setlength\parindent{2em}
-%-----------------------------------------------------------------------------%
 %%% Biblatex %%%
 \usepackage[
 hyperref=true,
@@ -170,7 +157,6 @@ sorting=nyt,
 backref=false,
 ]{biblatex} 
 \addbibresource{references.bib}\urlstyle{tt}
-% \printbibliography[heading=none,title=\textsf{參考文獻}]
 %-----------------------------------------------------------------------------%
 %%% Glossaries & Acronyms %%%
 \usepackage[style=index,acronym]{glossaries}
