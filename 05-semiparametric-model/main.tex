@@ -199,6 +199,14 @@ This implies that $G$ can be estimated at the usual optimal nonoparmetric rate.
 	This estimator is proposed by \textcite{klein-spady-1993}.
 \end{remark}
 
+\begin{remark}[Efficiency of Profiling Estimator]
+	Efficiency of the profiling estimator requires that the optimal weighting function be incorporated into the profiling step.
+	When weighting is applied only through scalar observation weights $w(X_i)$,
+	efficiency is attained only if the weight depends on the covariates $x$ solely through the index $x\T\beta$;
+	see Section~6 of \textcite{ichimura-1993}.
+	In general, scalar outer weighting $w(X_i)$ alone is \emph{not} sufficient to attain the semiparametric efficiency bound.
+\end{remark}
+
 \begin{remark}[Choice of Hyper-parameter]
 	The profiling estimator requires choosing a nonparametric estimator $\hat G_\beta$ and its associated hyper-parameters,
 	e.g., the bandwidth $h_n$ for kernel smoothing or the number of series terms $\kappa_n$ for series estimation.
@@ -264,10 +272,8 @@ which is used to avoid the bias from using the same observation in both the regr
 \begin{remark}
 	The main advantage of \gls*{dwade} is its computational simplicity:
 	it is fast to compute and does not require profiling or nonlinear optimization.
-	However, the price we pay is that the estimator is \emph{not} efficient for $\beta$.
-	In contrast,
-	the profiling estimator of \textcite{ichimura-1993} can attain semiparametric efficiency
-	when the weighting function is chosen optimally.
+	However, the price we pay is that the estimator is \emph{not} efficient for $\beta$,
+	since the weighting function $w(x)=f_X(x)$ is not the optimal weighting function for estimating $\beta$.
 \end{remark}
 
 \begin{remark}
