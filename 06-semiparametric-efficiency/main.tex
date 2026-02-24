@@ -126,13 +126,13 @@ That is to say, each function $h_\ell$ is identified by $d_\ell$ conditional mom
 
 \begin{example}[\gls*{ate} via \gls*{ra}]\label{eg-ate-ra}
 	Consider the same setup and assumptions in \autoref{eg-ate-ipw}.
-	Let $\mu^{Y_d}_0(W_i)\coloneqq\E(Y_i(d)\given W_i)$ for $d\in\{0,1\}$ denote the regression functions of the potential outcomes on covariates.
-	Also let $h=(\mu^{Y_1},\mu^{Y_0})$ denote the nuisance functions and $h_0=(\mu^{Y_1}_0,\mu^{Y_0}_0)$.
+	Let $\mu^{(d)}_0(W_i)\coloneqq\E(Y_i(d)\given W_i)$ for $d\in\{0,1\}$ denote the regression functions of the potential outcomes on covariates.
+	Also let $h=(\mu^{(1)},\mu^{(0)})$ denote the nuisance functions and $h_0=(\mu^{(1)}_0,\mu^{(0)}_0)$.
 	Then, \gls*{ate} is identified by the following moment condition via \gls*{ra}:
 	\begin{gather}
 		\E g(Z_i,\theta_0, h_0(W_i)) = 0 \nonumber
 		\shortintertext{where}
-		g(Z_i,\blue{\theta},\red{h}) = \Big(\red{\mu^{Y_1}}(W_i) - \red{\mu^{Y_0}}(W_i)\Big) - \blue{\theta}
+		g(Z_i,\blue{\theta},\red{h}) = \Big(\red{\mu^{(1)}}(W_i) - \red{\mu^{(0)}}(W_i)\Big) - \blue{\theta}
 		\tag{\ref{eq-moment-main}$'''$}\label{eq-moment-main-ate-ra}
 	\end{gather}
 	The nuisance function is pinned down by the conditional moment condition
@@ -140,8 +140,8 @@ That is to say, each function $h_\ell$ is identified by $d_\ell$ conditional mom
 		\E[\rho_\ell(Z_i, h_{\ell,0}(W_i))\given W_i] = 0
 		\quad\text{where}\quad
 		\begin{aligned}
-			\rho_1(Z_i, \red{h_1}) &= (Y_i - \red{\mu^{Y_1}}(W_i)) D_i \\
-			\rho_0(Z_i, \red{h_0}) &= (Y_i - \red{\mu^{Y_0}}(W_i)) (1-D_i).
+			\rho_1(Z_i, \red{h^{(1)}}) &= (Y_i - \red{\mu^{(1)}}(W_i)) D_i \\
+			\rho_0(Z_i, \red{h^{(0)}}) &= (Y_i - \red{\mu^{(0)}}(W_i)) (1-D_i).
 		\end{aligned}
 		\tag{\ref{eq-moment-nuisance}$'''$}
 	\end{gather}
@@ -933,23 +933,17 @@ hence the efficient moment function can be derived using \eqref{eq-moment-effici
 	&=
 	g(Z_i,\theta,p)
 	- \E\left[ \frac{D_i Y_i}{p_0(W_i)^2} + \frac{(1-D_i)Y_i}{(1-p_0(W_i))^2} \given[\middle] W_i\right] \cdot
-	(D_i - p(W_i)).
-\end{align*}
-Let's simplify this expression a bit.
-Define $\mu^{Y_d}_0(W_i)\coloneqq\E(Y_i(d)\given W_i)$ for $d\in\{0,1\}$.
-Then, we have
-\begin{align*}
-	g^{\mathrm{eff}}(Z_i,\theta,p)
+	(D_i - p(W_i)) \\
 	&=
 	g(Z_i,\theta,p)
-	- \left(\frac{\mu^{Y_1}_0(W_i)}{p_0(W_i)} + \frac{\mu^{Y_0}_0(W_i)}{1-p_0(W_i)}\right)
-	(D_i - p(W_i))
+	- \left(\frac{\mu^{(1)}_0(W_i)}{p_0(W_i)} + \frac{\mu^{(0)}_0(W_i)}{1-p_0(W_i)}\right)
+	(D_i - p(W_i)).
 \end{align*}
 Looking at the expression of $g^{\mathrm{eff}}$,
 we realize that the \gls*{ipw} estimator is
 not Neyman orthogonal with respect to the full nuisance tangent space.
-Importantly, the efficient moment function $g^{\mathrm{eff}}$ involves the unknown functions $\mu^{Y_1}_0(W_i)$ and $\mu^{Y_0}_0(W_i)$,
-Let $\eta\coloneqq(p,\mu^{Y_1},\mu^{Y_0})\T$ denote the enlarged set of nuisance functions.
+Importantly, the efficient moment function $g^{\mathrm{eff}}$ involves the unknown functions $\mu^{(1)}_0(W_i)$ and $\mu^{(0)}_0(W_i)$,
+Let $\eta\coloneqq(p,\mu^{(1)},\mu^{(0)})\T$ denote the enlarged set of nuisance functions.
 Recall \autoref{rmk-orthogonality-of-gmm-continued},
 this use of an enlarged nuisance set is conceptually similar to the treatment of Jacobian terms in efficient \gls*{gmm}.
 Now the efficient moment function can be rewritten as
@@ -960,16 +954,16 @@ where
 \begin{align}\label{eq-moment-efficient-ate}
 	\begin{aligned}
 		\varphi(Z_i,\eta)
-		&= \left( \mu^{Y_1}(W_i) - \mu^{Y_0}(W_i) \right) \\
-		&\quad+ \left( \frac{D_i}{p(W_i)}(Y_i-\mu^{Y_1}(W_i)) - \frac{1-D_i}{1-p(W_i)}(Y_i-\mu^{Y_0}(W_i)) \right).
+		&= \left( \mu^{(1)}(W_i) - \mu^{(0)}(W_i) \right) \\
+		&\quad+ \left( \frac{D_i}{p(W_i)}(Y_i-\mu^{(1)}(W_i)) - \frac{1-D_i}{1-p(W_i)}(Y_i-\mu^{(0)}(W_i)) \right).
 	\end{aligned}
 \end{align}
 This formulation is known as the \gls*{dr} moment function for the \gls*{ate}.
 Hence, the \gls*{dr} estimator for $\theta$ is simply
 \begin{align}\label{eq-dr-estimator}
-	\hat\theta^{\mathrm{\glsentryshort{dr}}} = \frac{1}{n}\sum_{i=1}^n \varphi(Z_i,\hat \eta)
+	\hat\theta^{\mathrm{\glsentryshort{dr}}} = \frac{1}{n}\sum_{i=1}^n \varphi(Z_i,\hat \eta).
 \end{align}
-and it is semiparametrically efficient if $\hat \eta$ is consistent for $\eta_0$ at a sufficient rate.%
+where we require $\hat \eta$ to be consistent for $\eta_0$ at a sufficient rate.%
 \footnote{
 Recall \autoref{fn-influence-function}.
 In this case, the function $\varphi(Z_i,\eta_0)$ is the efficient influence function for $\theta$.
@@ -980,7 +974,7 @@ In this case, the function $\varphi(Z_i,\eta_0)$ is the efficient influence func
 	First, it is an efficient two-step estimator for $\theta$ as we have seen already.
 	Second, it is \emph{\glsentrylong{dr}} in the sense that
 	it is consistent for $\theta$ if either the propensity score model $p$ is correctly specified or the
-	outcome regression models $\mu^{Y_1}$ and $\mu^{Y_0}$ are correctly specified.
+	outcome regression models $\mu^{(1)}$ and $\mu^{(0)}$ are correctly specified.
 	This can be seen from rewriting expression \eqref{eq-moment-efficient-ate}:
 	Fix any nuisance functions $\eta$, then taking the expectation of $\varphi(Z_i;\eta)$ yields
 	\begin{align}
@@ -988,22 +982,22 @@ In this case, the function $\varphi(Z_i,\eta_0)$ is the efficient influence func
 			\E\varphi(Z_i;\eta)-\theta_0
 			&=
 			\E\left[
-			\left(\frac{p_0(W_i)}{p(W_i)}-1\right)\big(\mu^{Y_1}_0(W_i)-\mu^{Y_1}(W_i)\big)
+			\left(\frac{p_0(W_i)}{p(W_i)}-1\right)\big(\mu^{(1)}_0(W_i)-\mu^{(1)}(W_i)\big)
 			\right] \\
 			&\quad-
 			\E\left[
-			\left(\frac{1-p_0(W_i)}{1-p(W_i)}-1\right)\big(\mu^{Y_0}_0(W_i)-\mu^{Y_0}(W_i)\big)
+			\left(\frac{1-p_0(W_i)}{1-p(W_i)}-1\right)\big(\mu^{(0)}_0(W_i)-\mu^{(0)}(W_i)\big)
 			\right].
 		\end{aligned}
 	\end{align}
 	From this expression we see:
 	\begin{enumerate}
 		\item
-			If $p(W)=p_0(W)$, then the coefficients in parentheses are zero
-			and $\E\varphi(Z;\eta)=\theta_0$ regardless of $\mu^{Y_1},\mu^{Y_0}$.
+			If $p(W_i)=p_0(W_i)$, then the coefficients in parentheses are zero
+			and $\E\varphi(Z_i;\eta)=\theta_0$ regardless of $\mu^{(1)},\mu^{(0)}$.
 		\item
-			If $\mu^{Y_1}(W)=\mu^{Y_1}_0(W)$ and $\mu^{Y_0}(W)=\mu^{Y_0}_0(W)$,
-			then the bracketed differences are zero and $\E\varphi(Z;\eta)=\theta_0$ regardless of $p$.
+			If $\mu^{(1)}(W_i)=\mu^{(1)}_0(W_i)$ and $\mu^{(0)}(W_i)=\mu^{(0)}_0(W_i)$,
+			then the bracketed differences are zero and $\E\varphi(Z_i;\eta)=\theta_0$ regardless of $p$.
 	\end{enumerate}
 	Therefore the estimator is \emph{\glsentrylong{dr}}:
 	it is consistent if either the propensity score model is correct or both outcome regressions are correct.
@@ -1013,12 +1007,12 @@ In this case, the function $\varphi(Z_i,\eta_0)$ is the efficient influence func
 \subsection{\autoref{eg-ate-ra}: Efficient Moments for \gls*{ate} via \gls*{ra}}
 
 The \gls*{dr} moment function for the \gls*{ate} can also be derived by perturbing the nuisance functions in the \gls*{ra} moment function \eqref{eq-moment-main-ate-ra}.
-Consider perturbations in the direction of $v^{Y_1}$ and $v^{Y_0}$ for the nuisance functions $\mu^{Y_1}$ and $\mu^{Y_0}$ respectively.
+Consider perturbations in the direction of $v^{(1)}$ and $v^{(0)}$ for the nuisance functions $\mu^{(1)}$ and $\mu^{(0)}$ respectively.
 Then, we have
 \begin{align*}
 	\eqref{eq-derivative-linear-functional}
-	&= \left.\Deriv[\partial]{\tau}{} \E \Big[\Big(\red{\mu^{Y_1}_0}(W_i) + \tau \red{v^{Y_1}}(W_i)\Big) - \Big(\red{\mu^{Y_0}_0}(W_i) + \tau \red{v^{Y_0}}(W_i)\Big) - \blue{\theta_0} \given[\middle] W_i \Big]\right|_{\tau=0} \\
-	&= v^{Y_1}(W_i) - v^{Y_0}(W_i).
+	&= \left.\Deriv[\partial]{\tau}{} \E \Big[\Big(\red{\mu^{(1)}_0}(W_i) + \tau \red{v^{(1)}}(W_i)\Big) - \Big(\red{\mu^{(0)}_0}(W_i) + \tau \red{v^{(0)}}(W_i)\Big) - \blue{\theta_0} \given[\middle] W_i \Big]\right|_{\tau=0} \\
+	&= v^{(1)}(W_i) - v^{(0)}(W_i).
 \end{align*}
 This also follows the form of \eqref{eq-derivative-linear-functional} with $D_1(W_i,\theta_0,h_0)=1$ and $D_0((W_i,\theta_0,h_0))=-1$.
 We can calcualte $\mathsf{B}_1(W_i)=p_0(W_i)$ and $\mathsf{B}_0(W_i)=1-p_0(W_i)$,
@@ -1027,16 +1021,16 @@ hence the efficient moment function can be derived using \eqref{eq-moment-effici
 	g^{\mathrm{eff}}(Z_i,\theta,\eta)
 	&=
 	g(Z_i,\theta,\eta) -
-	\left(\frac{D_i}{p_0(W_i)}(Y_i-\mu^{Y_1}(W_i)) - \frac{1-D_i}{1-p_0(W_i)}(Y_i-\mu^{Y_0}(W_i))\right)
+	\left(\frac{D_i}{p_0(W_i)}(Y_i-\mu^{(1)}(W_i)) - \frac{1-D_i}{1-p_0(W_i)}(Y_i-\mu^{(0)}(W_i))\right)
 \end{align*}
-Replace $p_0$ with $p$ and enlarge the nuiance set to $\eta=(p,\mu^{Y_1},\mu^{Y_0})\T$,
+Replace $p_0$ with $p$ and enlarge the nuiance set to $\eta=(p,\mu^{(1)},\mu^{(0)})\T$,
 then we obtain the same efficient moment function as in \eqref{eq-moment-efficient-ate}.
 
 \section{\gls*{dml} Estimator}\label{sec-dml}
 
 The \gls*{dml} framework, see, e.g., \textcite{chernozhukov-2024}, describes a general procedure for implementing orthogonal two-step estimators and conducting inference in high-dimensional and semiparametric settings.
 \gls*{dml} does not alter the efficient influence function or the efficiency bound derived in \autoref{sec-two-step-semi};
-rather, it uses cross-fitting to ensure that second-order remainder terms involving nuisance estimation error are asymptotically negligible under weaker convergence rates when combined with Neyman-orthogonal scores/moment functions.
+rather, it uses \textbf{cross-fitting} to ensure that second-order remainder terms involving nuisance estimation error are asymptotically negligible under weaker convergence rates.
 This framework provides the theoretical justification for using machine learning estimators of nuisance functions while retaining valid
 $\sqrt{n}$-rate inference for target parameters.
 
@@ -1049,7 +1043,7 @@ we have left unspecified how the nuisance vector $\hat\eta$
 is estimated and what convergence rates are required for semiparametric efficiency.
 In practice, the nuisance $\hat\eta$ are typically estimated using the same data used to construct the final estimator $\hat\theta^{\mathrm{\glsentryshort{dr}}}$.
 This induces dependence between the score evaluation---i.e., evaluating $\varphi(Z_i,\hat\eta)$---and nuisance estimation,
-which invalidates standard asymptotic arguments when $\hat\eta$ converges at a slower rate than $\sqrt{n}$.
+which invalidates standard asymptotic arguments when $\hat\eta$ converges at a slower rate.
 The solution to this problem is simple, and we have seen this before in this class multiple times: $K$-fold cross-fitting.
 
 \begin{definition}[\gls*{dml} Estimator for \gls*{ate}]\label{def-dml-ate}
@@ -1071,38 +1065,41 @@ The solution to this problem is simple, and we have seen this before in this cla
 	allowing orthogonality-based asymptotic expansions to hold under weaker conditions on the convergence rates for $\hat\eta^{(-k)}$.
 \end{remark}
 
-\begin{remark}[U-Statistic]
-	As we have seen in the \gls*{dwade} estimator,
-	the \gls*{dml} estimator can also be viewed as a U-statistic constructed via sample splitting.
-	The resulting estimator has a U-statistic structure with a degenerate leading bias term induced by Neyman orthogonality,
-	which permits valid $\sqrt{n}$-rate inference even when the nuisance estimators converge at slower rates.
-\end{remark}
-
 \begin{remark}[Machine Learning]
-	The \gls*{dml} framework is particularly useful when the nuisance functions are estimated using machine learning methods, which often do not have $\sqrt{n}$-consistency guarantees.
-	The cross-fitting procedure allows the \gls*{dml} estimator to achieve semiparametric efficiency even when the nuisance estimators converge at slower rates.
-	See \textcite{chernozhukov-2024} for a detailed discussion of the required conditions on nuisance estimation for \gls*{dml}.
+	The \gls*{dml} framework is particularly useful when nuisance functions are estimated using machine learning methods, which typically do not satisfy $\sqrt{n}$-consistency.
+	Cross-fitting allows the \gls*{dml} estimator to remain semiparametrically efficient even when the nuisance estimators converge slowly.
+	A sufficient convergence rate condition for the cross-fitted nuisance estimators $\hat\eta^{(-k)}$ in the \gls*{ate} setting is
+	\begin{align}\label{eq-dml-rate-condition}
+		\|\hat p^{(-k)} - p_0\|_{L^2} \cdot
+		\max_{d\in\{0,1\}}
+		\|\hat\mu^{(d)(-k)} - \mu^{(d)}_0\|_{L^2}
+		=
+		o_p(n^{-1/2})
+	\end{align}
+	for each fold $k=1,...,K$.
+	In particular, neither the propensity score estimator nor the outcome regression estimators need to be $\sqrt{n}$-consistent individually, and one nuisance estimator may converge very slowly provided the other converges sufficiently fast.
+	See \textcite{chernozhukov-2024} for detailed discussions.
 \end{remark}
 
 \begin{theorem}[Efficiency of \gls*{dml} Estimator]\label{thm-dml-efficiency}
 	Under regularity conditions,
-	if $\hat\eta^{(-k)}$ is consistent for $\eta_0$ that satisfies some rate condition for each fold $k=1,...,K$,
-	then the \gls*{dml} estimator $\hat\theta^{\mathrm{\glsentryshort{dml}}}$ is semiparametrically efficient.
-	That is, it achieve the efficiency bound given in \autoref{thm-efficiency-bound}.
+	if for each fold $k=1,\dots,K$ the cross-fitted nuisance estimators $\hat\eta^{(-k)}$
+	satisfy convergence rate condition \eqref{eq-dml-rate-condition},
+	then the \gls*{dml} estimator $\hat\theta^{\mathrm{\glsentryshort{dml}}}$ satisfies
+	\begin{align*}
+		\sqrt{n}(\hat\theta^{\mathrm{\glsentryshort{dml}}} - \theta_0)
+		= \frac1{\sqrt{n}} \sum_{i=1}^n \varphi(Z_i,\eta_0) + o_p(1)
+		\dto \mathcal{N}(0,\var\varphi(Z_i,\eta_0))
+	\end{align*}
+	where $[\var\varphi(Z_i,\eta_0)]\inv$ coincides with the semiparametric efficiency bound given in \autoref{thm-efficiency-bound}.
 \end{theorem}
 \begin{proof}
-	Omitted, see, e.g., \textcite{chernozhukov-2024}.
+	Omitted. See \textcite{chernozhukov-2024}.
 \end{proof}
 
 \begin{remark}[Inference]
-	By \autoref{thm-dml-efficiency},
-	we can conduct the usual Wald-type inference for $\theta$ using the \gls*{dml} estimator $\hat\theta^{\mathrm{\glsentryshort{dml}}}$ and a consistent estimator for its asymptotic variance.
-	More specifically, we have
-	\begin{align}
-		\sqrt{n}(\hat\theta^{\mathrm{\glsentryshort{dml}}} - \theta_0) \dto \mathcal{N}(0,V)
-		\quad\text{where}\quad
-		V = \var\varphi(Z_i,\eta_0)
-	\end{align}
+	Under \autoref{thm-dml-efficiency},
+	we can conduct inference for $\theta$ with the \gls*{dml} estimator $\hat\theta^{\mathrm{\glsentryshort{dml}}}$.
 	A consistent estimator of the asymptotic variance $V$ is given by the plug-in estimator
 	\begin{align}
 		\hat V =
