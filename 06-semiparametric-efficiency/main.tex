@@ -17,16 +17,13 @@
 
 \noindent
 The problem of \emph{efficiency} is not foreign to economists.
-We have learned about, e.g.,
-\gls*{ols} being the \gls*{blue} under homoskedasticity,
-efficient \gls*{gmm} estimator,
-etc.
-It is therefore natural to ask analogous questions in settings where the model involves infinite-dimensional parameters.
+It is natural to ask questions in settings where the model involves infinite-dimensional parameters.
 Here we discuss the framework of \textcite{ackerberg-chen-hahn-liao-2014},
 which encompasses a wide class of semiparametric models used in economics,
 and develop a general theory for the efficiency of two-step procedures for estimating a finite-dimensional parameter of interest.
+In the end, we show how this relates to the modern \gls*{dml} framework described in \textcite{chernozhukov-2024}.
 
-\section{The Two-Step Problem: General Framework}%
+\section{The Two-Step Problem: General Framework}\label{sec-two-step-general}
 
 Let $\{Z_i\}_{i=1}^{n}$ be \gls*{iid} data and $W_i$ be a subvector of $Z_i$.
 We are interested in estimating a finite-dimensional parameter $\theta_0$ that is identified by the following moment condition:
@@ -60,7 +57,7 @@ That is to say, each function $h_\ell$ is identified by $d_\ell$ conditional mom
 	With this re-indexing, one can work without loss of generality with scalar-valued nuisance functions.
 \end{remark}
 
-\section{Three Examples}
+\section{Three Examples}\label{sec-examples}
 
 \begin{example}[\gls*{plm}]\label{eg-plm}
 	Let $\{Z_i\}_{i=1}^{n}$ where $Z_i=(Y_i,X_i\T,W_i\T)\T$ be \gls*{iid} data.
@@ -157,7 +154,7 @@ with the goal of understanding how the presence of a nuisance parameter $\beta$
 affects the efficiency of estimation for the parameter of interest $\theta$.
 This exercise will provide us with insights and intuition that will be useful when we move on to the semiparametric case where $h$ is infinite-dimensional.
 
-\subsection{Efficient \gls*{gmm}}
+\subsection{Efficient \glsentryshort{gmm}}
 
 The moment conditions \eqref{eq-moment-main} and \eqref{eq-moment-nuisance} can be rewritten as
 \begin{align}
@@ -290,7 +287,7 @@ where, written out explicitly, $\Xi$ is given by
 	under the maintained assumptions.
 \end{remark}
 
-\subsection{An Alternative Perspective of Efficient \gls*{gmm}}\label{sec-eff-gmm-alt}
+\subsection{Efficient \glsentryshort{gmm}: An Alternative Perspective}\label{sec-eff-gmm-alt}
 
 Notice that according to \eqref{eq-omega-tilde}, $\Xi$ is just the variance of the following function:
 \begin{align}\label{eq-moment-efficient-gmm}
@@ -331,18 +328,25 @@ we can rewrite the efficiency bound, i.e., the inverse of \eqref{eq-eff-var-gmm}
 		\Deriv[\partial]{\beta\T}{\E g^{\mathrm{eff}}(Z_i,\theta_0,\beta)}\Big|_{\beta=\beta_0}
 		&= D - D B^{-1} B = 0.
 	\end{align}
-	However, the construction of $g^{\mathrm{eff}}$ involves the population matrices $D$ and $B$, which are unknown and must be replaced by estimators in practice.
-	This replacement does not affect the first-order asymptotic behavior of the resulting estimator, provided the plug-in estimate of the adjustment term is consistent.
-	In particular, if $\hat D\hat B^{-1}\pto DB^{-1}$ (at a sufficiently fast rate),
-	then replacing $DB^{-1}$ with $\hat D\hat B^{-1}$ in the construction of $g^{\mathrm{eff}}$ does not change the influence function, and hence does not affect the efficiency of the resulting estimator for $\theta$.%
+	Since the construction of $g^{\mathrm{eff}}$ involves the population matrices $D$ and $B$,
+	if we want to use $g^{\mathrm{eff}}$ directly for estimation,
+	the unknown matrices must be replaced by estimators.
+	This replacement does not affect the first-order asymptotic behavior of the resulting estimator,
+	provided the plug-in estimate $\hat D\hat B^{-1}\pto DB^{-1}$ at a sufficiently fast rate.
+	In fact, we can enlarge the nuisance vector to $\eta=(\beta,\vect(D)\T,\vect(B)\T)\T$
+	and check that \nameref{def-neyman-orthogonality-gmm} also holds with respect to the enlarged nuisance vector $\eta$:
+	$\Deriv[\partial]{\eta\T}{\E g^{\mathrm{eff}}(Z_i,\theta,\eta)}|_{\eta=\eta_0}=0$.%
 	\footnote{
 	In classical semiparametric theory,
-	nuisance parameters are defined by tangent spaces,
-	whereas in \glsentrylong{dml} they are defined operationally as objects that must be estimated prior to $\theta$.
-	(see, e.g., \textcite{chernozhukov-2024})
-	Under the latter definition, Jacobians such as $D$ and $B$ may be treated as nuisance parameters,
-	and the efficient score satisfies Neyman orthogonality with respect to the enlarged nuisance vector $\eta=(\beta,\vect(D)\T,\vect(B)\T)\T$.
-	One may check that Neyman orthogonality holds under this enlarged set of nuisance: $\Deriv[\partial]{\eta\T}{\E g^{\mathrm{eff}}(Z_i,\theta,\eta)}|_{\eta=\eta_0}=0$.
+	the nuisance parameter is defined abstractly via a tangent space,
+	rather than operationally as objects estimated prior to $\theta$.
+	In the \glsentrylong{dml} framework,
+	every object that must be estimated prior to $\theta$
+	is treated as a nuisance parameter; see, e.g., \textcite{chernozhukov-2024}.
+	Under this operational definition,
+	the matrices $D$ and $B$ are treated as nuisance parameters,
+	and the efficient score satisfies \nameref{def-neyman-orthogonality-gmm}
+	with respect to the enlarged nuisance vector $\eta$.
 	}
 \end{remark}
 
@@ -363,122 +367,107 @@ we can rewrite the efficiency bound, i.e., the inverse of \eqref{eq-eff-var-gmm}
 	The projection operator $P$ that orthogonalizes the perturbation $D\delta$ with respect to $\mathcal T_\beta$ is defined by
 	\begin{align*}
 		\inner[\mathcal{T}_\beta]{D\delta - PB\delta}{B\delta'} = 0
-		\quad\forall \delta, \delta' \in \reals^{d}
+		\quad\forall \delta, \delta' \in \reals^{d_\beta}
 		\implies
 		P = D B\inv.
 	\end{align*}
-	Hence, the efficient moment function can be written as $g^{\mathrm{eff}} = g - P \rho(Z_i,\beta)$.
+	Hence, the efficient moment function can be written as $g^{\mathrm{eff}} = g - P \rho$.
 	The interpretation is that since $\beta$ is identified through the moment condition $\E\rho(Z_i,\beta)=0$,
 	any meaningful effect of perturbing $\beta$ is captured entirely by the induced change in $\E\rho(Z_i,\beta)$.
 	Therefore, the component of $g$ that is relevant for efficient estimation of $\theta$ is the part that is orthogonal to all such perturbations, which is exactly $g^{\mathrm{eff}}$.
 \end{remark}
 
-\subsection{Efficiency of Two-Step Procedures}
+\subsection{Efficiency of Two-Step Procedures}\label{sec-efficiency-two-step-parametric}
 
-As noted in \autoref{rmk-eff-var-gmm-alt},
-the efficiency bound in \eqref{eq-eff-var-gmm-alt} does not depend on how the nuisance parameter $\beta$ is identified or estimated.
-This suggests that a two-step procedure---%
-first estimating $\beta$ and then
-plugging the estimate $\hat\beta$ into $g^{\mathrm{eff}}$ to estimate $\theta$%
----can achieve efficiency.
-Let's verify that the two-step procedure is indeed efficient.
-
-Suppose that we first estimate the nuisance parameter $\beta$ by solving the moment condition $\E\rho(Z_i,\beta) = 0$,
-and obtain an estimator $\hat\beta$, which is $\sqrt n$-consistent and asymptotically normal by standard \gls*{gmm} theory.
-In the second step, we estimate $\theta$ using the orthogonalized moment function $g^{\mathrm{eff}}$.
-The \gls*{gmm} estimator $\hat\theta$ is defined as the minimizer of the criterion function:
-\begin{align}\label{eq-gmm-second-step}
-	\hat\theta
-	=
-	\arg\min_{\theta}
-	\bar g^{\mathrm{eff}}_n(\theta,\hat\beta)\T
-	\hat W_n
-	\bar g^{\mathrm{eff}}_n(\theta,\hat\beta)
+Instead of doing efficient \gls*{gmm},
+let's try to see what happens if we first estimate $\beta$ and then plug the estimate $\hat\beta$ into $g$ to estimate $\theta$,
+and see how $g^{\mathrm{eff}}$ plays a role in efficiency of the resulting estimator for $\theta$.
+Let $\hat\beta$ be the standard \gls*{gmm} estimator for $\beta$ obtained by solving
+\begin{align}\label{eq-gmm-first-step}
+	\hat\beta = \arg\min_{\beta} \bar\rho_n(\beta)\T \bar\rho_n(\beta)
 	\quad\text{where}\quad
-	\bar g^{\mathrm{eff}}_n(\theta,\beta)
-	\coloneqq
-	\frac1n\sum_{i=1}^n g^{\mathrm{eff}}(Z_i,\theta,\beta),
+	\bar\rho_n(\beta) = \frac1n \sum_{i=1}^n \rho(Z_i,\beta).
 \end{align}
-and $\hat W_n$ is a positive definite weighting matrix satisfying $\hat W_n \pto \Xi\inv$.
-Under standard regularity conditions, $\hat\theta$ is consistent.
-For asymptotic distribution,
-the first-order condition associated with \eqref{eq-gmm-second-step} is
-\begin{align}
-	0
+First-order condition on \eqref{eq-gmm-first-step} yields the standard expansion for $\hat\beta$ as
+\begin{align}\label{eq-expansion-beta}
+	\sqrt{n}(\hat\beta-\beta_0)
 	=
-	\left.
-	\Deriv[\partial]{\theta}{
-	\bar g^{\mathrm{eff}}_n(\theta,\hat\beta)\T
-	\hat W_n
-	\bar g^{\mathrm{eff}}_n(\theta,\hat\beta)
-	}
-	\right|_{\theta=\hat\theta}
+	- B\inv \frac1{\sqrt{n}} \sum_{i=1}^n \rho(Z_i,\beta_0) + o_p(1)
+	\dto
+	\mathcal{N}(0,B\inv \Omega_{\rho\rho} B\invT).
+\end{align}
+Then, we can do the second step to estimate $\theta$ by solving
+\begin{align}\label{eq-gmm-second-step}
+	\hat\theta = \arg\min_{\theta} \bar g_n(\theta,\hat\beta)\T W_n \bar g_n(\theta,\hat\beta)
+	\quad\text{where}\quad
+	\bar g_n(\theta,\hat\beta) = \frac1n \sum_{i=1}^n g(Z_i,\theta,\hat\beta)
+\end{align}
+for some weight matrix $W_n\pto W_0$.
+First-order condition for \eqref{eq-gmm-second-step} is given by
+\begin{align}
+	\left.\Deriv[\partial]{\theta}{} \bar g_n(\theta,\hat\beta)\T W_n \bar g_n(\theta,\hat\beta)\right|_{\theta=\hat\theta}
 	=
 	\bar A_n(\hat\theta,\hat\beta)\T
 	\hat W_n
-	\bar g^{\mathrm{eff}}_n(\hat\theta,\hat\beta),
+	\bar g_n(\hat\theta,\hat\beta)
+	= 0
 	\label{eq-gmm-foc}
 \end{align}
-where $\bar A_n(\theta,\beta) \coloneqq \Deriv[\partial]{\theta\T}{\bar g^{\mathrm{eff}}_n(\theta,\beta)}$.
+where $\bar A_n(\theta,\beta) \coloneqq \Deriv[\partial]{\theta\T}{\bar g_n(\theta,\beta)}$.
 We now expand \eqref{eq-gmm-foc} around $(\theta_0,\beta_0)$.
-Applying \gls*{mvt} to $\bar g^{\mathrm{eff}}_n$ around $(\theta_0,\beta_0)$, we have
+Applying \gls*{mvt} to $\bar g_n$ around $(\theta_0,\beta_0)$, we have
 \begin{align}
 	0
 	&=
 	\bar A_n(\hat\theta,\hat\beta)\T
 	\hat W_n
 	\Big(
-	\bar g^{\mathrm{eff}}_n(\theta_0,\beta_0)
+	\bar g_n(\theta_0,\beta_0)
 	+
 	\bar A_n(\tilde\theta,\tilde\beta)(\hat\theta-\theta_0)
 	+
-	\bar D^{\mathrm{eff}}_n(\check\theta,\check\beta)(\hat\beta-\beta_0)
+	\bar D_n(\check\theta,\check\beta)(\hat\beta-\beta_0)
 	\Big),
 	\label{eq-gmm-linearization}
 \end{align}
 where
 $(\tilde\theta,\tilde\beta)$ and $(\check\theta,\check\beta)$ are points
 lying on the line segment between $(\hat\theta,\hat\beta)$ and $(\theta_0,\beta_0)$, and
-$\bar D^{\mathrm{eff}}_n(\theta,\beta) = \Deriv[\partial]{\beta\T}{\bar g^{\mathrm{eff}}_n(\theta,\beta)}$.
-Rearranging \eqref{eq-gmm-linearization} yields
-\begin{align}\label{eq-expansion-two-step-rearranged}
-	\begin{aligned}
-		\sqrt n (\hat\theta-\theta_0)
-		&=
-		-\left(
-		\bar A_n(\hat\theta,\hat\beta)\T
-		\hat W_n
-		\bar A_n(\tilde\theta,\tilde\beta)
-		\right)\inv
-		\bar A_n(\hat\theta,\hat\beta)\T
-		\hat W_n
-		\sqrt n \bar g^{\mathrm{eff}}_n(\theta_0,\beta_0) \\
-		&\raum
-		-\left(
-		\bar A_n(\hat\theta,\hat\beta)\T
-		\hat W_n
-		\bar A_n(\tilde\theta,\tilde\beta)
-		\right)\inv
-		\bar A_n(\hat\theta,\hat\beta)\T
-		\hat W_n
-		\bar D^{\mathrm{eff}}_n(\check\theta,\check\beta) \sqrt n (\hat\beta-\beta_0).
-	\end{aligned}
-\end{align}
-Since $\hat\theta$ and $\hat\beta$ are both consistent,
-under standard conditions where \gls*{ulln},
-$\bar A_n(\tilde\theta,\tilde\beta)\pto A$
-and $\bar D^{\mathrm{eff}}_n(\check\theta,\check\beta)\pto 0$.
-Standard condition for \gls*{clt} yields that $\bar g^{\mathrm{eff}}_n(\theta_0,\beta_0)$ is asymptotically normal with mean zero and variance $\Xi$.
-Therefore, \eqref{eq-expansion-two-step-rearranged} yields
-\begin{align*}
+$\bar D_n(\theta,\beta) = \Deriv[\partial]{\beta\T}{\bar g_n(\theta,\beta)}$.
+Under regularity conditions such that \gls*{ulln} applies,
+we have $\bar A_n(\hat\theta,\hat\beta)\pto A$ and $\bar{D}_n(\hat\theta,\hat\beta)\pto D$.
+Then, rearranging \eqref{eq-gmm-linearization} and plugging in the expansion \eqref{eq-expansion-beta} yields
+\begin{align}
 	\sqrt n (\hat\theta-\theta_0)
+	&=
+	-( A\T W_0 A)\inv A\T W_0
+	\left(
+	\sqrt{n} \bar g_n(\theta_0,\beta_0)
+	+ 
+	D \sqrt n (\hat\beta-\beta_0)
+	\right) + o_p(1) \label{eq-expansion-two-step-rearranged}\\
+	&=
+	-( A\T W_0 A)\inv A\T W_0
+	\left(
+	\frac1{\sqrt{n}}
+	\sum_{i=1}^n
+	\underbrace{
+	g(Z_i,\theta_0,\beta_0)
+	-
+	D B\inv \rho(Z_i,\beta_0)
+	}_{g^{\mathrm{eff}}(Z_i,\theta_0,\beta_0)}
+	\right)
+	+ o_p(1) \nonumber\\
 	&\dto
-	-(A\T \Xi\inv A)\inv
-	A\T \Xi\inv \mathcal{N}(0,\Xi)
-	=
-	\mathcal{N}\left(0, \left(A\T \Xi\inv A\right)\inv\right).
-\end{align*}
-Hence, we have the efficient asymptotic variance for $\hat\theta$ as shown in \eqref{eq-eff-var-gmm-alt}.%
+	\mathcal{N}
+	\left(
+	0,
+	V(W_0)
+	\right). \nonumber
+\end{align}
+where $V(W_0) = (A\T W_0 A)\inv A\T W_0 \Xi W_0 A (A\T W_0 A)\inv$.
+By choosing $W_n\pto\Xi\inv$, we have $V(\Xi\inv) = (A\T \Xi\inv A)\inv$,
+which coincides with the efficiency bound given in \eqref{eq-eff-var-gmm-alt}.%
 \footnote{\label{fn-influence-function}
 The function $\varphi(Z_i,\theta_0,\beta_0)=(A\T\Xi\inv A)\inv A\T\Xi\inv g^{\mathrm{eff}}(Z_i,\theta_0,\beta_0)$ is known as the \emph{efficient influence function} for $\theta$ in the presence of the nuisance parameter $\beta$.
 The influence function characterizes the first-order asymptotic behavior of an estimator,
@@ -496,72 +485,59 @@ We say that the two-step estimator $\hat\theta$ is \emph{asymptotically linear} 
 }
 
 \begin{remark}[Comparison to Efficient \gls*{gmm}]
-	When all parameters are estimated jointly, the efficient \gls*{gmm} procedure
-	automatically accounts for the presence of nuisance parameters through optimal weighting $\Omega\inv$,
-	thereby implicitly orthogonalizing the moment conditions relevant for $\theta$.
-	In contrast, under a two-step estimation scheme,
-	$[\Omega]_{\theta\theta}\inv$ is not the optimal weighting matrix for the second step since it does not account for the estimation error in $\hat\beta$.
-	The correct weighting is $\Xi\inv$.
+	The efficient \gls*{gmm} procedure achieves efficiency automatically by using the optimal weighting matrix $\Omega\inv$ in the joint estimation of $(\theta,\beta)$,
+	which induces the correct weighting $\Xi\inv$ for the second step.
+	When a two-step procedure is used,
+	we must explicitly construct a consistent estimator of $\Xi\inv$,
+	not the naïve $\Omega_{gg}\inv$,
+	since it does not account for the presence of nuisance.
+\end{remark}
+
+\begin{remark}[Alternative Approach]
+	Function $g^{\mathrm{eff}}$ plays a fundamental role in characterizing the optimal asymptotic variance of estimator $\hat\theta$.
+	Alternatively, one may start with the efficient moment function $g^{\mathrm{eff}}$ and construct an estimator for $\theta$ by solving the sample analog of the moment condition $\E g^{\mathrm{eff}}(Z_i,\theta,\beta_0)=0$,
+	where $\beta_0$ is replaced by a consistent estimator $\hat\beta$.
+	This is demonstrated in \autoref{sec-two-step-gmm-efficiency-alt}.
+	When using \gls*{gmm}, this approach is largely unnecessary since the correct weighting delivers efficiency automatically.
+	However, in more general settings, this approach informs how the efficient estimator can be constructed.
+	More on this in \autoref{sec-dml}.
 \end{remark}
 
 \begin{remark}[Practice]\label{rmk-eff-gmm-practice}
-	In many cases,
-	function $g^{\mathrm{eff}}$ is more of a theoretical device for characterizing the efficiency bound and understanding the role of orthogonality in achieving efficiency,
-	not necessarily a practical tool for constructing efficient estimators.
-	Notice that it is the correct weighting $\Xi\inv$ that is doing the heavy lifting for achieving efficiency in the second step.
-	In fact, estimating the second step \eqref{eq-gmm-second-step} with the original moment function $g$
-	but with the correct weighting $\Xi\inv$ also achieves asymptotic efficiency,
-	though they might differ in finite samples. (Verify this!)
-	Hence, we don't actually need to construct $g^{\mathrm{eff}}$,
-	but constructing a consistent estimator of the correct weighting matrix $\Xi\inv$ is essential.
-	This approach is particularly common in practice when $\theta$ is overidentified and \gls*{gmm} is required,
-	and it is the strategy adopted in the sieve example discussed in the lecture slides.
-	We will return to this point in \autoref{sec-sieve-example}.
+	The main issue left for the two-step procedure is how to construct a consistent estimator of $\Xi\inv$,
+	especially when $\beta$ might be growing in dimension with $n$, e.g., sieve estimation.
+	If the first-stage is a sieve estimation, expansion \eqref{eq-expansion-beta} no longer holds.
+	The practical procedure is described in section 3.3 of \textcite{ackerberg-chen-hahn-liao-2014}.
+	We explain this case in more detail in \autoref{sec-sieve-example} once we have the necessary semiparametric tools to analyze it.
 \end{remark}
 
 \begin{remark}[Rate of Convergence of Nuisance]
-	We are not very careful about the rate of convergence of $\hat\beta$ in the above argument,
-	as it would affect the rate of convergence of $\bar D^{\mathrm{eff}}_n$.
-	Everything works out nicely since $\hat\beta$ is $\sqrt{n}$-consistent by standard \gls*{gmm} theory.
-	However, $\hat\beta$ need not be $\sqrt{n}$-consistent for the two-step procedure to be efficient.
-	This is because the crucial term we need to vanish is the second term of \eqref{eq-expansion-two-step-rearranged},
-	where the most crucial bit is
-	\begin{align}\label{eq-nuisance-induced-term}
-		\bar D^{\mathrm{eff}}_n(\check\theta, \check\beta) \sqrt{n}(\hat\beta - \beta_0).
-	\end{align}
-	Assume that \gls*{ulln} applies to $\bar D^{\text{eff}}_n$.
-	Then, by \gls*{mvt}, for intermediate values $(\breve\theta,\breve\beta)$ between $(\check\theta,\check\beta)$ and $(\theta_0,\beta_0)$,
-	\begin{align*}
-		\bar D^{\mathrm{eff}}_n(\check\theta,\check\beta)
-		=
-		\bar D^{\mathrm{eff}}_n(\theta_0,\beta_0)
-		+ O_p(\|\breve\theta-\theta_0\| + \|\breve\beta-\beta_0\|)
-		=
-		O_p(\|\breve\theta-\theta_0\| + \|\breve\beta-\beta_0\|).
-	\end{align*}
-	Consequently, \eqref{eq-nuisance-induced-term} can be written as the following in terms of convergence rates:
-	\begin{align}
-		O_p(\|\breve\theta-\theta_0\| + \|\breve\beta-\beta_0\|)
-		\sqrt{n}\|\hat\beta-\beta_0\|.
-		\label{eq-nuisance-induced-term-rewritten}
-	\end{align}
-	Since $\|\hat\theta-\theta_0\| = O_p(n^{-1/2})$ under standard assumptions,
-	\eqref{eq-nuisance-induced-term-rewritten} can be written as
-	\begin{align}
-		O_p\left(
-		\|\hat\beta-\beta_0\|
-		+ \sqrt{n}\|\hat\beta-\beta_0\|\|\breve\beta-\beta_0\|
-		\right).
-	\end{align}
-	Therefore, a sufficient condition for the estimation error of $\hat\beta$ to have no first-order effect on $\hat\theta$ is $\|\hat\beta-\beta_0\| = o_p(n^{-1/4})$.
-	Under this rate condition, the two-step estimator $\hat\theta$ achieves the efficient asymptotic variance even if $\hat\beta$ is slower than $\sqrt{n}$-consistent.
-	This makes the two-step procedure very attractive in semiparametric models where the nuisance function $h$ is infinite-dimensional and hence $\hat h$ is usually slower than $\sqrt{n}$-consistent.
+	In our case, the nuisance parameter $\beta$ is finite-dimensional and hence $\hat\beta$ converges at $\sqrt{n}$-rate.
+	However, in the semiparametric case where $h$ is infinite-dimensional,
+	the nuisance function $h$ is typically estimated at a slower rate than $\sqrt{n}$.
+	In fact, this causes no issue for the efficiency of the two-step estimator for $\theta$
+	as long as the moment function is orthogonal to the nuisance function in the sense of \nameref{def-neyman-orthogonality-gmm}.
+	\autoref{rmk-rate-convergence-nuisance} in \autoref{sec-two-step-gmm-efficiency-alt}
+	explains this point in more detail in the parametric case.
 \end{remark}
+
+% \begin{remark}[Just Identification of $\theta$]\label{rem-exact-id-theta}
+% 	When the parameter of interest $\theta$ is exactly identified by the second-step moment condition,
+% 	i.e. $\dim g = \dim \theta$, the \gls*{gmm} weighting matrix plays no role in point estimation.
+% 	This does not mean that under exact identification, the two-step estimator is automatically efficient.
+% 	In particular, note that the adjustment term in \eqref{eq-moment-efficient-gmm}
+% 	can only remove nuisance directions that appear in the derivative $D$.
+% 	If the moment function $g$ does not depend on certain nuisance components,
+% 	the corresponding blocks of $D$ are zero and no adjustment with respect to those nuisance directions can occur.
+% 	As a result, under exact identification of $\theta$, the two-step estimator is semiparametrically efficient if and only if the moment function $g$ already coincides with the efficient (orthogonal) score, up to a nonsingular linear transformation.
+% 	In particular, estimating additional nuisance functions that do not enter $g$ does not improve efficiency.
+% 	This explains why, for example, IPW-based estimators remain inefficient even when both the propensity score and outcome regression functions are estimated, unless the second-step moment itself is modified to incorporate the outcome regressions, as in the doubly robust or efficient influence function formulation.
+% \end{remark}
 
 \section{The Two-Step Problem: Semiparametric Case}\label{sec-two-step-semi}
 
 Now we consider the case where $h$ is an infinite-dimensional parameter/function.
-Recall that the key to achieving efficiency in the two-step procedure is to construct an efficient moment function $g^{\mathrm{eff}}$ that is orthogonal to the nuisance parameter $h$.
+Recall that the key to deriving the efficiency bound is to construct an efficient moment function $g^{\mathrm{eff}}$ that is orthogonal to the nuisance parameter $h$.
 
 \subsection{Pathwise Derivative and Orthogonality}
 
@@ -653,7 +629,12 @@ However, we can use \nameref{thm-riesz-representation} to represent $\mathsf{D}_
 		\E
 		\Big[
 		\mathsf{B}_\ell[v_\ell](W_i)\T \mathsf{B}_\ell[u_\ell](W_i)
-		\Big].
+		\Big]
+		=
+		\E
+		\Big[
+		v_\ell(W_i)\T \mathsf{B}_\ell(W_i)\T \mathsf{B}_\ell(W_i) u_\ell(W_i)
+		\Big]
 	\end{align}
 	such that $\mathcal{H}_\ell$ is a Hilbert space.
 	Under regularity conditions,
@@ -804,10 +785,9 @@ the efficient moment function \eqref{eq-moment-efficient-semi} can be written in
 One can check this $g^{\mathrm{eff}}$ indeed satisfies orthogonality as promised in \autoref{rmk-perturbation-orthogonality},
 i.e., for all $j=1,...,d_g$ and for all $\ell=1,...,L$ and $v_\ell\in\mathcal{H}_\ell$,
 \begin{align*}
-	\mathsf{D}_{\ell,j}[v_\ell]
-	&=
+	&
 	\left.\Deriv[\partial]{\tau}{\E g_j^{\mathrm{eff}}(Z_i,\theta_0,h_0 + \tau (0,...,0,v_{\ell},0,...,0)\T)}\right|_{\tau=0} \\
-	&=
+	&\quad=
 	\mathsf{D}_{\ell,j}[v_\ell] - \E \Big[\mathsf{B}_\ell[v_\ell](W_i)\T \mathsf{B}_\ell[u_{\ell,j}^{*}](W_i)\Big]
 	= \inner[\ell]{v_\ell}{u_{\ell,j}^{*}} - \inner[\ell]{v_\ell}{u_{\ell,j}^{*}}
 	= 0.
@@ -832,11 +812,11 @@ i.e., for all $j=1,...,d_g$ and for all $\ell=1,...,L$ and $v_\ell\in\mathcal{H}
 	is constructed by replacing population quantities with their sample analogues.
 \end{remark}
 
-\begin{theorem}[Semiparametric Efficiency Bound]\label{thm-efficiency-bound}
+\begin{theorem}[\glsentrylong{seb}]\label{thm-efficiency-bound}
 	Consider the construction \eqref{eq-moment-efficient-semi-compact}.
 	Under regularity conditions,
 	if $\var g^{\mathrm{eff}}(Z_i,\theta_0,h_0)$ is non-singular,
-	then the semiparametric efficiency bound for $\theta_0$ is
+	then the \gls*{seb} for $\theta_0$ is
 	\begin{align*}
 		\left(\left.\Deriv[\partial]{\theta\T}{\E g(Z_i,\theta,h_0)}\right|_{\theta=\theta_0}\right)\T
 		\Big(\var g^{\mathrm{eff}}(Z_i,\theta_0,h_0)\Big)\inv
@@ -844,19 +824,16 @@ i.e., for all $j=1,...,d_g$ and for all $\ell=1,...,L$ and $v_\ell\in\mathcal{H}
 	\end{align*}
 \end{theorem}
 \begin{proof}
-	This is Theorem 1 in \textcite{ackerberg-chen-hahn-liao-2014}.
-	The proof is omitted here, but it essentially follows the same line of reason laid out in \autoref{sec-eff-gmm-alt}
+	Omitted. See proof of Theorem 1 in \textcite{ackerberg-chen-hahn-liao-2014}.
+	It essentially follows the same line of reason laid out in \autoref{sec-two-step-parametric}
 	but in functional space.
 \end{proof}
 
 \begin{remark}\label{rmk-efficiency-bound}
-	Note that \autoref{thm-efficiency-bound} tells us what the information bound is, but didn't tell us how to achieve it.
-	Of course, if we can construct $g^{\mathrm{eff}}$, then
-	it is the ``correct'' moment function to use in the second step of the two-step procedure if we want to achieve efficiency.
-	However, the form of $g^{\mathrm{eff}}$ is generally unknown since the Riesz representation $\mathsf{B}_\ell[u_{\ell,j}^{*}](W_i)$ is generally unknown.
-	Also, as we noted in \autoref{rmk-eff-gmm-practice},
-	we don't actually need to construct $g^{\mathrm{eff}}$ to achieve efficiency in the second step.
-	In \autoref{sec-dml} we will show how the modern \glsentrylong{dml} approach achieves efficiency.
+	\autoref{thm-efficiency-bound} tells us what the information bound is,
+	but the form of $g^{\mathrm{eff}}$ is generally unknown since the Riesz representation $\mathsf{B}_\ell[u_{\ell,j}^{*}](W_i)$ is generally unknown.
+	\textcite{ackerberg-chen-hahn-liao-2014} provide a sufficient condition under which the Riesz representation has a closed-form solution,
+	which allows us to construct $g^{\mathrm{eff}}$ explicitly.
 \end{remark}
 
 \begin{theorem}\label{thm-efficiency-bound-simplified}
@@ -873,7 +850,7 @@ i.e., for all $j=1,...,d_g$ and for all $\ell=1,...,L$ and $v_\ell\in\mathcal{H}
 		g^{\mathrm{eff}}(Z_i,\theta,h)
 		&=
 		g(Z_i,\theta,h) -
-		\sum_{\ell}
+		\sum_{\ell=1}^{L}
 		D_\ell(W_\ell,\theta_0,h_0)
 		\mathsf B_\ell(W_i)\inv
 		\rho_\ell(Z_i,h_\ell(W_\ell))
@@ -881,22 +858,33 @@ i.e., for all $j=1,...,d_g$ and for all $\ell=1,...,L$ and $v_\ell\in\mathcal{H}
 	where $\mathsf{B}_\ell(W_i)$ is the Jacobian defined in \autoref{rmk-pathwise-derivative-nuisance}.
 \end{theorem}
 \begin{proof}
-	This is Lemma 2 in \textcite{ackerberg-chen-hahn-liao-2014}.
-	The proof is omitted here, but it essentially follows the same line of reason laid out in \autoref{sec-eff-gmm-alt}.
+	Omitted. See proof of Lemma 2 in \textcite{ackerberg-chen-hahn-liao-2014}.
+	Essentially, it is easy to check that $\mathbf{v}_\ell^{*}(W_i)= D_\ell(W_i,\theta_0,h_0)\mathsf{B}_\ell(W_i)\inv$ $W_i$-almost surely.
 \end{proof}
 
+% \begin{remark}
+% 	The condition \eqref{eq-derivative-linear-functional} essentially requires the pathwise derivative to be a linear functional of the perturbation direction $v_\ell$ pointwise.
+% 	This is why the efficient moment function \eqref{eq-moment-efficient-semi-simplified}
+% 	looks almost the same as the efficient moment function in the finite-dimensional case \eqref{eq-moment-efficient-gmm}.
+% \end{remark}
+
 \begin{remark}
-	The condition \eqref{eq-derivative-linear-functional} essentially requires the pathwise derivative to be a linear functional of the perturbation direction $v_\ell$.
-	This is why the efficient moment function \eqref{eq-moment-efficient-semi-simplified}
-	looks almost the same as the efficient moment function in the finite-dimensional case \eqref{eq-moment-efficient-gmm}.
+	The condition \eqref{eq-derivative-linear-functional} requires that the pathwise derivative
+	depend on the perturbation direction $v_\ell$ only through its value at $W_{\ell,i}$.
+	Equivalently, the pathwise derivative acts as a local linear operator rather than as a general
+	linear functional involving the entire function $v_\ell(\cdot)$.
+	This locality implies that the Riesz representer of the derivative can be expressed as
+	multiplication by a function of $W_{\ell,i}$,
+	which is why the efficient moment function \eqref{eq-moment-efficient-semi-simplified}
+	takes essentially the same form as the efficient moment function
+	in the finite-dimensional case \eqref{eq-moment-efficient-gmm}.
 \end{remark}
 
-\section{Examples Revisited: Efficient Moments}
+\section{Examples Revisited: Efficient Moments and \glsentryshort{seb}}
 
-Now we can apply the above results to the two examples we have been working with,
-i.e., the \gls*{plm} \autoref{eg-plm} and the \gls*{ate} via \gls*{ipw} \autoref{eg-ate-ipw}.
+Now we can apply the above results to the examples in \autoref{sec-examples} to derive the \gls*{seb} for the parameters of interest.
 
-\subsection{\autoref{eg-plm}: Efficient Moments for \gls*{plm}}
+\subsection{\autoref{eg-plm}: Efficient Moments for \glsentryshort{plm}}
 
 Consider the setup in \autoref{eg-plm},
 the main moment function is given by \eqref{eq-moment-main-plm}.
@@ -916,7 +904,7 @@ Hence, the moment function $g$ is actually the efficient moment function,
 and the two-step estimator that uses $g$ in the second step is efficient.
 This is why we noted that the \textcite{robinson-1988} estimator is efficient even though the first step estimator $\hat h$ is not $\sqrt{n}$-consistent.
 
-\subsection{\autoref{eg-ate-ipw}: Efficient Moments for \gls*{ate} via \gls*{ipw}}
+\subsection{\autoref{eg-ate-ipw}: Efficient Moments for \glsentryshort{ate} via \glsentryshort{ipw}}
 
 Consider the setup in \autoref{eg-ate-ipw},
 Let's perturb the nuisance function $p$ in the moment function \eqref{eq-moment-main-ate-ipw}:
@@ -958,21 +946,50 @@ where
 		&\quad+ \left( \frac{D_i}{p(W_i)}(Y_i-\mu^{(1)}(W_i)) - \frac{1-D_i}{1-p(W_i)}(Y_i-\mu^{(0)}(W_i)) \right).
 	\end{aligned}
 \end{align}
-This formulation is known as the \gls*{dr} moment function for the \gls*{ate}.
+The \gls*{seb} is given by $\var\varphi(Z_i,\eta_0)$.
+This formulation is known as the \gls*{dr} or \gls*{aipw} estimating equation for the \gls*{ate}.
 Hence, the \gls*{dr} estimator for $\theta$ is simply
 \begin{align}\label{eq-dr-estimator}
 	\hat\theta^{\mathrm{\glsentryshort{dr}}} = \frac{1}{n}\sum_{i=1}^n \varphi(Z_i,\hat \eta).
 \end{align}
-where we require $\hat \eta$ to be consistent for $\eta_0$ at a sufficient rate.%
+where we require $\hat \eta$ to be consistent for $\eta_0$ at a sufficient rate.
+We will comment more on how $\hat\eta$ should be estimated in \autoref{sec-dml}.%
 \footnote{
 Recall \autoref{fn-influence-function}.
 In this case, the function $\varphi(Z_i,\eta_0)$ is the efficient influence function for $\theta$.
 }
 
+\subsection{\autoref{eg-ate-ra}: Efficient Moments for \glsentryshort{ate} via \glsentryshort{ra}}
+
+The \gls*{dr} moment function for the \gls*{ate} can also be derived by perturbing the nuisance functions in the \gls*{ra} moment function \eqref{eq-moment-main-ate-ra}.
+Consider perturbations in the direction of $v^{(1)}$ and $v^{(0)}$ for the nuisance functions $\mu^{(1)}$ and $\mu^{(0)}$ respectively.
+Then, we have
+\begin{align*}
+	\eqref{eq-derivative-linear-functional}
+	&= \left.\Deriv[\partial]{\tau}{} \E \Big[\Big(\red{\mu^{(1)}_0}(W_i) + \tau \red{v^{(1)}}(W_i)\Big) - \Big(\red{\mu^{(0)}_0}(W_i) + \tau \red{v^{(0)}}(W_i)\Big) - \blue{\theta_0} \given[\middle] W_i \Big]\right|_{\tau=0} \\
+	&= v^{(1)}(W_i) - v^{(0)}(W_i).
+\end{align*}
+This also follows the form of \eqref{eq-derivative-linear-functional} with $D_1(W_i,\theta_0,h_0)=1$ and $D_0(W_i,\theta_0,h_0)=-1$.
+We can calculate $\mathsf{B}_1(W_i)=p_0(W_i)$ and $\mathsf{B}_0(W_i)=1-p_0(W_i)$,
+hence the efficient moment function can be derived using \eqref{eq-moment-efficient-semi-simplified}:
+\begin{align*}
+	g^{\mathrm{eff}}(Z_i,\theta,\eta)
+	&=
+	g(Z_i,\theta,\eta) -
+	\left(\frac{D_i}{p_0(W_i)}(Y_i-\mu^{(1)}(W_i)) - \frac{1-D_i}{1-p_0(W_i)}(Y_i-\mu^{(0)}(W_i))\right)
+\end{align*}
+Replace $p_0$ with $p$ and enlarge the nuisance set to $\eta=(p,\mu^{(1)},\mu^{(0)})\T$,
+then we obtain the same efficient moment function as in \eqref{eq-moment-efficient-ate}.
+
 \begin{remark}[\glsentrylong{dr}]\label{rmk-dr}
+	% Recall \autoref{sec-efficiency-two-step-parametric} and the procedure laid out in \autoref{sec-sieve-example},
+	% if we are in the \gls*{gmm} framework,
+	% then as long as we chose the correct weighting matrix,
+	% estimating \gls*{ate} with \gls*{ipw} or \gls*{ra} is efficient.
+	% So why bother with the \gls*{dr} estimator?
+	% TODO: is the simple RA and IPW efficient?
 	The \gls*{dr} estimator $\hat\theta^{\mathrm{\glsentryshort{dr}}}$ is interesting in the sense that it is both efficient and robust.
-	First, it is an efficient two-step estimator for $\theta$ as we have seen already.
-	Second, it is \emph{\glsentrylong{dr}} in the sense that
+	It is \emph{\glsentrylong{dr}} in the sense that
 	it is consistent for $\theta$ if either the propensity score model $p$ is correctly specified or the
 	outcome regression models $\mu^{(1)}$ and $\mu^{(0)}$ are correctly specified.
 	This can be seen from rewriting expression \eqref{eq-moment-efficient-ate}:
@@ -1004,29 +1021,7 @@ In this case, the function $\varphi(Z_i,\eta_0)$ is the efficient influence func
 	In the context of semiparametrics, the \gls*{dr} property is a direct consequence of the orthogonality property of the efficient moment function.
 \end{remark}
 
-\subsection{\autoref{eg-ate-ra}: Efficient Moments for \gls*{ate} via \gls*{ra}}
-
-The \gls*{dr} moment function for the \gls*{ate} can also be derived by perturbing the nuisance functions in the \gls*{ra} moment function \eqref{eq-moment-main-ate-ra}.
-Consider perturbations in the direction of $v^{(1)}$ and $v^{(0)}$ for the nuisance functions $\mu^{(1)}$ and $\mu^{(0)}$ respectively.
-Then, we have
-\begin{align*}
-	\eqref{eq-derivative-linear-functional}
-	&= \left.\Deriv[\partial]{\tau}{} \E \Big[\Big(\red{\mu^{(1)}_0}(W_i) + \tau \red{v^{(1)}}(W_i)\Big) - \Big(\red{\mu^{(0)}_0}(W_i) + \tau \red{v^{(0)}}(W_i)\Big) - \blue{\theta_0} \given[\middle] W_i \Big]\right|_{\tau=0} \\
-	&= v^{(1)}(W_i) - v^{(0)}(W_i).
-\end{align*}
-This also follows the form of \eqref{eq-derivative-linear-functional} with $D_1(W_i,\theta_0,h_0)=1$ and $D_0((W_i,\theta_0,h_0))=-1$.
-We can calcualte $\mathsf{B}_1(W_i)=p_0(W_i)$ and $\mathsf{B}_0(W_i)=1-p_0(W_i)$,
-hence the efficient moment function can be derived using \eqref{eq-moment-efficient-semi-simplified}:
-\begin{align*}
-	g^{\mathrm{eff}}(Z_i,\theta,\eta)
-	&=
-	g(Z_i,\theta,\eta) -
-	\left(\frac{D_i}{p_0(W_i)}(Y_i-\mu^{(1)}(W_i)) - \frac{1-D_i}{1-p_0(W_i)}(Y_i-\mu^{(0)}(W_i))\right)
-\end{align*}
-Replace $p_0$ with $p$ and enlarge the nuiance set to $\eta=(p,\mu^{(1)},\mu^{(0)})\T$,
-then we obtain the same efficient moment function as in \eqref{eq-moment-efficient-ate}.
-
-\section{\gls*{dml} Estimator}\label{sec-dml}
+\section{\glsentrylong{dml} Estimator}\label{sec-dml}
 
 The \gls*{dml} framework, see, e.g., \textcite{chernozhukov-2024}, describes a general procedure for implementing orthogonal two-step estimators and conducting inference in high-dimensional and semiparametric settings.
 \gls*{dml} does not alter the efficient influence function or the efficiency bound derived in \autoref{sec-two-step-semi};
@@ -1034,7 +1029,7 @@ rather, it uses \textbf{cross-fitting} to ensure that second-order remainder ter
 This framework provides the theoretical justification for using machine learning estimators of nuisance functions while retaining valid
 $\sqrt{n}$-rate inference for target parameters.
 
-\subsection{\gls*{dml} Estimator for \gls*{ate}}
+\subsection{\glsentryshort{dml} Estimator for \glsentryshort{ate}}
 
 In the case of estimating the \gls*{ate},
 \gls*{dml} provides a general procedure for implementing an estimator that achieves efficiency derived in \autoref{sec-two-step-semi}.
@@ -1061,7 +1056,7 @@ The solution to this problem is simple, and we have seen this before in this cla
 	the only difference is that in \eqref{eq-dml-ate} we use cross-fitted nuisance estimators
 	$\hat\eta^{(-k)}$ instead of the full-sample nuisance estimator $\hat\eta$.
 	Cross-fitting ensures that, conditional on $\hat\eta^{(-k)}$,
-	the score $\varphi(Z_i\hat\eta^{(-k)})$ are independent across $i\in I_k$,
+	the score $\varphi(Z_i,\hat\eta^{(-k)})$ are independent across $i\in I_k$,
 	allowing orthogonality-based asymptotic expansions to hold under weaker conditions on the convergence rates for $\hat\eta^{(-k)}$.
 \end{remark}
 
@@ -1112,12 +1107,27 @@ The solution to this problem is simple, and we have seen this before in this cla
 		\hat\theta^{\mathrm{\glsentryshort{dml}}}
 		\right)^2.
 	\end{align}
-	To test the null hypothesis $H_0:\theta=\theta^*$, we can use the test statistic
+	To test the null hypothesis $H_0:\theta=\theta^*$, we can use the usual $t$-statistic
 	\begin{align}
 		t = \frac{\hat\theta^{\mathrm{\glsentryshort{dml}}}-\theta^*}{\sqrt{\hat V/n}}
 	\end{align}
 	and reject $H_0$ if $|t|>z_{1-\alpha/2}$ where $z_{1-\alpha/2}$ is the $(1-\alpha/2)$-quantile of the standard normal distribution.
 \end{remark}
+
+\section{Summary}
+
+\begin{itemize}
+	\item
+		\textcite{ackerberg-chen-hahn-liao-2014}
+		provides a general characterization of the \gls*{seb} for two-step \gls*{gmm} estimators in semiparametric models.
+		\autoref{sec-two-step-general} describes the general setup,
+		\autoref{thm-efficiency-bound} characterizes the \gls*{seb},
+		\autoref{thm-efficiency-bound-simplified} provides a simplified expression for the efficient moment function and the \gls*{seb} under a sufficient condition,
+		and \autoref{sec-sieve-example} describes how to implement an efficient two-step \gls*{gmm} estimator.
+	\item
+		\textcite{chernozhukov-2024} describes \gls*{dml}, a general procedure for implementing efficient two-step estimators in high-dimensional and semiparametric settings using cross-fitting,
+		which allows for valid inference even when nuisance functions are estimated using machine learning methods with slow convergence rates.
+\end{itemize}
 
 \vfill
 \section*{Acronyms}
@@ -1129,21 +1139,162 @@ The solution to this problem is simple, and we have seen this before in this cla
 \clearpage
 \appendix
 
-\section{Example: \gls*{gmm} with Sieve}\label{sec-sieve-example}
+\section{Efficiency of Two-Step \glsentryshort{gmm} Procedure: Alternative Approach}\label{sec-two-step-gmm-efficiency-alt}
 
-In the slides, the estimation process for the sieve example doesn't look like a two-step procedure we've been discussing.
-Instead, it is more closely related to the two-step efficient \gls*{gmm} procedure,
-where the first step is to obtain an estimate for the correct weighting matrix and the second step is to plug in the estimated weighting matrix into the criterion function and minimize it with respect to $\theta$.
+As noted in \autoref{rmk-eff-var-gmm-alt},
+the efficiency bound in \eqref{eq-eff-var-gmm-alt} does not depend on how the nuisance parameter $\beta$ is identified or estimated.
+This suggests that a two-step procedure---%
+first estimating $\beta$ and then
+plugging the estimate $\hat\beta$ into $g^{\mathrm{eff}}$ to estimate $\theta$%
+---can achieve efficiency.
+Let's verify that the two-step procedure is indeed efficient.
 
-Recall \autoref{rmk-eff-gmm-practice},
-we only need an estimator for the correct weighting matrix $\Xi\inv$ to achieve efficiency.
+Suppose that we first estimate the nuisance parameter $\beta$ by solving the moment condition $\E\rho(Z_i,\beta) = 0$,
+and obtain an estimator $\hat\beta$ what is consistent for $\beta_0$.
+In the second step, we estimate $\theta$ using the orthogonalized moment function $g^{\mathrm{eff}}$.
+The \gls*{gmm} estimator $\hat\theta$ is defined as the minimizer of the criterion function:
+\begin{align}
+	\hat\theta
+	=
+	\arg\min_{\theta}
+	\bar g^{\mathrm{eff}}_n(\theta,\hat\beta)\T
+	\hat W_n
+	\bar g^{\mathrm{eff}}_n(\theta,\hat\beta)
+	\quad\text{where}\quad
+	\bar g^{\mathrm{eff}}_n(\theta,\beta)
+	\coloneqq
+	\frac1n\sum_{i=1}^n g^{\mathrm{eff}}(Z_i,\theta,\beta),
+\end{align}
+and $\hat W_n$ is a positive definite weighting matrix satisfying $\hat W_n \pto \Xi\inv$.
+Under standard regularity conditions, $\hat\theta$ is consistent.
+For asymptotic distribution,
+the first-order condition associated with it is
+\begin{align}
+	0
+	=
+	\left.
+	\Deriv[\partial]{\theta}{
+	\bar g^{\mathrm{eff}}_n(\theta,\hat\beta)\T
+	\hat W_n
+	\bar g^{\mathrm{eff}}_n(\theta,\hat\beta)
+	}
+	\right|_{\theta=\hat\theta}
+	=
+	\bar A_n(\hat\theta,\hat\beta)\T
+	\hat W_n
+	\bar g^{\mathrm{eff}}_n(\hat\theta,\hat\beta),
+\end{align}
+where $\bar A_n(\theta,\beta) \coloneqq \Deriv[\partial]{\theta\T}{\bar g^{\mathrm{eff}}_n(\theta,\beta)}$.
+We now expand it around $(\theta_0,\beta_0)$.
+Applying \gls*{mvt} to $\bar g^{\mathrm{eff}}_n$ around $(\theta_0,\beta_0)$, we have
+\begin{align}
+	0
+	&=
+	\bar A_n(\hat\theta,\hat\beta)\T
+	\hat W_n
+	\Big(
+	\bar g^{\mathrm{eff}}_n(\theta_0,\beta_0)
+	+
+	\bar A_n(\tilde\theta,\tilde\beta)(\hat\theta-\theta_0)
+	+
+	\bar D^{\mathrm{eff}}_n(\check\theta,\check\beta)(\hat\beta-\beta_0)
+	\Big),
+\end{align}
+where
+$(\tilde\theta,\tilde\beta)$ and $(\check\theta,\check\beta)$ are points
+lying on the line segment between $(\hat\theta,\hat\beta)$ and $(\theta_0,\beta_0)$, and
+$\bar D^{\mathrm{eff}}_n(\theta,\beta) = \Deriv[\partial]{\beta\T}{\bar g^{\mathrm{eff}}_n(\theta,\beta)}$.
+Rearranging yields
+\begin{align*}
+	\begin{aligned}
+		\sqrt n (\hat\theta-\theta_0)
+		&=
+		-\left(
+		\bar A_n(\hat\theta,\hat\beta)\T
+		\hat W_n
+		\bar A_n(\tilde\theta,\tilde\beta)
+		\right)\inv
+		\bar A_n(\hat\theta,\hat\beta)\T
+		\hat W_n
+		\sqrt n \bar g^{\mathrm{eff}}_n(\theta_0,\beta_0) \\
+		&\raum
+		-\left(
+		\bar A_n(\hat\theta,\hat\beta)\T
+		\hat W_n
+		\bar A_n(\tilde\theta,\tilde\beta)
+		\right)\inv
+		\bar A_n(\hat\theta,\hat\beta)\T
+		\hat W_n
+		\bar D^{\mathrm{eff}}_n(\check\theta,\check\beta) \sqrt n (\hat\beta-\beta_0).
+	\end{aligned}
+\end{align*}
+Since $\hat\theta$ and $\hat\beta$ are both consistent,
+under standard conditions where \gls*{ulln},
+$\bar A_n(\tilde\theta,\tilde\beta)\pto A$
+and $\bar D^{\mathrm{eff}}_n(\check\theta,\check\beta)\pto 0$.
+Standard condition for \gls*{clt} yields that $\bar g^{\mathrm{eff}}_n(\theta_0,\beta_0)$ is asymptotically normal with mean zero and variance $\Xi$.
+Therefore, we have
+\begin{align*}
+	\sqrt n (\hat\theta-\theta_0)
+	&\dto
+	-(A\T \Xi\inv A)\inv
+	A\T \Xi\inv \mathcal{N}(0,\Xi)
+	=
+	\mathcal{N}\left(0, \left(A\T \Xi\inv A\right)\inv\right).
+\end{align*}
+Hence, we have the efficient asymptotic variance for $\hat\theta$ as shown in \eqref{eq-eff-var-gmm-alt}.%
+
+\begin{remark}[Rate of Convergence of Nuisance]\label{rmk-rate-convergence-nuisance}
+	We are not very careful about the rate of convergence of $\hat\beta$ in the above argument,
+	as it would affect the rate of convergence of $\bar D^{\mathrm{eff}}_n$.
+	Everything works out nicely since $\hat\beta$ is $\sqrt{n}$-consistent by standard \gls*{gmm} theory.
+	However, $\hat\beta$ need not be $\sqrt{n}$-consistent for the two-step procedure to be efficient.
+	This is because the crucial term we need to vanish is the second term of \eqref{eq-expansion-two-step-rearranged},
+	where the most crucial bit is
+	\begin{align}\label{eq-nuisance-induced-term}
+		\bar D^{\mathrm{eff}}_n(\check\theta, \check\beta) \sqrt{n}(\hat\beta - \beta_0).
+	\end{align}
+	Assume that \gls*{ulln} applies to $\bar D^{\text{eff}}_n$.
+	Then, by \gls*{mvt}, for intermediate values $(\breve\theta,\breve\beta)$ between $(\check\theta,\check\beta)$ and $(\theta_0,\beta_0)$,
+	\begin{align*}
+		\bar D^{\mathrm{eff}}_n(\check\theta,\check\beta)
+		=
+		\bar D^{\mathrm{eff}}_n(\theta_0,\beta_0)
+		+ O_p(\|\breve\theta-\theta_0\| + \|\breve\beta-\beta_0\|)
+		=
+		O_p(\|\breve\theta-\theta_0\| + \|\breve\beta-\beta_0\|).
+	\end{align*}
+	Consequently, \eqref{eq-nuisance-induced-term} can be written as the following in terms of convergence rates:
+	\begin{align}
+		O_p(\|\breve\theta-\theta_0\| + \|\breve\beta-\beta_0\|)
+		\sqrt{n}\|\hat\beta-\beta_0\|.
+		\label{eq-nuisance-induced-term-rewritten}
+	\end{align}
+	Since $\|\hat\theta-\theta_0\| = O_p(n^{-1/2})$ under standard assumptions,
+	\eqref{eq-nuisance-induced-term-rewritten} can be written as
+	\begin{align}
+		O_p\left(
+		\|\hat\beta-\beta_0\|
+		+ \sqrt{n}\|\hat\beta-\beta_0\|\|\breve\beta-\beta_0\|
+		\right).
+	\end{align}
+	Therefore, a sufficient condition for the estimation error of $\hat\beta$ to have no first-order effect on $\hat\theta$ is $\|\hat\beta-\beta_0\| = o_p(n^{-1/4})$.
+	Under this rate condition, the two-step estimator $\hat\theta$ achieves the efficient asymptotic variance even if $\hat\beta$ is slower than $\sqrt{n}$-consistent.
+	This makes the two-step procedure very attractive in semiparametric models where the nuisance function $h$ is infinite-dimensional and hence $\hat h$ is usually slower than $\sqrt{n}$-consistent.
+\end{remark}
+
+\section{Two-Step efficient \glsentryshort{gmm} with Sieve Estimation}\label{sec-sieve-example}
+
+This section explains the two-step procedure described in section 3.3 of \textcite{ackerberg-chen-hahn-liao-2014}.
+We only need an estimator for the correct weighting matrix $\Xi\inv$ to achieve efficiency
+in a two-step procedure.
 To this end, we introduce an auxiliary parameter $\xi$, whose sole role is to facilitate estimation of $\Xi^{-1}$.
 The reason we cannot directly use the expression in \eqref{eq-xi} to estimate $\Xi^{-1}$
-is that this formula relies on the Jacobian matrix $B$, whose dimension is fixed in the parametric setting.
+is that both Jacobian matrices $B$ and $D$ have fixed dimensions in the parametric setting.
 Under sieve estimation, however, the dimension of the nuisance parameter $\beta$ grows with the sample size,
-so that $B$ becomes a high-dimensional matrix whose inverse cannot, in general, be consistently estimated.
+so that $B$ and $D$ become high-dimensional matrices whose inverse cannot, in general, be consistently estimated.
 The introduction of $\xi$ allows $\Xi$ to be recovered instead through a joint sandwich variance estimator,
-bypassing the need to explicitly form or invert $B$ in growing-dimension settings.
+bypassing the need to explicitly form $B$ and $D$ in growing-dimension settings.
 
 Let $\bar\beta$ and $\bar\theta$ denote preliminary consistent estimators for $\beta$ and $\theta$ respectively.
 Given $(\theta_0,\beta_0)$, the auxiliary parameter $\xi$ is identified by the moment condition
@@ -1219,8 +1370,7 @@ Accordingly, we use the bottom-right block of $\hat{\mathsf V}$ as the estimator
 \end{gather}
 The bottom-right block of $\hat{\mathsf{V}}$, corresponding to $\xi$, consistently estimates $\Xi$,
 which we denoted as $\hat\Xi$.
-Lastly, following the procedure outlined in \autoref{rmk-eff-gmm-practice},
-we obtain the efficient estimator for $\theta$ by solving
+Lastly, we obtain the efficient estimator for $\theta$ by solving
 \begin{align}
 	\hat\theta
 	=

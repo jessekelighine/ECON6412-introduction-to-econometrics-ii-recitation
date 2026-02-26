@@ -12,13 +12,9 @@ clean:
 	latexmk -C
 	rm -rf *-SAVE-ERROR
 	rm -rf $(NAME).pdf
-	cd figures && latexmk -C
 
 $(NAME).pdf: $(MAIN).pdf
 	cp $(MAIN).pdf $(NAME).pdf
 
-$(MAIN).pdf: $(MAIN).tex $(TEX_FILES) $(FIGURES)
+$(MAIN).pdf: $(MAIN).tex $(TEX_FILES)
 	latexmk -shell-escape -xelatex -synctex=1 $(MAIN).tex
-
-figures/%.pdf: figures/%.tex
-	latexmk -xelatex -outdir=$(<D) $<
