@@ -28,7 +28,7 @@ In the end, we show how this relates to the modern \gls*{dml} framework describe
 Let $\{Z_i\}_{i=1}^{n}$ be \gls*{iid} data and $W_i$ be a subvector of $Z_i$.
 We are interested in estimating a finite-dimensional parameter $\theta_0$ that is identified by the following moment condition:
 \begin{align}\label{eq-moment-main}
-	\E [g(Z_i,\theta_0, h_0(W_i))] = 0_{d_g\times 1}
+	\E [g(Z_i,\theta_0, h_0)] = 0_{d_g\times 1}
 \end{align}
 where $d_g$ denotes the dimension of the moment function $g$,
 which is a $\reals^{d_g}$-valued function of data parametrized by $\theta$ and infinite-dimensional parameter/functions $h=(h_1,...,h_L)$.
@@ -566,7 +566,7 @@ Hence, a suitable notion of derivative and orthogonality in infinite-dimensional
 	\begin{align}\label{eq-pathwise-derivative-nuisance}
 		\underbrace{\mathsf{B}_\ell[v_\ell](W_{\ell,i})}_{(d_\ell\times1)}
 		\coloneqq
-		\left.\Deriv[\partial]{\tau}{\E[\rho_\ell(Z_i,h_{\ell,0} + \tau v_\ell)\given W_{\ell,i}]}\right|_{\tau=0}.
+		\left.\Deriv[\partial]{\tau}{\E[\rho_\ell(Z_i,h_{\ell,0} + \tau v_\ell)(W_i)\given W_{\ell,i}]}\right|_{\tau=0}.
 	\end{align}
 \end{definition}
 
@@ -589,7 +589,7 @@ Hence, a suitable notion of derivative and orthogonality in infinite-dimensional
 		\quad\text{where}\quad
 		\mathsf{B}_\ell(W_i)
 		= \underbrace{
-		\left.\Deriv[\partial]{h_\ell\T}{\E[\rho_\ell(Z_i,h_\ell)\given W_i]}\right|_{h_\ell=h_{\ell,0}(W_i)}
+		\left.\Deriv[\partial]{h_\ell\T}{\E[\rho_\ell(Z_i,h_\ell(W_i))\given W_i]}\right|_{h_\ell=h_{\ell,0}(W_i)}
 		}_{(d_\ell\times d_\ell)}
 	\end{align*}
 	is the Jacobian of the identifying moment condition for $h_\ell$ with respect to $h_\ell$ evaluated at the true value $h_{\ell,0}(W_i)$ for given $W_i$.
@@ -880,6 +880,16 @@ i.e., for all $j=1,...,d_g$ and for all $\ell=1,...,L$ and $v_\ell\in\mathcal{H}
 	in the finite-dimensional case \eqref{eq-moment-efficient-gmm}.
 \end{remark}
 
+\begin{remark}\label{rmk-derivative-linear-functional}
+	If the unconditional moment restriction \eqref{eq-moment-main} takes the special form
+	\begin{align*}
+		\E g(Z_i,\theta_0,h_0(W_i)) = 0,
+	\end{align*}
+	that is, if the moment function $g$ depends on the nuisance function $h$ only through its value at $W_i$,
+	then the pathwise derivative automatically satisfies \eqref{eq-derivative-linear-functional}.
+	This is because the reasoning in \autoref{rmk-pathwise-derivative-nuisance} applies.
+\end{remark}
+
 \section{Examples Revisited: Efficient Moments and \glsentryshort{seb}}
 
 Now we can apply the above results to the examples in \autoref{sec-examples} to derive the \gls*{seb} for the parameters of interest.
@@ -903,6 +913,11 @@ Then, we have
 Hence, the moment function $g$ is actually the efficient moment function,
 and the two-step estimator that uses $g$ in the second step is efficient.
 This is why we noted that the \textcite{robinson-1988} estimator is efficient even though the first step estimator $\hat h$ is not $\sqrt{n}$-consistent.
+
+\begin{remark}
+	Of course, we can apply \autoref{rmk-derivative-linear-functional} and just do an ordinary derivative.
+	Nevertheless, we've gone through the pathwise derivative for demonstration purposes.
+\end{remark}
 
 \subsection{\autoref{eg-ate-ipw}: Efficient Moments for \glsentryshort{ate} via \glsentryshort{ipw}}
 
