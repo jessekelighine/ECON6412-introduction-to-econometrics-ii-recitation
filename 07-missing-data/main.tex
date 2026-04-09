@@ -1,0 +1,820 @@
+%!TEX program = xelatex
+\documentclass[a4paper,12pt]{article}
+\usepackage{fontspec}\defaultfontfeatures{Ligatures=TeX}
+\usepackage[a4paper,vmargin={3cm,3.5cm},hmargin={3cm,3cm}]{geometry}
+%-----------------------------------------------------------------------------%
+\usepackage{settings}
+%-----------------------------------------------------------------------------%
+%%% Title %%%
+\title{G6412 Recitation Notes: Missing Data}
+\author{Jesse Chieh Chen\\\href{mailto:cc5229@columbia.edu}{cc5229@columbia.edu}}
+\date{\today}
+%-----------------------------------------------------------------------------%
+
+\begin{document}
+
+\maketitle
+
+\noindent
+In this note, we discuss several related problems of missing data in the context of randomized experiments:
+First, if reporting behavior is unaffected by treatment,
+the complete-case difference in means identifies the \gls*{ate} for the always-reporters.
+Second, under a conditional independence assumption, the population \gls*{ate} can be identified.
+Third, absent such assumptions, the \gls*{ate} is only \emph{partially} identified, and we can derive bounds.
+Lastly, we discuss confidence sets for partially identified parameters.
+
+\section{Setup}
+
+Let $\{Y_i(1),Y_i(0),R_i(1),R_i(0),X_i,D_i\}_{i=1}^{n}$
+be \gls*{iid} observations, where $Y_i(d)$ denotes the potential outcome under treatment state $d\in\{0,1\}$,
+$R_i(d)\in\{0,1\}$ indicates whether that outcome would be observed under state $d$,
+$X_i$ is a vector of pretreatment covariates,
+and $D_i\in\{0,1\}$ is the treatment assignment.
+The observed reporting indicator and observed outcome satisfy
+\begin{align}
+	R_i &= D_iR_i(1) + (1-D_i)R_i(0), \label{eq-observed-r}\\
+	Y_i &= D_iY_i(1) + (1-D_i)Y_i(0), \label{eq-observed-y}
+\end{align}
+where $Y_i$ is observed only when $R_i=1$.
+The parameter of interest is the \gls*{ate}
+\begin{align}
+	\tau \coloneqq \E[Y_i(1)-Y_i(0)].
+\end{align}
+
+\begin{assumption}[Random Assignment]\label{ass-random-assignment}
+	Treatment is randomly assigned:
+	\begin{align}
+		D_i \indep (Y_i(1),Y_i(0),R_i(1),R_i(0),X_i).
+	\end{align}
+\end{assumption}
+
+\begin{remark}[Conditional Version]
+	Since $X_i$ is pretreatment,
+	\autoref{ass-random-assignment} implies the conditional formulation
+	\begin{align}
+		D_i \indep (Y_i(1),Y_i(0),R_i(1),R_i(0)) \given X_i,
+	\end{align}
+	which is the version more commonly written in the missing-data literature.
+	In a randomized experiment, the unconditional and conditional formulations are both valid.
+\end{remark}
+
+\begin{remark}[Observed Complete-Case Estimator]
+	A natural estimator discards units with missing outcomes and computes the difference in mean observed outcomes:
+	\begin{align}
+		\hat\tau^{\mathrm{cc}}
+		\coloneqq
+		\frac{\sum_{i=1}^{n} D_i R_i Y_i}{\sum_{i=1}^{n} D_i R_i}
+		-
+		\frac{\sum_{i=1}^{n} (1-D_i) R_i Y_i}{\sum_{i=1}^{n} (1-D_i) R_i}.
+		\label{eq-cc-estimator}
+	\end{align}
+	Under \autoref{ass-random-assignment},
+	\begin{align}
+		\hat\tau^{\mathrm{cc}}
+		\pto
+		\E[Y_i(1)\given R_i(1)=1] - \E[Y_i(0)\given R_i(0)=1],
+		\label{eq-cc-plim}
+	\end{align}
+	which need not equal $\tau$.
+\end{remark}
+
+\subsection{Why Complete-Case Analysis Is Generally Biased}
+
+The decomposition
+\begin{align}
+	\begin{aligned}
+		\E Y_i(d)
+		&=
+		\E[Y_i(d)\given R_i(d)=1]\Pr(R_i(d)=1) \\
+		&\mathrel{+}
+		\E[Y_i(d)\given R_i(d)=0]\Pr(R_i(d)=0)
+	\end{aligned}
+	\label{eq-decomp-mean}
+\end{align}
+implies that
+\begin{align}
+	\tau
+	&=
+	\big(\E[Y_i(1)\given R_i(1)=1] - \E[Y_i(0)\given R_i(0)=1]\big) \nonumber\\
+	&\quad
+	+ \big(\E[Y_i(1)\given R_i(1)=0] - \E[Y_i(1)\given R_i(1)=1]\big)\Pr(R_i(1)=0) \nonumber\\
+	&\quad
+	- \big(\E[Y_i(0)\given R_i(0)=0] - \E[Y_i(0)\given R_i(0)=1]\big)\Pr(R_i(0)=0).
+	\label{eq-bias-decomposition}
+\end{align}
+Hence, the complete-case estimand equals $\tau$ only if the treated potential outcome is mean-independent of reporting within the treated state and the control potential outcome is mean-independent of reporting within the control state.
+This is a strong condition, because it rules out selection on unobservables into response.
+
+\section{\glsentryshort{ate} of Always-Reporters}
+
+One way to salvage the complete-case estimator is to change the target parameter.
+Classify units by their reporting types:
+\begin{align}
+	\text{always-reporter: }& R_i(1)=1,\ R_i(0)=1, \\
+	\text{never-reporter: }& R_i(1)=0,\ R_i(0)=0, \\
+	\text{if-reporter: }& R_i(1)=1,\ R_i(0)=0, \\
+	\text{other reporter: }& R_i(1)=0,\ R_i(0)=1.
+\end{align}
+
+\begin{assumption}[Treatment-Invariant Reporting]\label{ass-treatment-invariant-reporting}
+	For every unit,
+	\begin{align}
+		R_i(1) = R_i(0).
+	\end{align}
+\end{assumption}
+
+\begin{remark}[Interpretation]
+	\autoref{ass-treatment-invariant-reporting} says treatment does not affect whether a unit reports an outcome.
+	The assumption still allows reporting status to be correlated with the potential outcomes themselves.
+	Hence it is weaker than missing completely at random, but it changes the estimand from the population \gls*{ate} to the \gls*{ate} for a latent subpopulation.
+\end{remark}
+
+\begin{definition}[ATE of Always-Reporters]
+	Define
+	\begin{align}
+		\tau_{\mathrm{AR}}
+		\coloneqq
+		\E[Y_i(1)-Y_i(0)\given R_i(1)=1,R_i(0)=1].
+		\label{eq-ate-ar}
+	\end{align}
+\end{definition}
+
+\begin{proposition}\label{prop-ate-ar}
+	Under \autoref{ass-random-assignment} and \autoref{ass-treatment-invariant-reporting},
+	\begin{align}
+		\hat\tau^{\mathrm{cc}} \pto \tau_{\mathrm{AR}}.
+		\label{eq-cc-to-ar}
+	\end{align}
+\end{proposition}
+\begin{proof}
+	By \autoref{ass-random-assignment},
+	\begin{align}
+		\hat\tau^{\mathrm{cc}}
+		\pto
+		\E[Y_i(1)\given R_i(1)=1] - \E[Y_i(0)\given R_i(0)=1].
+	\end{align}
+	Under \autoref{ass-treatment-invariant-reporting}, the events $\{R_i(1)=1\}$ and $\{R_i(0)=1\}$ coincide with the event that the unit is an always-reporter.
+	Therefore both conditional expectations are taken over the same latent subpopulation, giving \eqref{eq-cc-to-ar}.
+\end{proof}
+
+\begin{remark}[Testable Implication]
+	Since treatment is randomly assigned and reporting status is unaffected by treatment,
+	\autoref{ass-treatment-invariant-reporting} implies
+	\begin{align}
+		\E[R_i\given D_i=1] = \E[R_i\given D_i=0].
+		\label{eq-testable-implication}
+	\end{align}
+	Thus, systematically different attrition rates across treatment arms cast doubt on this assumption.
+\end{remark}
+
+\begin{remark}[Why Monotonicity Is Not Enough]
+	In noncompliance problems, monotonicity isolates the local average treatment effect for compliers.
+	Here, a monotonicity restriction such as $R_i(1)\geq R_i(0)$ would not identify the \gls*{ate} for if-reporters,
+	because their control outcomes are never observed.
+	Missing-data problems are harder than standard compliance problems precisely because the latent type governs whether the relevant outcome exists in the observed sample.
+\end{remark}
+
+\section{Point Identification Under Conditional Independence}
+
+The previous approach leaves the population \gls*{ate} unidentified.
+To recover $\tau$ itself, we need stronger assumptions on the missing-data process.
+
+\begin{assumption}[Conditional Independence]\label{ass-ci}
+	For each $d\in\{0,1\}$,
+	\begin{align}
+		Y_i(d) \indep R_i(d) \given X_i.
+	\end{align}
+\end{assumption}
+
+\begin{assumption}[Positivity]\label{ass-positivity}
+	For each $d\in\{0,1\}$,
+	\begin{align}
+		0 < \Pr(R_i(d)=1\given X_i) \leq 1
+	\end{align}
+	almost surely.
+\end{assumption}
+
+Define the reporting probabilities
+\begin{align}
+	e_d(x) \coloneqq \Pr(R_i(d)=1\given X_i=x), \qquad
+	\pi \coloneqq \Pr(D_i=1).
+	\label{eq-reporting-prob}
+\end{align}
+
+\begin{theorem}[Identification of the Population \glsentryshort{ate}]\label{thm-ate-id-ipw}
+	Under \autoref{ass-random-assignment}, \autoref{ass-ci}, and \autoref{ass-positivity},
+	\begin{align}
+		\tau
+		=
+		\E\left[
+			\frac{D_i R_i Y_i}{\pi e_1(X_i)}
+			-
+			\frac{(1-D_i) R_i Y_i}{(1-\pi)e_0(X_i)}
+		\right].
+		\label{eq-ate-ipw}
+	\end{align}
+\end{theorem}
+\begin{proof}
+	Consider the first term:
+	\begin{align}
+		\E\left[\frac{D_iR_iY_i}{\pi e_1(X_i)}\right]
+		&= \E\left[\frac{R_i(1)Y_i(1)}{\pi e_1(X_i)}\given[\middle] D_i=1\right]\pi \qquad\text{(Marginalize by $D_i$)}\\
+		&= \E\left[\frac{R_i(1)Y_i(1)}{e_1(X_i)}\right] \qquad\text{(by \autoref{ass-random-assignment})}\\
+		&= \E\left[\frac1{e_1(X_i)}\underbrace{\E(R_i(1)\given X_i)}_{e_1(X_i)} \E(Y_i(1)\given X_i)\right] \qquad\text{(by \autoref{ass-ci})} \\
+		&= \E Y_i(1).
+	\end{align}
+	The control term is analogous, and subtracting yields \eqref{eq-ate-ipw}.
+\end{proof}
+
+\begin{remark}[Estimator]
+	If $\hat e_1(x)$, $\hat e_0(x)$, and $\hat\pi$ are estimators of $e_1(x)$, $e_0(x)$, and $\pi$,
+	then the sample analogue of \eqref{eq-ate-ipw} is
+	\begin{align}
+		\hat\tau^{\mathrm{IPW}}
+		\coloneqq
+		\frac{1}{n}\sum_{i=1}^{n}
+		\left(
+			\frac{D_iR_iY_i}{\hat\pi\,\hat e_1(X_i)}
+			-
+			\frac{(1-D_i)R_iY_i}{(1-\hat\pi)\,\hat e_0(X_i)}
+		\right).
+		\label{eq-ipw-estimator}
+	\end{align}
+	This is a standard two-step estimator:
+	first estimate the response probabilities,
+	then plug them into an inverse-probability weighted score.
+\end{remark}
+
+\begin{remark}[Missing Pretreatment Covariates]
+	If some entries of $X_i$ are missing while the target remains the unconditional \gls*{ate},
+	the issue is usually less severe than missing outcomes.
+	A common pragmatic recommendation is mean imputation when missingness is rare,
+	and adding missingness indicators when a covariate is frequently missing.
+	These are convenience rules rather than identification results,
+	so they should be viewed as ad hoc approximations rather than principled solutions.
+\end{remark}
+
+\section{Bounds of \glsentryshort{ate} under Missing Data}
+
+Suppose now that we maintain only \autoref{ass-random-assignment}.
+Then the data identify the four objects
+\begin{align}
+	\E[Y_i(1)\given R_i(1)=1], \quad \Pr(R_i(1)=1), \quad
+	\E[Y_i(0)\given R_i(0)=1], \quad \Pr(R_i(0)=1),
+	\label{eq-identified-objects}
+\end{align}
+but not the mean outcomes for non-reporters.
+This leads naturally to partial identification.
+
+\subsection{Manski Bounds}
+
+\begin{assumption}[Known Supports]\label{ass-support-bounds}
+	There exist constants $L_1\le U_1$ and $L_0\le U_0$ such that
+	\begin{align}
+		Y_i(1)\in[L_1,U_1]
+		\quad\text{and}\quad
+		Y_i(0)\in[L_0,U_0]
+	\end{align}
+	almost surely.
+\end{assumption}
+
+Write $\varepsilon_d \coloneqq \Pr(R_i(d)=1)$ for $d\in\{0,1\}$.
+Then \eqref{eq-decomp-mean} implies
+\begin{align}
+	\begin{aligned}
+		\E[Y_i(1)]
+		&\in \\
+		&\hspace{-2em}\Big[
+		\E[Y_i(1)\given R_i(1)=1]\varepsilon_1 + L_1(1-\varepsilon_1),\,
+		\E[Y_i(1)\given R_i(1)=1]\varepsilon_1 + U_1(1-\varepsilon_1)
+		\Big], \label{eq-bound-y1}
+	\end{aligned}
+\end{align}
+and
+\begin{align}
+	\begin{aligned}
+		\E[Y_i(0)]
+		&\in \\
+		&\hspace{-2em}\Big[
+		\E[Y_i(0)\given R_i(0)=1]\varepsilon_0 + L_0(1-\varepsilon_0),\,
+		\E[Y_i(0)\given R_i(0)=1]\varepsilon_0 + U_0(1-\varepsilon_0)
+		\Big]. \label{eq-bound-y0}
+	\end{aligned}
+\end{align}
+
+\begin{theorem}[Manski Bounds]\label{thm-manski}
+	Under \autoref{ass-random-assignment} and \autoref{ass-support-bounds},
+	\begin{align}
+		\tau \in [LB_{\mathrm{M}}, UB_{\mathrm{M}}],
+	\end{align}
+	where
+	\begin{align}
+		\text{LB}_{\mathrm{M}}
+		&\coloneqq
+		\E[Y_i(1)\given R_i(1)=1]\varepsilon_1 + L_1(1-\varepsilon_1) \nonumber\\
+		&\hspace{2em}-
+		\Big(
+			\E[Y_i(0)\given R_i(0)=1]\varepsilon_0 + U_0(1-\varepsilon_0)
+		\Big), \label{eq-manski-lb} \\
+		\text{UB}_{\mathrm{M}}
+		&\coloneqq
+		\E[Y_i(1)\given R_i(1)=1]\varepsilon_1 + U_1(1-\varepsilon_1) \nonumber\\
+		&\hspace{2em}-
+		\Big(
+			\E[Y_i(0)\given R_i(0)=1]\varepsilon_0 + L_0(1-\varepsilon_0)
+		\Big). \label{eq-manski-ub}
+	\end{align}
+\end{theorem}
+
+\begin{remark}[Width of the Manski Interval]
+	The length of the identified set is
+	\begin{align}
+		\text{UB}_{\mathrm{M}} - \text{LB}_{\mathrm{M}}
+		=
+		(U_1-L_1)(1-\varepsilon_1) + (U_0-L_0)(1-\varepsilon_0).
+		\label{eq-manski-width}
+	\end{align}
+	Thus the bounds tighten when attrition is low and when the support of the outcome is narrow.
+	With binary outcomes, the support restriction is informative;
+	with large or unbounded supports, the Manski interval can be very wide.
+\end{remark}
+
+\begin{remark}[Set Identification]
+	The population \gls*{ate} is no longer point-identified, but it may still be \emph{set-identified}.
+	Here the identified set is the collection of all values of $\tau$ that are observationally equivalent to the truth,
+	given the observed distribution of $(D_i,R_i,R_iY_i)$ and the maintained assumptions.
+	The Manski interval provides an outer characterization of that set under support restrictions.
+\end{remark}
+
+\subsection{Lee Bounds}
+
+The Manski bounds target the population \gls*{ate}.
+Lee bounds instead target the \gls*{ate} for always-reporters under a monotonicity-type assumption that rules out one reporting type.
+
+\begin{assumption}[Monotone Reporting]\label{ass-lee-monotone}
+	Reporting is weakly more likely under treatment:
+	\begin{align}
+		R_i(1)\ge R_i(0)
+		\quad\text{almost surely.}
+	\end{align}
+\end{assumption}
+
+\begin{remark}[Interpretation]
+	Under \autoref{ass-lee-monotone}, there are no ``other reporters'' with $R_i(1)=0$ and $R_i(0)=1$.
+	Hence the treated responders are a mixture of always-reporters and if-reporters,
+	whereas the control responders consist only of always-reporters.
+\end{remark}
+
+\begin{assumption}[Continuous Outcomes]\label{ass-continuous-outcomes}
+	Both $Y_i(1)$ and $Y_i(0)$ have continuous distributions.
+	Let $G$ denote the CDF of $Y_i$ conditional on $(D_i=1,R_i=1)$,
+	and define the treated-response quantile
+	\begin{align}
+		y_q \coloneqq G^{-1}(q).
+		\label{eq-quantile-treated}
+	\end{align}
+\end{assumption}
+
+\begin{remark}
+	\autoref{ass-continuous-outcomes} is actually not a crucial assumption.
+	The main idea of Lee bound is to see that within the sub-population $\{i:R_i(1)=1\}$,
+	what is the maximum/minimum possible potential outcome we can attribute
+	to the always-reporters, which does not depend on whether or not $Y_i$ is continuous.
+	Continuity of outcome is assumed here for convenience.
+\end{remark}
+
+\begin{lemma}[Fraction of If-Reporters]
+	Under \autoref{ass-lee-monotone},
+	the fraction of if-reporters, denoted by $p_0$, in sub-population $\{R_i(1)=1\}$ is identified as
+	\begin{align}
+		p_0
+		\coloneqq 1 - p_1
+		\quad\text{where}\quad
+		p_1 = \frac{\E(R_i\given D_i=0)}{\E(R_i\given D_i=1)}
+		\label{eq-p0}
+	\end{align}
+	is the fraction of always reporters.
+\end{lemma}
+\begin{proof}
+	Consider the following:
+	\begin{align*}
+		\frac{\E(R_i\given D_i=0)}{\E(R_i\given D_i=1)}
+		&= \frac{\Pr\{R_i(0)=1\}}{\Pr\{R_i(1)=1\}} \\
+		&= \frac{\Pr\{R_i(0)=1,R_i(1)=1\}}{\Pr\{R_i(0)=1,R_i(1)=1\}+\Pr\{R_i(0)=0,R_i(1)=1\}}
+		\equiv p_1
+	\end{align*}
+	where the first equality is obtain by \autoref{ass-random-assignment},
+	the second equality is obtained by \autoref{ass-lee-monotone}.
+\end{proof}
+
+\begin{theorem}[Lee Bounds]\label{thm-lee}
+	Under \autoref{ass-random-assignment}, \autoref{ass-continuous-outcomes}, and \autoref{ass-lee-monotone},
+	the \gls*{ate} of always-reporters satisfies
+	\begin{align}
+		\tau_{\mathrm{AR}} \in [\text{LB}_{\mathrm{Lee}}, \text{UB}_{\mathrm{Lee}}],
+	\end{align}
+	where
+	\begin{align}
+		\text{LB}_{\mathrm{Lee}}
+		&\coloneqq
+		\E(Y_i\given D_i=1,R_i=1,Y_i\le y_{p_1})
+		-
+		\E(Y_i\given D_i=0,R_i=1), \label{eq-lee-lb} \\
+		\text{UB}_{\mathrm{Lee}}
+		&\coloneqq
+		\E(Y_i\given D_i=1,R_i=1,Y_i\ge y_{p_0})
+		-
+		\E(Y_i\given D_i=0,R_i=1). \label{eq-lee-ub}
+	\end{align}
+\end{theorem}
+\begin{proof}
+	The key observation is that under \autoref{ass-lee-monotone},
+	the control responders $(D_i=0,R_i=1)$ are exactly the always-reporters,
+	so the control mean for always-reporters is point-identified:
+	\begin{align}
+		\E(Y_i(0)\given R_i(1)=1,R_i(0)=1)
+		=
+		\E(Y_i\given D_i=0,R_i=1).
+	\end{align}
+	The problem is the treated mean.
+	Among treated responders $(D_i=1,R_i=1)$, we observe a mixture of always-reporters and if-reporters:
+	\begin{align}
+		\E(Y_i\given D_i=1,R_i=1)
+		&= \E(Y_i(1)\given R_i(1)=1) \\
+		&= \E(Y_i(1)\given R_i(1)=1,R_i(0)=1)\cdot p_1 \\
+		&\mathrel{+} \E(Y_i(1)\given R_i(1)=1,R_i(0)=0)\cdot p_0
+	\end{align}
+	Now we have a clear strategy for finding the highest/lower possible bounds for the intended object $\E(Y_i(1)\given R_i(1)=1,R_i(0)=1)$:
+	The worst-case lower bound happens when the top of the treated outcome distribution are all attributed to the if-reporters,
+	i.e., the outcomes of always-reports are such that $Y_i\leq y_{p_1}$.
+	The worst-case upper bound happens when the bottom of the treated outcome distribution are all attributed to the if-reporters,
+	i.e., the outcomes of always-reports are such that $Y_i\geq y_{p_0}$.
+	This yields the desired bounds.
+\end{proof}
+
+\subsection{Inference for Set-Identified Parameters}
+
+The previous discussion characterized the identified sets in population. To
+conduct inference, we estimate the endpoints of these sets and then enlarge the
+estimated interval by an amount that reflects sampling uncertainty in the
+estimated lower and upper bounds.
+
+\subsubsection{Confidence Set Based on Manski Bounds}
+
+Define
+\begin{align}
+	\mu
+	&\coloneqq
+	\E[Y_i(1)\given R_i(1)=1]\varepsilon_1
+	-
+	\E[Y_i(0)\given R_i(0)=1]\varepsilon_0,
+\end{align}
+so that the Manski identified set may be written as
+\begin{align}
+	\Theta_{\mathrm{M}}(P)
+	&= [\text{LB}_{\mathrm{M}},\text{UB}_{\mathrm{M}}] \\
+	&=
+	\left[
+		\mu + L_1(1-\varepsilon_1) - U_0(1-\varepsilon_0),\,
+		\mu + U_1(1-\varepsilon_1) - L_0(1-\varepsilon_0)
+	\right].
+	\label{eq-manski-identified-set}
+\end{align}
+
+The natural sample estimators are
+\begin{gather}
+	\hat\mu
+	=
+	\frac{\sum_{i=1}^{n}D_iR_iY_i}{\sum_{i=1}^{n}D_i}
+	-
+	\frac{\sum_{i=1}^{n}(1-D_i)R_iY_i}{\sum_{i=1}^{n}(1-D_i)}, \label{eq-mu-hat} \\
+	\hat\varepsilon_1
+	\coloneqq
+	\frac{\sum_{i=1}^{n}R_iD_i}{\sum_{i=1}^{n}D_i},
+	\qquad
+	\hat\varepsilon_0
+	\coloneqq
+	\frac{\sum_{i=1}^{n}R_i(1-D_i)}{\sum_{i=1}^{n}(1-D_i)}.
+	\label{eq-eps-hat}
+\end{gather}
+Hence the plug-in estimators of the Manski endpoints are
+\begin{align}
+	\hat{\text{LB}}_{\mathrm{M}}
+	&\coloneqq
+	\hat\mu + L_1(1-\hat\varepsilon_1) - U_0(1-\hat\varepsilon_0),
+	\label{eq-lb-m-hat} \\
+	\hat{\text{UB}}_{\mathrm{M}}
+	&\coloneqq
+	\hat\mu + U_1(1-\hat\varepsilon_1) - L_0(1-\hat\varepsilon_0).
+	\label{eq-ub-m-hat}
+\end{align}
+
+Let $\hat V_{\text{LB}_{\mathrm{M}}}$ and $\hat V_{\text{UB}_{\mathrm{M}}}$ denote consistent variance estimators
+for $\hat{\text{LB}}_{\mathrm{M}}$ and $\hat{\text{UB}}_{\mathrm{M}}$.
+Then a $(1-\alpha)$ confidence set for the Manski identified set is
+\begin{align}
+	C_n^{\mathrm{M}}
+	\coloneqq
+	\left[
+		\hat{\text{LB}}_{\mathrm{M}} - z_{1-\alpha/2}\sqrt{\frac{\hat V_{\text{LB}_{\mathrm{M}}}}{n}},
+		\hat{\text{UB}}_{\mathrm{M}} + z_{1-\alpha/2}\sqrt{\frac{\hat V_{\text{UB}_{\mathrm{M}}}}{n}}
+	\right].
+	\label{eq-cs-manski}
+\end{align}
+
+\begin{remark}[Why \eqref{eq-cs-manski} Covers the Identified Set]
+	The Manski identified set is an interval whose endpoints are $\text{LB}_{\mathrm{M}}$ and $\text{UB}_{\mathrm{M}}$.
+	If the lower endpoint estimator does not exceed the true lower endpoint by too much,
+	and the upper endpoint estimator does not fall short of the true upper endpoint by too much,
+	then the inflated interval in \eqref{eq-cs-manski} contains the whole population identified set.
+	Under regularity conditions ensuring asymptotic normality and consistency of the variance estimators,
+	\begin{align}
+		\liminf_{n\to\infty}\inf_{P\in\mathcal{P}}
+		\Pr_P\big(\Theta_{\mathrm{M}}(P)\subseteq C_n^{\mathrm{M}}\big)
+		\ge 1-\alpha.
+		\label{eq-cs-manski-valid}
+	\end{align}
+\end{remark}
+
+\subsubsection{Confidence Set Based on Lee Bounds}
+
+For the Lee problem, the identified set is
+\begin{align}
+	\Theta_{\mathrm{Lee}}(P)
+	=
+	[\text{LB}_{\mathrm{Lee}},\text{UB}_{\mathrm{Lee}}],
+	\label{eq-lee-identified-set}
+\end{align}
+where the target parameter is $\tau_{\mathrm{AR}}$, not the population \gls*{ate}.
+The lecture slides construct the corresponding estimators as follows.
+First estimate the response rates by treatment arm:
+\begin{align}
+	\hat r_1
+	&\coloneqq
+	\frac{\sum_{i=1}^{n}R_iD_i}{\sum_{i=1}^{n}D_i},
+	\qquad
+	\hat r_0
+	\coloneqq
+	\frac{\sum_{i=1}^{n}R_i(1-D_i)}{\sum_{i=1}^{n}(1-D_i)},
+\end{align}
+and define the estimated fraction of if-reporters among treated responders by
+\begin{align}
+	\hat p
+	\coloneqq
+	\frac{\hat r_1-\hat r_0}{\hat r_1}.
+	\label{eq-phat-lee}
+\end{align}
+Next, let $\hat y_q$ denote the empirical $q$-quantile of the treated responder outcome distribution:
+\begin{align}
+	\hat y_q
+	\coloneqq
+	\inf\left\{
+		y:
+		\frac{\sum_{i=1}^{n}R_iD_i\one\{Y_i\le y\}}{\sum_{i=1}^{n}R_iD_i}
+		\ge q
+	\right\}.
+	\label{eq-yq-hat}
+\end{align}
+The plug-in estimators of the Lee endpoints are then
+\begin{align}
+	\hat{\text{LB}}_{\mathrm{Lee}}
+	&\coloneqq
+	\frac{\sum_{i=1}^{n}Y_iR_iD_i\one\{Y_i\le \hat y_{1-\hat p}\}}
+	{\sum_{i=1}^{n}R_iD_i\one\{Y_i\le \hat y_{1-\hat p}\}}
+	-
+	\frac{\sum_{i=1}^{n}Y_iR_i(1-D_i)}
+	{\sum_{i=1}^{n}R_i(1-D_i)},
+	\label{eq-lb-lee-hat} \\
+	\hat{\text{UB}}_{\mathrm{Lee}}
+	&\coloneqq
+	\frac{\sum_{i=1}^{n}Y_iR_iD_i\one\{Y_i\ge \hat y_{\hat p}\}}
+	{\sum_{i=1}^{n}R_iD_i\one\{Y_i\ge \hat y_{\hat p}\}}
+	-
+	\frac{\sum_{i=1}^{n}Y_iR_i(1-D_i)}
+	{\sum_{i=1}^{n}R_i(1-D_i)}.
+	\label{eq-ub-lee-hat}
+\end{align}
+
+Let $\hat V_{\text{LB}_{\mathrm{Lee}}}$ and $\hat V_{\text{UB}_{\mathrm{Lee}}}$ be consistent variance estimators for these two endpoint estimators.
+Then the Lee confidence set is constructed analogously:
+\begin{align}
+	C_n^{\mathrm{Lee}}
+	\coloneqq
+	\left[
+		\hat{\text{LB}}_{\mathrm{Lee}} - z_{1-\alpha/2}\sqrt{\frac{\hat V_{\text{LB}_{\mathrm{Lee}}}}{n}},
+		\hat{\text{UB}}_{\mathrm{Lee}} + z_{1-\alpha/2}\sqrt{\frac{\hat V_{\text{UB}_{\mathrm{Lee}}}}{n}}
+	\right].
+	\label{eq-cs-lee}
+\end{align}
+
+\section{Discussion of Partial Identification}
+
+The missing-data problem is a useful illustration of a broader econometric point:
+failure of point identification does not mean the data are uninformative.
+Even when the exact value of the parameter cannot be recovered,
+the observed distribution can still rule out many candidate values and leave behind a nontrivial identified set.
+
+\subsection{Observational Equivalence and the Identified Set}
+
+Following \textcite{canay-shaikh-2017},
+let $\mathcal{P}=\{P_\gamma:\gamma\in\Gamma\}$ denote a model for the observed-data distribution of $(D_i,R_i,R_iY_i,X_i)$,
+where $\gamma$ is a possibly infinite-dimensional parameter indexing the law of the observed data.
+Usually the object of interest is not $\gamma$ itself, but a functional $\theta=\theta(\gamma)$.
+In partially identified models, the observed-data distribution $P$ does not pin down $\theta$ uniquely.
+
+\begin{definition}[Identified Set for $\gamma$]
+	Given an observed-data law $P\in\mathcal{P}$, define
+	\begin{align}
+		\Gamma_0(P)
+		\coloneqq
+		\{\gamma\in\Gamma: P_\gamma = P\}.
+		\label{eq-gamma-identified-set}
+	\end{align}
+	This is the set of observationally equivalent values of the nuisance parameter $\gamma$.
+\end{definition}
+
+\begin{definition}[Identified Set for $\theta$]
+	The identified set for $\theta$ is
+	\begin{align}
+		\Theta_0(P)
+		\coloneqq
+		\theta(\Gamma_0(P))
+		=
+		\{\theta(\gamma): \gamma\in\Gamma_0(P)\}.
+		\label{eq-identified-set}
+	\end{align}
+	If $\Theta_0(P)$ is a singleton for every $P\in\mathcal{P}$, then $\theta$ is point-identified.
+	If $\Theta_0(P)=\Theta$ for every $P\in\mathcal{P}$, then $\theta$ is unidentified.
+	Otherwise, $\theta$ is partially identified.
+\end{definition}
+
+\begin{remark}[Sharpness]
+	The set in \eqref{eq-identified-set} is sharp by construction:
+	for every $\theta\in\Theta_0(P)$, there exists some observationally equivalent $\gamma\in\Gamma_0(P)$ such that $\theta=\theta(\gamma)$.
+	Thus every point in the identified set is compatible with the observed-data distribution.
+\end{remark}
+
+\begin{definition}[Observational Equivalence]
+	Two values $\theta_1$ and $\theta_2$ are observationally equivalent under $P$
+	if there exist $\gamma_1,\gamma_2\in\Gamma_0(P)$ such that
+	\begin{align}
+		\theta(\gamma_1)=\theta_1
+		\quad\text{and}\quad
+		\theta(\gamma_2)=\theta_2.
+	\end{align}
+	Equivalently, both values lie in $\Theta_0(P)$.
+\end{definition}
+
+\begin{remark}[Point Identification as a Special Case]
+	In the missing-outcomes problem, the observed data determine the response rates and the mean outcomes of reporters,
+	but not the mean outcomes of non-reporters.
+	Hence many latent full-data structures are observationally equivalent, and the target parameter becomes set-valued.
+\end{remark}
+
+\begin{remark}[Example: Manski Bounds]
+	Under support restrictions, the Manski interval
+	\begin{align}
+		\Theta_0(P) = [\text{LB}_{\mathrm{M}}(P),\text{UB}_{\mathrm{M}}(P)] 
+	\end{align}
+	is itself an identified set for the population \gls*{ate}.
+	The lower endpoint comes from assigning the worst feasible outcomes to missing treated units and the best feasible outcomes to missing control units.
+	The upper endpoint reverses those assignments.
+	Thus, every value inside the interval can be rationalized by some admissible full-data law,
+	while every value outside the interval is ruled out by the observed-data distribution and the support restrictions.
+\end{remark}
+
+% \begin{remark}[Why the Bounds Are Informative]
+% 	Without restrictions, the population \gls*{ate} could vary over the full logical range determined by the supports of $Y_i(1)$ and $Y_i(0)$.
+% 	The observed response rates and the observed means among responders shrink this range.
+% 	Additional restrictions shrink it further.
+% 	Manski bounds use only support information, whereas Lee bounds exploit monotone selection and continuity to obtain a sharper identified set for a different estimand.
+% \end{remark}
+
+\subsection{Two Notions of Confidence Sets}
+
+Once $\theta$ is partially identified, \textcite{canay-shaikh-2017} distinguish two natural generalizations of the usual notion of a confidence set.
+The first targets \emph{points in the identified set}.
+The second targets the \emph{identified set itself}.
+These coincide in point-identified models, but differ in partially identified settings.
+
+\begin{definition}[Confidence Set for the Identified Set]
+	A random set $C_n$ is an asymptotically valid $(1-\alpha)$ confidence set for the identified set if
+	\begin{align}
+		\liminf_{n\to\infty}\inf_{P\in\mathcal{P}}
+		\Pr_P\big(\Theta_0(P)\subseteq C_n\big)
+		\ge 1-\alpha.
+		\label{eq-cs-identified-set}
+	\end{align}
+\end{definition}
+
+\begin{definition}[Confidence Set for Points in the Identified Set]
+	A random set $C_n$ is an asymptotically valid $(1-\alpha)$ confidence set for points in the identified set if
+	\begin{align}
+		\liminf_{n\to\infty}\inf_{P\in\mathcal{P}}\inf_{\theta\in\Theta_0(P)}
+		\Pr_P\big(\theta\in C_n\big)
+		\ge 1-\alpha.
+		\label{eq-cs-points}
+	\end{align}
+\end{definition}
+
+\begin{remark}[Relationship Between the Two Notions]
+	A confidence set satisfying \eqref{eq-cs-identified-set} automatically satisfies \eqref{eq-cs-points},
+	because if $C_n$ contains the entire identified set, then it contains every point in that set.
+	Hence confidence sets for points in the identified set are typically smaller than confidence sets for the identified set itself.
+\end{remark}
+
+\begin{remark}[Interpretation of \eqref{eq-cs-identified-set}]
+	Condition \eqref{eq-cs-identified-set} asks $C_n$ to cover the \emph{entire} identified set with probability at least $1-\alpha$ uniformly over the model class.
+	This is the natural coverage notion when the object of interest is the set-valued parameter $\Theta_0(P)$ itself.
+\end{remark}
+
+\begin{remark}[Interpretation of \eqref{eq-cs-points}]
+	Condition \eqref{eq-cs-points} requires that each individual point $\theta\in\Theta_0(P)$ be covered with probability at least $1-\alpha$,
+	uniformly over both $P\in\mathcal{P}$ and $\theta\in\Theta_0(P)$.
+	This is the analogue emphasized by Imbens and Manski for settings in which there is still only one true scalar parameter value,
+	even though the data do not reveal which value in the identified set it is.
+\end{remark}
+
+\subsection{Uniform vs. Pointwise Consistency in Level}
+
+The paper emphasizes that the crucial distinction is not only between \eqref{eq-cs-points} and \eqref{eq-cs-identified-set},
+but also between \emph{uniform} and merely \emph{pointwise} asymptotic validity.
+
+\begin{definition}[Pointwise Validity for the Identified Set]
+	A random set $C_n$ is pointwise consistent in level for the identified set if
+	\begin{align}
+		\liminf_{n\to\infty}
+		\Pr_P(\Theta_0(P)\subseteq C_n)
+		\ge 1-\alpha
+		\quad\text{for all }P\in\mathcal{P}.
+		\label{eq-pointwise-set}
+	\end{align}
+\end{definition}
+
+\begin{definition}[Pointwise Validity for Points in the Identified Set]
+	A random set $C_n$ is pointwise consistent in level for points in the identified set if
+	\begin{align}
+		\liminf_{n\to\infty}
+		\Pr_P(\theta\in C_n)
+		\ge 1-\alpha
+		\quad\text{for all }P\in\mathcal{P}\text{ and }\theta\in\Theta_0(P).
+		\label{eq-pointwise-points}
+	\end{align}
+\end{definition}
+
+\begin{remark}[Implications]
+	Since the validity notion of \eqref{eq-pointwise-set} does not depend on the choice of $\theta$ whereas \eqref{eq-pointwise-points} does,
+	we have that \eqref{eq-pointwise-set} implies \eqref{eq-pointwise-points}.
+	The confidence constructed in \eqref{eq-cs-identified-set} satisfies \eqref{eq-pointwise-set} and hence also \eqref{eq-pointwise-points}.
+	By contrast, the confidence constructed in \eqref{eq-cs-points} satisfies \eqref{eq-pointwise-points} but may fail to satisfy \eqref{eq-pointwise-set}.
+\end{remark}
+
+\begin{remark}[Why Uniformity Matters]
+	Pointwise validity allows the convergence in coverage to depend arbitrarily on $P$.
+	As \textcite{canay-shaikh-2017} emphasize,
+	this leaves open the possibility that for large but finite $n$,
+	there exists a distribution $P=P(n)$ and a point $\theta=\theta(n)\in\Theta_0(P)$ for which coverage is far below the nominal level.
+	Uniform validity rules out this kind of drifting-sequence failure by controlling coverage simultaneously over the whole class $\mathcal{P}$.
+\end{remark}
+
+\begin{remark}[The Imbens-Manski Problem]
+	A natural but naive confidence interval in interval-identified models is obtained by putting a one-sided confidence interval around each endpoint and taking their union.
+	\textcite{canay-shaikh-2017} review the Imbens-Manski example showing that such a procedure may satisfy pointwise coverage for each fixed $P$,
+	but fail to satisfy the stronger uniform requirement in \eqref{eq-cs-points}.
+	The failure occurs when the identified set is nearly a singleton:
+	in that case the two one-sided errors can accumulate and lower coverage below the nominal level.
+\end{remark}
+
+\begin{remark}[Why Near-Singletons Are Difficult]
+	The problematic distributions are those for which the diameter of $\Theta_0(P)$ is small relative to sampling uncertainty.
+	When the identified set is wide,
+	the distinction between different constructions may be modest.
+	When the identified set is nearly point-identified, however,
+	a confidence region that ignores this possibility may undercover badly.
+	This is why uniform coverage is substantially harder to obtain in partially identified models than in regular point-identified problems.
+\end{remark}
+
+\begin{remark}[Testing Interpretation]
+	Confidence regions for points in the identified set can be constructed by inverting tests of
+	\begin{align}
+		H_\theta:\theta\in\Theta_0(P).
+	\end{align}
+	If the tests control size uniformly over all $P$ satisfying the null,
+	then the inverted region satisfies \eqref{eq-cs-points}.
+	By contrast, confidence regions for the identified set itself require controlling a familywise notion of error across the collection of null hypotheses indexed by $\theta$.
+\end{remark}
+
+\begin{remark}[Practical Message]
+	In empirical work, one should report clearly which object the confidence set is intended to cover.
+	For partially identified parameters, ``a 95\% confidence interval'' is ambiguous unless one specifies
+	\begin{enumerate}
+		\item whether the target is points in the identified set or the identified set itself, and
+		\item whether the coverage claim is uniform or merely pointwise.
+	\end{enumerate}
+	The paper's message is that these distinctions are not pedantic:
+	they are central to whether the finite-sample behavior of the procedure is trustworthy.
+\end{remark}
+
+\printbibliography
+
+\end{document}
