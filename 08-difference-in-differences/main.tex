@@ -1,0 +1,610 @@
+%!TEX program = xelatex
+\documentclass[a4paper,12pt]{article}
+\usepackage{fontspec}\defaultfontfeatures{Ligatures=TeX}
+\usepackage[a4paper,vmargin={3cm,3.5cm},hmargin={3cm,3cm}]{geometry}
+%-----------------------------------------------------------------------------%
+\usepackage{settings}
+%-----------------------------------------------------------------------------%
+%%% Title %%%
+\title{G6412 Recitation Notes: Difference-in-Differences%
+\footnote{Special thanks to Ting-Chih Hung for generously allowing me to use parts of his note as a basis for this recitation note.}}
+\author{Jesse Chieh Chen\\\href{mailto:cc5229@columbia.edu}{cc5229@columbia.edu}}
+\date{\today}
+%-----------------------------------------------------------------------------%
+
+\begin{document}
+
+\maketitle
+
+\noindent
+\gls*{did} designs are ubiquitous in economics, however, correctly
+estimating and interpreting the \gls*{did} can be subtle. The main goal is to
+clarify what is identified under different parallel-trends assumptions, how
+cohort-time treatment effects $\mathrm{ATT}(g,t)$ arise as the basic causal
+objects in multi-period designs, and why the familiar two-way fixed-effects
+regression can become difficult to interpret when treatment timing varies
+across units.
+
+\begin{remark}[The Origin of \gls*{did}]
+	Although \textcite{snow-1855} did not explicitly calculate a \gls*{did} estimate,
+	he is often credited with pioneering its logic during the 1854 London cholera
+	outbreak.
+
+	At the time, the prevailing view was that cholera spread through
+	miasma or bad air, rather than through contaminated water.
+	Snow challenged this view by arguing that cholera was waterborne. His natural
+	experiment came from the behavior of London’s water companies. The Southwark
+	and Vauxhall companies continued to draw water from a polluted section of the
+	Thames, whereas the Lambeth Company moved its intake upstream in 1849 to a
+	cleaner location. Snow used this change to compare cholera mortality across the
+	areas served by these companies before and after the relocation.
+
+	In 1849, cholera mortality was 135 per 10{,}000 households in the Southwark and
+	Vauxhall area and 85 in the Lambeth area. By 1854, mortality in the Lambeth
+	area had fallen to 19 per 10{,}000 households, while mortality in the Southwark
+	and Vauxhall area had increased slightly to 147. This contrast provided
+	evidence against the miasma theory and in support of Snow's
+	waterborne account of cholera transmission.
+\end{remark}
+
+\section{Panel Data and Temporal Experiments}
+
+Suppose we observe a balanced panel with $N$ units and $T$ periods.
+For each unit $i\in\{1,\dots,n\}$ and time $t\in\{1,\dots,T\}$,
+we observe outcome $Y_{it}$,
+treatment indicator $D_{it}\in\{0,1\}$,
+and possibly time-varying covariates $X_{it}$.
+It is often convenient to collect the entire treatment history of unit $i$ into the treatment path
+\begin{align}
+	D_i \coloneqq (D_{i1},D_{i2},\dots,D_{iT}).
+\end{align}
+
+\begin{remark}[Examples of Treatment Paths]
+	Some common treatment paths:
+	\begin{align}
+		\one &\coloneqq (1,\dots,1) && \text{always-treated,}\\
+		\zero &\coloneqq (0,\dots,0) && \text{never-treated,}\\
+		e_t &\coloneqq (0,\dots,0,\underbrace{1}_{\text{$t$-th entry}},0,\dots,0) && \text{pulse at time }t,\\
+		w_t &\coloneqq (0,\dots,0,\underbrace{1,\dots,1}_{\text{from }t\text{ onward}}) && \text{wedge starting at time }t.
+	\end{align}
+	Path $e_t$ encodes a one-period treatment shock,
+	path $w_t$ encodes staggered adoption.
+	Note that we don't call $\zero$ the control, because it may not be the only control path.
+\end{remark}
+
+For each unit $i$ and time $t$,
+let $Y_{it}(d)$ denote the potential outcome at time $t$ under the entire treatment path $d\in\{0,1\}^T$.
+Then the observed outcome is
+\begin{align}
+	Y_{it} = Y_{it}(D_i).
+\end{align}
+
+\begin{assumption}[No Anticipation]\label{ass-nonanticipating}
+	For every $t$,
+	if two treatment paths $d$ and $d'$ satisfy $d_s=d'_s$ for all $s\le t$,
+	then
+	\begin{align}
+		Y_{it}(d)=Y_{it}(d').
+	\end{align}
+\end{assumption}
+
+\begin{remark}[Interpretation]
+	\autoref{ass-nonanticipating} says the outcome at date $t$ depends only on treatment received up to date $t$.
+	Future treatment assignments cannot affect current outcomes.
+	This is the dynamic analogue of a no-anticipation restriction.
+\end{remark}
+
+Under \autoref{ass-nonanticipating},
+we introduce the following population treatment effects:
+\begin{align}
+	\tau_{\mathrm{ATE}}(t)
+	&\coloneqq
+	\E[Y_{it}(\one)] - \E[Y_{it}(\zero)], \label{eq-ate-t}\\
+	\tau_{\mathrm{PE}}(s,t)
+	&\coloneqq
+	\E[Y_{is}(e_t)] - \E[Y_{is}(\zero)],
+	\qquad s\ge t, \label{eq-pulse-effect}\tag{Pulse Effect}\\
+	\tau_{\mathrm{WE}}(s,t)
+	&\coloneqq
+	\E[Y_{is}(w_t)] - \E[Y_{is}(\zero)],
+	\qquad s\ge t. \label{eq-wedge-effect}\tag{Wedge Effect}
+\end{align}
+In a randomized temporal experiment,
+these parameters are straightforward to estimate by comparing sample averages across assignment paths.
+The harder case is observational panel data, where treatment adoption need not be random.
+
+\section{Two-Period Difference-in-Differences}
+
+We now specialize to the canonical two-period design.
+For each unit we observe $(Y_{i1},Y_{i2},D_i)$, where period 1 is pre-treatment,
+period 2 is post-treatment,
+and $D_i\in\{0,1\}$ indicates whether the unit becomes treated in period 2.
+Thus $D_{i1}=0$ for all $i$ and $D_{i2}=D_i$.
+
+
+\subsection{Potential Outcomes and Target Parameter}
+
+Let $Y_{i1}(0,0)$ and $Y_{i1}(0,1)$ denote the period-1 potential outcomes under no treatment and under future treatment, respectively.
+Let $Y_{i2}(0,0)$ and $Y_{i2}(0,1)$ denote the period-2 potential outcomes without and with treatment in period 2.
+
+\begin{assumption}[Sampling]\label{ass-two-period-sampling}
+	The random vectors
+	\begin{align}
+		\big(Y_{i1}(0,1),Y_{i1}(0,0),Y_{i2}(0,1),Y_{i2}(0,0),D_i\big)
+	\end{align}
+	are \gls*{iid} across $i$.
+\end{assumption}
+
+\begin{assumption}[No Anticipation]\label{ass-two-period-no-anticipation}
+	Future treatment does not affect period-1 outcomes:
+	\begin{align}
+		Y_{i1}(0,1)=Y_{i1}(0,0)\eqqcolon Y_{i1}(0).
+	\end{align}
+	Write also $Y_{i2}(0,1)\eqqcolon Y_{i2}(1)$ and $Y_{i2}(0,0)\eqqcolon Y_{i2}(0)$.
+\end{assumption}
+
+The parameter of interest is the post-treatment \gls*{att}
+\begin{align}
+	\tau_{\mathrm{ATT}}
+	\coloneqq
+	\E[Y_{i2}(1)-Y_{i2}(0)\given D_i=1].
+	\label{eq-att-two-period}
+\end{align}
+
+\subsection{Parallel Trends}
+
+\begin{assumption}[Parallel Trends]\label{ass-pt-two-period}
+	The average untreated trend is the same in treated and untreated groups:
+	\begin{align}
+		\E[Y_{i2}(0)-Y_{i1}(0)\given D_i=1]
+		=
+		\E[Y_{i2}(0)-Y_{i1}(0)\given D_i=0].
+		\label{eq-pt-two-period}
+	\end{align}
+\end{assumption}
+
+\begin{remark}[Comparison with Random Assignment]
+	Random assignment would imply that the full distribution of untreated potential outcomes is the same across $D_i=1$ and $D_i=0$.
+	\autoref{ass-pt-two-period} only requires equality of the \emph{mean change} in untreated outcomes.
+	This is still strong, but weaker than full independence.
+\end{remark}
+
+\begin{theorem}[Identification of the Two-Period \glsentryshort{att}]\label{thm-did-identification}
+	Under \autoref{ass-two-period-sampling}, \autoref{ass-two-period-no-anticipation}, and \autoref{ass-pt-two-period},
+	\begin{align}
+		\begin{aligned}
+			\tau_{\mathrm{ATT}}
+			&=
+			\big(\E[Y_{i2}\given D_i=1]-\E[Y_{i1}\given D_i=1]\big) \\
+			&\mathrel{-}
+			\big(\E[Y_{i2}\given D_i=0]-\E[Y_{i1}\given D_i=0]\big).
+		\end{aligned}
+		\label{eq-did-identification}
+	\end{align}
+\end{theorem}
+\begin{proof}
+	By \autoref{ass-two-period-no-anticipation},
+	\begin{align}
+		\E[Y_{i2}\given D_i=1]-\E[Y_{i1}\given D_i=1]
+		&=
+		\E[Y_{i2}(1)-Y_{i1}(0)\given D_i=1] \nonumber\\
+		&=
+		\E[Y_{i2}(1)-Y_{i2}(0)\given D_i=1] \nonumber\\
+		&\mathrel{+}
+		\E[Y_{i2}(0)-Y_{i1}(0)\given D_i=1].
+	\end{align}
+	Subtract
+	\begin{align}
+		\E[Y_{i2}\given D_i=0]-\E[Y_{i1}\given D_i=0]
+		=
+		\E[Y_{i2}(0)-Y_{i1}(0)\given D_i=0],
+	\end{align}
+	and apply \autoref{ass-pt-two-period}.
+\end{proof}
+
+\begin{remark}[Sample \glsentryshort{did} Estimator]
+	Let $N_1\coloneqq\sum_{i=1}^{n}D_i$ and $N_0\coloneqq\sum_{i=1}^{n}(1-D_i)$.
+	The sample analogue of \eqref{eq-did-identification} is
+	\begin{align}
+		\hat\tau^{\mathrm{DiD}}
+		&\coloneqq
+		\frac1{N_1}\sum_{i=1}^{n} D_i(Y_{i2}-Y_{i1})
+		-
+		\frac1{N_0}\sum_{i=1}^{n} (1-D_i)(Y_{i2}-Y_{i1}).
+	\end{align}
+	Under the assumptions above and regularity conditions, we have $\hat\tau^{\mathrm{DiD}}\pto\tau_{\mathrm{ATT}}$.
+\end{remark}
+
+\subsection{Fixed-Effects}
+
+The \gls*{did} estimate can be motivated through an additive fixed-effects model:
+\begin{align}
+	\E Y_{it}(0) &= \alpha_i + \lambda_t, \\
+	\E Y_{it}(1) &= \beta + \E Y_{it}(0),
+\end{align}
+where $\alpha_i$ is a unit fixed effect and $\lambda_t$ is a time fixed effect.
+Hence the observed outcome satisfies
+\begin{align}
+	\E Y_{it} = \alpha_i + \lambda_t + \beta D_{it}.
+	\label{eq-twfe-two-period}
+\end{align}
+Taking time differences removes $\alpha_i$,
+and then comparing treated and untreated units removes the common time effect $\lambda_2-\lambda_1$.
+This gives the same double-difference formula as \eqref{eq-did-identification}.
+
+\begin{proposition}[Algebraic Equivalence of Two-Period \glsentryshort{did} and \glsentryshort{twfe}]\label{prop-did-twfe-equivalence}
+	In a balanced two-period panel,
+	the coefficient on $D_{it}$ from the regression
+	\begin{align}
+		Y_{it} \sim \alpha_i + \lambda_t + \beta D_{it}
+	\end{align}
+	equals $\hat\tau^{\mathrm{DiD}}$ exactly.
+\end{proposition}
+\begin{proof}
+	Omitted.
+	It follows from the Frisch-Waugh-Lovell theorem and the fact that the residualized regressor is a scaled version of $D_{it}-\bar D_t$.
+\end{proof}
+
+\begin{remark}[Interpretation]
+	The proposition is special to the two-period setting.
+	It does \emph{not} imply that \gls*{twfe} remains harmless in longer panels with staggered treatment timing.
+	The fact that this does not generalize to multiple periods is a key motivation of the event-study and \gls*{did} literature.
+\end{remark}
+
+\section{Multiple Periods and Staggered Adoption}
+
+Now suppose we observe a balanced panel over periods $t=1,\dots,T$.
+Treatment is absorbing:
+once a unit is treated, it remains treated thereafter.
+Define the cohort indicator
+\begin{align}
+	G_i \in \{2,\dots,T,\infty\},
+\end{align}
+where $G_i=g$ means unit $i$ first becomes treated in period $g$,
+and $G_i=\infty$ means unit $i$ is never treated.
+Then the realized treatment path is
+\begin{align}
+	D_{it} = \one\{t\ge G_i\}.
+	\label{eq-staggered-adoption-path}
+\end{align}
+
+\begin{assumption}[Staggered Adoption]\label{ass-staggered-adoption}
+	For all $i$ and all $t\ge2$,
+	\begin{align}
+		D_{it}\ge D_{i,t-1}.
+	\end{align}
+\end{assumption}
+Let $Y_{it}(g)$ denote the potential outcome at time $t$
+if the unit first became treated in period $g$.
+The never-treated path is indexed by $g=\infty$,
+so $Y_{it}(\infty)$ is the untreated potential outcome at time $t$.
+
+\begin{assumption}[Sampling in the Staggered-Adoption Design]\label{ass-staggered-sampling}
+	There exists a random vector $\big(\{Y_{it}(g)\}_{t,g},G_i\big)$ with support $G_i\in\{2,\dots,T,\infty\}$.
+	Each unit is an \gls*{iid} draw from this distribution.
+\end{assumption}
+
+\begin{assumption}[No Anticipation]\label{ass-staggered-no-anticipation}
+	For every $g$ and every $t<g$,
+	\begin{align}
+		Y_{it}(g)=Y_{it}(\infty).
+	\end{align}
+\end{assumption}
+
+\begin{definition}[Cohort-Time \gls*{att}]\label{def-cohort-time-att}
+	The \emph{Cohort-Time \gls*{att}} for cohort/group $g$ at time $t$ is given by
+	\begin{align}
+		\mathrm{ATT}(g,t)
+		\coloneqq
+		\E[Y_{it}(g)-Y_{it}(\infty)\given G_i=g],
+		\qquad t\ge g.
+		\label{eq-att-gt}
+	\end{align}
+\end{definition}
+
+\subsection{Identification Using the Never-Treated Group}
+
+\begin{assumption}[Parallel Trends Relative to Never-Treated]\label{ass-pt-never-treated}
+	For every treated cohort $g\in\{2,\dots,T\}$ and every $t\ge g$,
+	\begin{align}
+		\E[Y_{it}(\infty)-Y_{i,t-1}(\infty)\given G_i=g]
+		=
+		\E[Y_{it}(\infty)-Y_{i,t-1}(\infty)\given G_i=\infty].
+		\label{eq-pt-never-treated}
+	\end{align}
+\end{assumption}
+
+\begin{theorem}[Identification with Never-Treated Controls]\label{thm-att-never-treated}
+	Under \autoref{ass-staggered-adoption}, \autoref{ass-staggered-sampling},
+	\autoref{ass-staggered-no-anticipation}, and \autoref{ass-pt-never-treated},
+	for every $t\ge g$,
+	\begin{align}
+		\mathrm{ATT}(g,t)
+		=
+		\E[Y_{it}-Y_{i,g-1}\given G_i=g]
+		-
+		\E[Y_{it}-Y_{i,g-1}\given G_i=\infty].
+		\label{eq-att-never-treated}
+	\end{align}
+\end{theorem}
+\begin{proof}
+	Consider the following:
+	\begin{align}
+		\E(Y_{it}-Y_{i,g-1}\given G_i=g)
+		&= \E(Y_{it}(g)-Y_{i,g-1}(g)\given G_i=g) \\
+		&= \E(Y_{it}(g)-Y_{i,g-1}(\infty)\given G_i=g) \qquad\text{by \autoref{ass-staggered-no-anticipation}} \\
+		&= \E(Y_{it}(g)-Y_{it}(\infty) + Y_{it}(\infty)-Y_{i,g-1}(\infty)\given G_i=g) \\
+		&= \mathrm{ATT}(g,t) + \sum_{s=g-1}^{t-1} \E(Y_{i,s+1}(\infty)-Y_{is}(\infty)\given G_i=\infty) \\
+		&= \mathrm{ATT}(g,t) + \E(Y_{it}(\infty)-Y_{i,g-1}(\infty)\given G_i=\infty).
+	\end{align}
+	where the fourth equality is by \autoref{ass-pt-never-treated},
+	i.e., replacing the condition $\{G_i=g\}$ with $\{G_i=\infty\}$.
+\end{proof}
+
+\subsection{Identification Using the Not-Yet-Treated Group}
+
+\begin{assumption}[Parallel Trends Relative to Not-Yet-Treated]\label{ass-pt-not-yet}
+	For every treated cohort $g\in\{2,\dots,T\}$ and every $t\ge g$,
+	\begin{align}
+		\E[Y_{it}(\infty)-Y_{i,t-1}(\infty)\given G_i=g]
+		=
+		\E[Y_{it}(\infty)-Y_{i,t-1}(\infty)\given G_i>t].
+		\label{eq-pt-not-yet}
+	\end{align}
+\end{assumption}
+
+\begin{remark}
+	Unlike identification using never-treated group,
+	the control group $\{G_i>t\}$ changes with time $t$.
+	As a result, \autoref{ass-pt-not-yet} and \autoref{ass-pt-never-treated} do not nest each other:
+	It is possible that parallel trends holds only for the never-treated group, and it fails when we condition on the not-yet-treated group;
+	it is also possible that parallel trends holds only for the not-yet-treated group, and it fails when we condition only on the never-treated group.
+	They are simply different assumptions.
+\end{remark}
+
+\begin{theorem}[Identification with Not-Yet-Treated Controls]\label{thm-att-not-yet}
+	Under \autoref{ass-staggered-adoption}, \autoref{ass-staggered-sampling},
+	\autoref{ass-staggered-no-anticipation}, and \autoref{ass-pt-not-yet},
+	for every $t\ge g$,
+	\begin{align}
+		\mathrm{ATT}(g,t)
+		=
+		\E[Y_{it}-Y_{i,g-1}\given G_i=g]
+		-
+		\E[Y_{it}-Y_{i,g-1}\given D_{it}=0].
+		\label{eq-att-not-yet}
+	\end{align}
+\end{theorem}
+\begin{proof}
+	The proof follows the exact same logic from the proof of \autoref{thm-att-never-treated}
+	by recognizing that $\{G_i>t\}=\{D_{it}=0\}$.
+\end{proof}
+
+\subsection{Aggregation}
+
+The collection $\{\mathrm{ATT}(g,t)\}_{t\ge g}$ is high-dimensional.
+Common summary measures are weighted averages of these cohort-time effects.
+
+\begin{definition}[Dynamic Effects]
+	For exposure length $e\ge0$, define
+	\begin{align}
+		\theta(e)
+		\coloneqq
+		\sum_{g:\,g+e\le T}
+		\mathrm{ATT}(g,g+e)\Pr(G_i=g\given G_i+e\le T).
+		\label{eq-dynamic-effect}
+	\end{align}
+\end{definition}
+
+\begin{remark}[Interpretation]
+	Comparing $\theta(e)$ and $\theta(e')$ mixes two forces:
+	changes in treatment effects over exposure length and changes in the cohort composition
+	through the weights $\Pr(G_i=g\given G_i+e\le T)$.
+\end{remark}
+
+\begin{definition}[Group and Calendar Aggregates]
+	Two other useful summaries are
+	\begin{align}
+		\theta(g)
+		&\coloneqq
+		\frac1{T-g+1}\sum_{t=g}^{T}\mathrm{ATT}(g,t), \\
+		\theta(t)
+		&\coloneqq
+		\sum_{g:\,g\le t}\Pr(G_i=g\given G_i\le t)\mathrm{ATT}(g,t).
+	\end{align}
+	The first averages treatment effects within a cohort,
+	and the second aggregates across cohorts at a common calendar date.
+\end{definition}
+
+\begin{remark}[Weights]
+	There are many other ways to aggregate $\{\mathrm{ATT}(g,t)\}_{t\geq g}$.
+	Any convex average of these effects is a valid summary measure:
+	\begin{align}
+		\sum_{g} \sum_{t\ge g} \omega_{gt} \mathrm{ATT}(g,t)
+	\end{align}
+	for some nonnegative weights $\{\omega_{gt}\}$ that sum to one.
+	It is finding a meaningful set of weights that is the challenge.
+\end{remark}
+
+\section{The problem of \glsentrylong{twfe}}\label{sec-twfe}
+
+If weighting these cohort-time effects is not satisfactory,
+then can we turn back to our good old friend, the \gls*{twfe} regression?
+That is, if we run the regression
+\begin{align}\label{eq-twfe-staggered}
+	Y_{it} \sim \alpha_i + \lambda_t + \beta D_{it},
+\end{align}
+does $\beta$ estimate a meaningful summary of the $\{\mathrm{ATT}(g,t)\}$?
+The answer is \textsc{No}.
+The \gls*{twfe} estimator suffers from the problem of \emph{negative weights}.
+To understand this problem, we will discuss Goodman-Bacon decomposition and the \emph{forbidden comparisons}.
+
+% TODO Evaluating the Parallel Trends Assumption
+% TODO Event Study
+% TODO Forbidden Comparisons (also figure)
+% TODO Bacon Decomposition
+
+% TODO Standard Errors
+
+\subsection{Goodman-Bacon Decomposition}\label{sec-bacon-decomposition}
+
+\begin{figure}[t]
+	\centering
+	\includegraphics[width=0.8\textwidth]{figures/goodman-bacon-decomposition.jpg}
+	\caption{All possible $2\times2$ \gls*{did}s when there are an early-treated group, a later-treated group, and a never-treated group.}
+	\subcaption*{Note: This figure is Fig.\ 2 in \textcite{goodman-bacon-2021}.}
+	\label{fig-bacon-decomposition}
+\end{figure}
+
+\textcite{goodman-bacon-2021} shows that the \gls*{ols} estimate $\hat\beta$ in
+the \gls*{twfe} regression \eqref{eq-twfe-staggered} can be expressed as a
+weighted average of all possible $2\times2$ \gls*{did} estimators.
+To demonstrate the decomposition, consider a setting where there are three group:
+\begin{enumerate}
+	\item An early-treated group $k$.
+	\item A later-treated group $\ell$.
+	\item A never-treated group $U$.
+\end{enumerate}
+In general, if there
+are $K$ eventually treated groups, there are $K^2$ possible $2\times 2$ \gls*{did}s.
+In our case, we have four possible $2\times2$ \gls*{did}s, shown in \autoref{fig-bacon-decomposition},
+where each panel compares two groups with one group as control:
+\begin{enumerate}
+	\item \textsc{Panel A}: Comparing $k$ against $U$: $\beta^{2\times2}_{kU}$
+	\item \textsc{Panel B}: Comparing $\ell$ against $U$: $\beta^{2\times2}_{\ell U}$
+	\item \textsc{Panel C}: Comparing $k$ against $\ell$: $\beta^{2\times2,k}_{k\ell}$ (using $\ell$ as control)
+	\item \textsc{Panel D}: Comparing $\ell$ against $k$: $\beta^{2\times2,\ell}_{k\ell}$ (using $k$ as control)
+\end{enumerate}
+Then, Goodman-Bacon decomposition says that the \gls*{twfe} estimate $\hat\beta$ is a weighted average of these four $2\times2$ \gls*{did} estimates
+where all the weights are positive and sum to one.
+The general case with $K$ eventually treated groups is stated in the following theorem.
+
+\begin{theorem}[Goodman-Bacon Decomposition]\label{thm-bacon-decomposition}
+	Assume that the data contain $k=1,...,K$ timing groups of units ordered by the time when they receive a binary treatment,
+	$k\in(1,T]$.
+	There may be one timing group $U$ that includes units that never receive treatment.
+	The \gls*{ols} estimate $\hat\beta$ in a \gls*{twfe} regression \eqref{eq-twfe-staggered} is a weighted average of
+	all possible two-by-two \gls*{did} estimators
+	\begin{align}
+		\hat\beta =
+		\sum_{k\neq U} s_{kU} \hat{\beta}_{kU}^{2\times 2}
+		+
+		\sum_{k\neq U} \sum_{\ell>k}
+		\left[
+			s_{k\ell}^k \hat{\beta}_{k\ell}^{2\times 2,k} + s_{\ell k}^\ell \hat{\beta}_{k\ell}^{2\times 2,\ell}
+		\right]
+	\end{align}
+	where $\{s_{kU}\}$ and $\{s_{k\ell}^k,s_{k\ell}^\ell\}$ are positive
+	weights proportional to timing group sizes and the variance of the
+	treatment dummy in each pair such that
+	\begin{align}
+		\sum_{k\neq U}s_{kU}+\sum_{k\neq U}\sum_{\ell>k}(s_{k\ell}^{k}+s_{k\ell}^\ell)=1.
+	\end{align}
+\end{theorem}
+\begin{proof}
+	Omitted.
+	This is Theorem 1 in \textcite{goodman-bacon-2021}.
+\end{proof}
+
+If all the weights are positive and the $2\times2$ \gls*{did} estimates are all positive, then what is the problem with \gls*{twfe}?
+The problem lies in the fact that some of the $2\times2$ \gls*{did}s are \emph{forbidden comparisons},
+i.e., they use early-treated units as controls for later-treated units,
+which is the case of \textsc{Panel D} in \autoref{fig-bacon-decomposition}.
+
+\subsection{Forbidden Comparison}
+
+A \emph{forbidden comparison} is a $2\times2$ \gls*{did} that uses
+already-treated units as controls for later-treated units. This is
+\emph{forbidden} because we only assume parallel trends for \emph{untreated}
+potential outcomes, and already-treated units are not untreated. Running a
+\gls*{did} with forbidden comparisons results in a biased estimate of the
+intended treatment effect.%
+\footnote{It is said that the phrase \emph{forbidden comparison} is first introduced by \textcite{borusyak-jaravel-spiess-2024} when it was still a working paper in 2017.}
+
+To demonstrate this bias, consider the simplified setting considered in
+\autoref{sec-bacon-decomposition} with two treated groups $k$ and $\ell$ and
+one never-treated group $U$. In particular, focus on the comparison presented
+in \textsc{Panel D} of \autoref{fig-bacon-decomposition}.
+In this comparison, there is no never-treated group or not-yet-treated group to serve as a control.
+Hence, we strengthen the parallel trends to hold for already-treated units for a clean bias decomposition.
+
+\begin{assumption}[Parallel Trends Relative to Already-Treated Group]\label{ass-pt-already-treated}
+	For treated cohort $g\in\{\ell\}$ and $t\geq g$
+	\begin{align}
+		\E[Y_{it}(\infty)-Y_{i,t-1}(\infty)\given G_i=g]
+		=
+		\E[Y_{it}(\infty)-Y_{i,t-1}(\infty)\given G_i=k].
+	\end{align}
+	In particular, we have $t=\ell$ and $t-1=k$.
+\end{assumption}
+
+\begin{remark}
+	\autoref{ass-pt-already-treated} is not crucial for the main message of negative weights.
+	In fact, without \autoref{ass-pt-already-treated},
+	the bias of forbidden comparison could be even more severe. 
+\end{remark}
+
+With this strengthened parallel trends assumption,
+we can work out what the $2\times 2$ \gls*{did} of \textsc{Panel D} identifies cleanly:
+\begin{align*}
+	\beta^{2\times2,\ell}_{k\ell}
+	&= \E(Y_{i\ell}-Y_{ik}\given G_i=\ell) - \E(Y_{i\ell}-Y_{ik}\given G_i=k) \\
+	&= \E(Y_{i\ell}(\ell)-Y_{ik}(\infty)\given G_i=\ell) \qquad\text{by \autoref{ass-staggered-no-anticipation}} \\
+	&\quad- \E(Y_{i\ell}(k)-Y_{ik}(k)\given G_i=k)  \\
+	&= \E(Y_{i\ell}(\ell)-\yellow{Y_{i\ell}(\infty)}\given G_i=\ell) \\
+	&\quad+ \E(\yellow{Y_{i\ell}(\infty)}-Y_{ik}(\infty)\given G_i=\ell) \\
+	&\quad- \E(Y_{i\ell}(k)-Y_{ik}(k)\given G_i=k) \\
+	&= \mathrm{ATT}(\ell,\ell) \qquad\text{by definition of ATT given in \eqref{eq-att-gt}}\\
+	&\quad+ \E(Y_{i\ell}(\infty)-Y_{ik}(\infty)\given G_i=\ell) \qquad\text{parallel trend in \autoref{ass-pt-already-treated}}\\
+	&\quad- \E(Y_{i\ell}(k)-\blue{Y_{i\ell}(\infty)}\given G_i=k) \qquad\text{equals $\mathrm{ATT}(k,\ell)$ by \eqref{eq-att-gt}}\\
+	&\quad+ \E(Y_{ik}(k)-\green{Y_{ik}(\infty)}\given G_i=k) \qquad\text{equals $\mathrm{ATT}(k,k)$ by \eqref{eq-att-gt}}\\
+	&\quad- \E(\blue{Y_{i\ell}(\infty)}-\green{Y_{ik}(\infty)}]\given G_i=k) \qquad\text{parallel trend in \autoref{ass-pt-already-treated}} \\
+	&= \mathrm{ATT}(\ell,\ell) - \mathrm{ATT}(k,\ell) + \mathrm{ATT}(k,k).
+\end{align*}
+Not only does $\beta^{2\times2,\ell}_{k\ell}$ not identify $\mathrm{ATT}(\ell,\ell)$,
+the bias term introduces a \emph{negative weight} for $\mathrm{ATT}(k,\ell)$.
+Unless the treatment effects are homogeneous, the estimate of $\mathrm{ATT}(\ell,\ell)$ is biased in \gls*{twfe}.
+Since this \emph{forbidden comparison} is included in \gls*{twfe} estimate of $\hat\beta$ by \autoref{thm-bacon-decomposition},
+the problem of \emph{negative weights} could be present in the \gls*{twfe} estimate.
+It is easy to workout examples in which the negative weights carries over to the \gls*{twfe} estimator after aggregation.
+
+\subsection{New Estimators for \gls*{did} with Multiple Time Periods}
+
+\begin{table}[t]
+	\centering
+	\begin{tabular}{ll}
+		\toprule
+		Command & Paper \\
+		\midrule
+		\Verb"did_multiplegt"     & \textcite{de-chaisemartin-dhaultfoeuille-2020} \\
+		\Verb"csdid"              & \textcite{callaway-santanna-2021} \\
+		\Verb"eventstudyinteract" & \textcite{sun-abraham-2021} \\
+		\Verb"did_imputation"     & \textcite{borusyak-jaravel-spiess-2024} \\
+		\bottomrule
+	\end{tabular}
+	\caption{Some Stata Commands for \gls*{did} with Multiple Time Periods.}
+	\label{tab-did-commands}
+\end{table}
+
+Since \gls*{twfe} is generally not an appropriate estimator for staggered-adoption event studies,
+a large number of alternative event-study estimators have been proposed. As we discussed in
+\autoref{sec-twfe}, a satisfactory event-study estimator must satisfy two criteria.
+First, it must avoid forbidden comparisons. Second, it must employ a meaningful weighting
+scheme for aggregating the cohort-time treatment effects. The proposed estimators differ in
+how they accomplish these two goals, and in the settings under which they are valid.
+\autoref{tab-did-commands} lists several Stata commands that implement these estimators.
+
+\begin{remark}
+	As of 2026, a common empirical practice is to report the conventional \gls*{twfe}
+	event-study specification as a benchmark, and to present newer staggered-\gls*{did}
+	estimators, such as those listed in \autoref{tab-did-commands}, as robustness checks.
+	A particularly common presentation is to superimpose event-study estimates from several
+	estimators on the same figure and to argue that the substantive conclusions are robust
+	across specifications.
+\end{remark}
+
+\section*{Acronyms}
+\printglossaries
+\printbibliography
+
+\end{document}
