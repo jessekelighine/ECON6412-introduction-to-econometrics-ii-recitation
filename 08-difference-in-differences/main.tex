@@ -426,7 +426,7 @@ Common summary measures are weighted averages of these cohort-time effects.
 	It is finding a meaningful set of weights that is the challenge.
 \end{remark}
 
-\section{The problem of \glsentrylong{twfe}}\label{sec-twfe}
+\section{The Problem with \glsentrylong{twfe}}\label{sec-twfe}
 
 If weighting these cohort-time effects is not satisfactory,
 then can we turn back to our good old friend, the \gls*{twfe} regression?
@@ -478,7 +478,7 @@ The general case with $K$ eventually treated groups is stated in the following t
 	There may be one timing group $U$ that includes units that never receive treatment.
 	The \gls*{ols} estimate $\hat\beta$ in a \gls*{twfe} regression \eqref{eq-twfe-staggered} is a weighted average of
 	all possible two-by-two \gls*{did} estimators
-	\begin{align}
+	\begin{align}\label{eq-bacon-decomposition}
 		\hat\beta =
 		\sum_{k\neq U} s_{kU} \hat{\beta}_{kU}^{2\times 2}
 		+
@@ -559,7 +559,7 @@ the bias term introduces a \emph{negative weight} for $\mathrm{ATT}(k,\ell)$.
 Unless the treatment effects are homogeneous, the estimate of $\mathrm{ATT}(\ell,\ell)$ is biased in \gls*{twfe}.
 Since this \emph{forbidden comparison} is included in \gls*{twfe} estimate of $\hat\beta$ by \autoref{thm-bacon-decomposition},
 the problem of \emph{negative weights} could be present in the \gls*{twfe} estimate.
-It is easy to workout examples in which the negative weights carries over to the \gls*{twfe} estimator after aggregation.
+It is easy to workout examples in which the negative weights carries over to the \gls*{twfe} estimator after aggregation \eqref{eq-bacon-decomposition}.
 
 \subsection{New Estimators for \gls*{did} with Multiple Time Periods}
 

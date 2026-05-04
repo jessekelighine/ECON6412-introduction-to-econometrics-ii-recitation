@@ -1,0 +1,823 @@
+%!TEX program = xelatex
+\documentclass[a4paper,12pt]{article}
+\usepackage{fontspec}\defaultfontfeatures{Ligatures=TeX}
+\usepackage[a4paper,vmargin={3cm,3.5cm},hmargin={3cm,3cm}]{geometry}
+%-----------------------------------------------------------------------------%
+\usepackage{settings}
+%-----------------------------------------------------------------------------%
+%%% Title %%%
+\title{G6412 Recitation Notes: Standard Errors}
+\author{Jesse Chieh Chen\\\href{mailto:cc5229@columbia.edu}{cc5229@columbia.edu}}
+\date{\today}
+%-----------------------------------------------------------------------------%
+
+\begin{document}
+
+\maketitle
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=0.8\textwidth]{figures/xkcd-2533.jpg}
+	\caption{Cueball and Megan Confused about Standard Errors.}
+	\subcaption*{\small Source: \url{https://xkcd.com/2533/}.}
+	\label{fig-xkcd-2533}
+\end{figure}
+
+\noindent
+% Standard errors are not just a reporting convention;
+% they are a crucial part of the hypothesis testing and confidence interval construction.
+In this note, we discuss heteroskedasticity-robust and cluster-robust standard errors,
+critical value adjustments for small samples, and bootstrap inference.
+
+\section{The General Inference Problem}
+
+Suppose $\{(Y_i,X_i)\}_{i=1}^{N}$ are observations, where $Y_i\in\reals$ and $X_i\in\reals^K$.
+Consider the linear regression and the corresponding \gls*{ols} estimator
+\begin{align}
+	Y_i = X_i\T\beta_0 + u_i
+	\implies
+	\hat\beta
+	=
+	(\XX\T\XX)\inv \XX\T \yy
+	\label{eq-linear-model}
+\end{align}
+where $\XX=(X_1,...,X_N)\T$ is the $N\times K$ design matrix and $\yy=(Y_1,...,Y_N)\T$ is the $N\times 1$ outcome vector.
+Under standard regularity conditions,
+\begin{align}
+	\sqrt{N}(\hat\beta-\beta_0)\dto \mathcal{N}(0,V).
+	\label{eq-asymp-normal-beta}
+\end{align}
+To test a linear restriction $R\T\beta_0=0$ or form a confidence interval for $R\T\beta_0$,
+we need a consistent estimator $\hat V$ of $V$,
+as the constructed $\alpha$-level test for $H_0:\beta=\beta_0$ is given by
+\begin{align}
+	\left|
+	\frac{\sqrt{n} R\T\hat\beta}{\sqrt{R\T \hat V R}}
+	\right|
+	> z_{1-\alpha/2}
+\end{align}
+where $z_{1-\alpha/2}$ is the $1-\alpha/2$ quantile of the standard normal distribution.
+There are several aspects of this inference problem that can go wrong:
+\begin{enumerate}
+	\item The variance could be \emph{wrong}. E.g., the standard errors should be clustered.
+	\item The variance could be \emph{imprecise}. E.g., the finite-sample performance of the variance estimator is poor.
+	\item The critical value could be \emph{imprecise}. E.g., the $z$-critical value is not a good approximation to the finite-sample distribution of the test statistic.
+\end{enumerate}
+
+\section{Heteroskedasticity-Robust Standard Errors}
+
+\subsection{Eicker-Huber-White, Sandwich, and HC0}
+
+Assume for now that observations are independent across $i$ and satisfy the exogeneity restriction $\E(u_i\given X_i)=0$.
+Conditional on the design matrix $\XX$, the asymptotic variance of $\hat\beta$ is
+\begin{align}
+	V
+	=
+	Q_{XX}\inv \Omega Q_{XX}\inv
+	\quad\text{where}\quad
+	Q_{XX} = \E (X_i X_i\T)
+	\text{ and }
+	\E(u_i^2 X_i X_i\T) = \Omega.
+	\label{eq-sandwich-pop}
+\end{align}
+The direct sample analogue of the expression \eqref{eq-sandwich-pop}
+is known as the Eicker-Huber-White or HC0 sandwich estimator.
+\begin{definition}[Eicker-Huber-White]\label{def-hc0}
+	The Eicker-Huber-White covariance estimator, also known as HC0 or sandwich covariance estimator, is given by
+	\begin{align}
+		\hat V_{\mathrm{HC0}}
+		&\coloneqq
+		(\XX\T\XX)\inv
+		\left(
+		\sum_{i=1}^{N}\hat u_i^2 X_iX_i\T
+		\right)
+		(\XX\T\XX)\inv \\
+		&\equiv
+		(\XX\T\XX)\inv
+		\Big(
+		\XX\T \diag(\hat u_1^2,...,\hat u_N^2) \XX
+		\Big)
+		(\XX\T\XX)\inv
+		\label{eq-hc0}
+	\end{align}
+	where $\hat u_i \coloneqq Y_i - X_i\T\hat\beta$ is the $i$-th residual.
+\end{definition}
+
+\begin{remark}
+	Note that we use $\hat V_{\text{HC0}}$ to denote the estimator of the variance of $\hat\beta$,
+	not $\sqrt{n}(\hat\beta-\beta_0)$.
+	This is the convention in the literature on robust standard errors.
+\end{remark}
+
+\begin{theorem}[Consistency of HC0]\label{thm-consistency-hc0}
+	Under regularity conditions, the HC0 estimator is consistent for $V$ even under heteroskedasticity:
+	\begin{align*}
+		N \cdot \hat V_{\mathrm{HC0}} \pto V.
+	\end{align*}
+\end{theorem}
+\begin{proof}
+	Omitted. See \textcite{hansen-2022} Chapter 4.14 Covariance Matrix Estimation Under Heteroskedasticity.
+\end{proof}
+
+\subsubsection{Leverage and the Bias of HC0}
+
+Define the projection matrix
+\begin{align}
+	H \coloneqq \XX(\XX\T\XX)\inv \XX\T
+\end{align}
+and let $h_i = H_{ii}$ denote the \emph{leverage} of observation $i$.
+
+\begin{proposition}[Properties of Leverage]\label{prop-leverage}
+	The leverage $h_i$ satisfies
+	\begin{enumerate}
+		\item $0\le h_i\le 1$ for all $i$.
+		\item $\sum_{i=1}^{N} h_i = K$.
+		\item $h_i\geq\frac1n$ if the design includes an intercept.
+	\end{enumerate}
+\end{proposition}
+\begin{proof}
+	Let $e_i$ denote the $i$th standard basis vector in $\reals^N$.
+	Since $h_i = e_i\T H e_i$, it is enough to study the projection $H=\XX(\XX\T\XX)\inv\XX\T$.
+	Since $H$ is idempotent and symmetric, we have
+	\begin{align}
+		h_i
+		=
+		e_i\T H e_i
+		=
+		e_i\T H^2 e_i
+		=
+		(He_i)\T(He_i)
+		=
+		\|He_i\|^2
+		\ge 0.
+	\end{align}
+	Similarly, $I-H$ is also idempotent and symmetric, so
+	\begin{align}
+		1-h_i
+		=
+		e_i\T(I-H)^2e_i
+		=
+		\|(I-H)e_i\|^2
+		\ge 0.
+	\end{align}
+	Thus, we have $h_i\in[0,1]$ for all $i$.
+	For the second part, note that
+	\begin{align}
+		\sum_{i=1}^{N} h_i
+		&=
+		\tr(H)
+		= \tr(\XX(\XX\T\XX)\inv \XX\T)
+		= \tr(\XX\T\XX(\XX\T\XX)\inv)
+		= K.
+	\end{align}
+	Finally, if the design includes an intercept, then $H\one = \one$ where $\one$ is the $N\times 1$ vector of ones.
+	Then, we have
+	\begin{align}
+		e_i = \frac1N \one + \left(e_i - \frac1N\one\right)
+		\implies
+		H e_i = \frac1N \one + H \left(e_i - \frac1N\one\right).
+	\end{align}
+	Since $H\one=\one$, we have that $\one$ is orthogonal to $H\left(e_i-\frac1N\one\right)$.
+	Therefore, we have
+	\begin{align}
+		h_i &= \| H e_i \|^2 = \left\|\frac1N \one\right\|^2 + \left\|H\left(e_i-\frac1N\one\right)\right\|^2 \ge \frac1N.
+		\qedhere
+	\end{align}
+\end{proof}
+
+\begin{remark}[Interpretation of $h_i$]
+	To gain some intuition for leverage, consider the special case of a single regression with an intercept.
+	Then, the leverage of observation $i$ is
+	\begin{align}
+		h_i = \frac1n + \frac{(X_i-\bar{X})^2}{\sum_{j=1}^{n}(X_j-\bar{X})^2}
+		\quad\text{where}\quad
+		\bar{X} = \frac1n \sum_{j=1}^{n} X_j.
+	\end{align}
+	Hence, $h_i$ is large when $X_i$ is far from the mean $\bar{X}$, and it is small when $X_i$ is close to $\bar{X}$.
+	When there is more than one regressor, leverage is larger when $X_i$ is far from $\bar{X}$,
+	especially in a direction where the sample has little variation. 
+\end{remark}
+
+\begin{remark}[Another Interpretation of $h_i$]
+	The leverage $h_i$ can also be interpreted as the weight you put on your own $y_i$ to predict yourself.
+	To see this, note that the fitted value $\hat y_i$ can be written as
+	\begin{align}
+		\hat y_i
+		= e_i\T \XX \hat\beta
+		= e_i\T H \yy
+		= e_i\T H \sum_{j=1}^n e_j y_j
+		= h_i y_i + \sum_{j\neq i} H_{ij} y_j.
+	\end{align}
+	The leverage $h_i$ is the weight on $y_i$ in this linear prediction of $\hat y_i$.
+	Putting a lot of weight on your own $y_i$ in predicting yourself is not good:
+	It means that your fitted value is very sensitive to your own $y_i$, and
+	hence the residual $\hat u_i = y_i - \hat y_i$ is likely to be small even
+	if the true error $u_i$ is large.
+\end{remark}
+
+\begin{proposition}\label{prop-hc0-bias}
+	Suppose the regression errors are conditionally homoskedastic:
+	$\E(u_i^2\given \XX) = \sigma^2$
+	$\forall i\in\{1,....N\}$.
+	Then,
+	\begin{align}
+		\E(\hat u_i^2\given \XX) = \sigma^2(1-h_i).
+		\label{eq-residual-bias}
+	\end{align}
+\end{proposition}
+\begin{proof}
+	Write the residual vector as $\hat \uu = (I-H)\uu$ where $\uu=(u_1,...,u_N)\T$.
+	Conditional on $\XX$, we have
+	\begin{align}
+		\E[\hat \uu\hat \uu\T\given \XX]
+		&=
+		(I-H)\E[\uu\uu\T\given \XX](I-H)
+		=
+		\sigma^2(I-H),
+	\end{align}
+	since $H$ is idempotent.
+	Taking the $i$-th diagonal entry yields \eqref{eq-residual-bias}.
+\end{proof}
+
+\begin{remark}[Implication for HC0]
+	The immediate implication of \autoref{prop-hc0-bias} for HC0 is that it is biased downward even under homoskedasticity in finite samples.
+	To see this, note that
+	\begin{align}
+		\E\left[
+			\frac1N \sum_{i=1}^{N} \hat u_i^2 X_iX_i\T
+			\given[\middle] \XX
+		\right]
+		&=
+		\frac1N \sum_{i=1}^{N} \E(\hat u_i^2\given \XX) X_iX_i\T
+		=
+		\frac1N \sum_{i=1}^{N} \sigma^2(1-h_i) X_iX_i\T.
+	\end{align}
+	The extra $(1-h_i)$ term makes HC0 biased downward relative to the population variance $\sigma^2 Q_{XX}$, and the bias is worse when leverage $h_i$ is large.
+	Since residuals $\hat u_i^2$ systematically understate the unobserved squared errors $u_i^2$,
+	HC0 can have poor finite-sample performance.
+\end{remark}
+
+\subsection{Finite-Sample Corrections to HC0}
+
+The most common finite-sample corrections modify HC0 by rescaling the residuals.
+
+\begin{definition}[HC1]
+	The HC1 covariance estimator is
+	\begin{align}
+		\hat V_{\mathrm{HC1}}
+		\coloneqq
+		\frac{N}{N-K}\hat V_{\mathrm{HC0}}.
+		\label{eq-hc1}
+	\end{align}
+\end{definition}
+
+\begin{remark}[Interpretation]
+	HC1 is a degrees-of-freedom correction.
+	It is the heteroskedastic analogue of replacing $N$ by $N-K$ in the classical unbiased estimator of $\sigma^2$.
+	Another way to think about this is that if $h_i$'s are all equal to $K/N$, then HC1 corrects for the bias of HC0 exactly.
+	This correction is global: every observation is adjusted by the same factor.
+\end{remark}
+
+\begin{definition}[HC2 and HC3]
+	The HC2 and HC3 covariance estimators are
+	\begin{align}
+		\hat V_{\mathrm{HC2}}
+		&\coloneqq
+		(\XX\T\XX)\inv
+		\left(
+			\sum_{i=1}^{N} \frac{\hat u_i^2}{1-h_i} X_iX_i\T
+		\right)
+		(\XX\T\XX)\inv,
+		\label{eq-hc2}\\
+		\hat V_{\mathrm{HC3}}
+		&\coloneqq
+		(\XX\T\XX)\inv
+		\left(
+			\sum_{i=1}^{N} \frac{\hat u_i^2}{(1-h_i)^2} X_iX_i\T
+		\right)
+		(\XX\T\XX)\inv.
+		\label{eq-hc3}
+	\end{align}
+\end{definition}
+
+\begin{remark}
+	Both HC2 and HC3 correct for leverage-induced bias \eqref{eq-residual-bias} directly.
+	HC3 goes further and inflates high-leverage observations more aggressively.
+	In simulations, HC3 and HC2 often deliver more reliable finite-sample inference than HC0 or HC1,
+	especially when the design is unbalanced or sample size is not very large.
+\end{remark}
+
+\begin{remark}[Conservativeness]
+	Since $(1-h_i)^{-2}\geq(1-h_i)^{-1}\geq1$, we have
+	\begin{gather}
+		\hat V_{\mathrm{HC3}} \succeq \hat V_{\mathrm{HC2}} \succeq \hat V_{\mathrm{HC0}},
+		\shortintertext{and since $N/(N-K)\geq 1$,}
+		\hat V_{\mathrm{HC1}} \succeq \hat V_{\mathrm{HC0}}
+	\end{gather}
+	in Loewner order.
+	That is, HC3 is more conservative than HC2, which is more conservative than HC0.
+	This means that if you find a significant result with HC3, it will also be significant with HC2 and HC0, but not necessarily the other way around.
+\end{remark}
+
+\begin{remark}[\texttt{regress y x, robust}]\label{rem-stata-reg-robust}
+	In Stata, the \texttt{regress} command with the \texttt{robust} option reports HC1 standard errors.
+	To use HC2 or HC3, you can use the option \texttt{vce(hc2)} or \texttt{vce(hc3)}, respectively.
+\end{remark}
+
+\section{Cluster-Robust Standard Errors}
+
+\subsection{Why Clustering Appears}
+
+Suppose observations are partitioned into clusters $g=1,\dots,G$.
+Let cluster $g$ contain $N_g$ observations, with
+$\sum_{g=1}^{G} N_g = N$.
+Write the regression within cluster $g$ as
+\begin{align}
+	\yy_g = \XX_g\beta_0 + \uu_g,
+\end{align}
+where $\yy_g$ is $N_g\times 1$, $\XX_g$ is $N_g\times K$, and $\uu_g$ is $N_g\times 1$.
+The key assumption is now
+\begin{align}
+	\E(\uu_g\given \XX_g) = 0
+	\quad\text{and}\quad
+	(\uu_g,\XX_g)\text{ independent across $g$},
+	\label{eq-cluster-independence}
+\end{align}
+while arbitrary dependence within a cluster is allowed.
+The \gls*{ols} estimator is still given by
+\begin{align}
+	\hat\beta
+	&= \left(\XX\T\XX\right)\inv \XX\T\yy \\
+	&= \left(\sum_{g=1}^{G} \XX_g\T \XX_g\right)\inv \left(\sum_{g=1}^{G} \XX_g\T \yy_g\right)
+	\quad\text{where}\quad
+	\begin{aligned}
+		\XX &= \left[\XX_1\T,...,\XX_G\T\right]\T, \\
+		\yy &= \left[\yy_1\T,...,\yy_G\T\right]\T.
+	\end{aligned}
+\end{align}
+
+\begin{remark}[Examples]
+	Clusters may be states, counties, firms, households, or individuals observed repeatedly over time.
+	In a \gls*{did} design with treatment assigned at the state level, clustering at the state level is usually the natural baseline.
+	This is because residual shocks can be serially correlated within a state even after unit and time fixed effects are partialled out.
+\end{remark}
+
+\subsection{The Cluster Sandwich Estimator}
+
+Under \eqref{eq-cluster-independence},
+the asymptotic covariance matrix becomes
+\begin{align}
+	V_{\mathrm{cluster}}
+	=
+	Q_{XX}\inv
+	\Omega
+	Q_{XX}\inv
+	\quad\text{where}\quad
+	\Omega = \plim_{N\to\infty} \frac1N \sum_{g=1}^{G} \XX_g\T \uu_g \uu_g\T \XX_g.
+	\label{eq-cluster-pop}
+\end{align}
+Its sample analogue is the natural cluster-robust covariance estimator.
+\begin{definition}[CR0]\label{def-cr0}
+	The CR0 estimator is given by
+	\begin{align}
+		\hat V_{\mathrm{CR0}}
+		&\coloneqq
+		(\XX\T\XX)\inv
+		\left(
+		\sum_{g=1}^{G} \XX_g\T \hat \uu_g \hat \uu_g\T \XX_g
+		\right)
+		(\XX\T\XX)\inv
+		\label{eq-cr0}
+	\end{align}
+	where $\hat \uu_g=\yy_g-\XX_g\hat\beta$
+	is the vector of residuals in cluster $g$.
+\end{definition}
+
+\begin{remark}[What CR0 Captures]
+	Expanding the middle term in \eqref{eq-cr0} shows that CR0 contains all within-cluster covariance terms $\hat u_{ig}\hat u_{jg}$.
+	Hence clustering allows arbitrary heteroskedasticity and arbitrary correlation within a cluster,
+	but still assumes that different clusters are asymptotically independent.
+	HC0 \eqref{eq-hc0} can be viewed as a special case of CR0 where each cluster contains only one observation,
+	so there is no within-cluster correlation to capture.
+\end{remark}
+
+\subsection{Finite-Sample Corrections to CR0}
+
+A similar finite-sample inferential problem arises in the cluster-robust inference case.
+As with HC estimators, CR0 can be downward biased when the number of clusters is small.
+Common corrections are the following.
+
+\begin{definition}[CR1]
+	The CR1 estimator rescales CR0 by a degrees-of-freedom factor:
+	\begin{align}
+		\hat V_{\mathrm{CR1}}
+		\coloneqq
+		\frac{G}{G-1}\frac{N-1}{N-K}\hat V_{\mathrm{CR0}}.
+		\label{eq-cr1}
+	\end{align}
+\end{definition}
+
+\begin{definition}[CR2 and CR3]\label{def-cr2-cr3}
+	Define $M_{gg}$ to be the $g$-th diagonal block of the projection matrix $M=I-\XX(\XX\T\XX)\inv \XX\T$:
+	\begin{align}
+		M_{gg} \coloneqq I_{N_g} - \XX_g(\XX\T\XX)\inv \XX_g\T.
+	\end{align}
+	The CR2 and CR3 estimators are given by
+	\begin{align}
+		\hat V_{\mathrm{CR2}} \label{eq-cr2}
+		&\coloneqq
+		(\XX\T\XX)\inv
+		\left(
+			\sum_{g=1}^{G} \XX_g\T M_{gg}^{-1/2} \hat \uu_g \hat \uu_g\T M_{gg}^{-1/2} \XX_g
+		\right)
+		(\XX\T\XX)\inv, \\
+		\hat V_{\mathrm{CR3}} \label{eq-cr3}
+		&\coloneqq
+		(\XX\T\XX)\inv
+		\left(
+			\sum_{g=1}^{G} \XX_g\T M_{gg}^{-1} \hat \uu_g \hat \uu_g\T M_{gg}^{-1} \XX_g
+		\right)
+		(\XX\T\XX)\inv.
+	\end{align}
+\end{definition}
+
+\begin{remark}
+	CR2 and CR3 are cluster analogues of HC2 and HC3.
+	CR2 premultiplies residuals by $M_{gg}^{-1/2}$,
+	while CR3 uses the more aggressive $M_{gg}^{-1}$ adjustment.
+	These estimators are often preferred when the number of clusters is modest; see \textcite{mckinnon-nielsen-webb-2023}.
+\end{remark}
+
+\begin{remark}
+	Cluster-robust standard errors are generalizations of heteroskedasticity-robust standard errors.
+	When $G=N$,
+	CR1 \eqref{eq-cr1} reduces to HC1 \eqref{eq-hc1},
+	CR2 \eqref{eq-cr2} reduces to HC2 \eqref{eq-hc2}, and
+	CR3 \eqref{eq-cr3} reduces to HC3 \eqref{eq-hc3}.
+\end{remark}
+
+\begin{remark}[Stata Again]
+	In Stata, the \texttt{regress} command with the \texttt{vce(cluster}\textit{ clustvar}\texttt{)} option reports CR1 standard errors.
+\end{remark}
+
+\section{Critical Value Adjustments} % TODO
+
+So far, our generic large-sample test has used the standard normal critical value.
+This is justified by asymptotic normality, but in finite samples the normal approximation can be poor even if the variance estimator itself is reasonable.
+In small samples, the problem is often not only that the standard error is biased,
+but also that the reference distribution of the studentized statistic is not yet close to standard normal.
+
+\subsection{The Classical Student-$t$ Benchmark}
+
+To focus on critical values, consider a scalar linear combination
+\begin{align}
+	\theta_0 \coloneqq R\T\beta_0
+	\quad\text{and}\quad
+	\hat\theta \coloneqq R\T\hat\beta
+\end{align}
+for some nonrandom vector $R\in\reals^K$.
+Under the homoskedastic Gaussian model,
+\begin{align}
+	\yy = \XX\beta_0 + \uu
+	\quad\text{with}\quad
+	\uu\given \XX \sim \mathcal{N}(0,\sigma^2 I_N),
+	\label{eq-classical-gaussian-model}
+\end{align}
+the usual homoskedastic variance estimator is
+\begin{align}
+	\hat\sigma^2
+	\coloneqq
+	\frac{1}{N-K}\sum_{i=1}^{N}\hat u_i^2.
+\end{align}
+In this special case, there is an exact finite-sample pivot.
+
+\begin{proposition}[Exact Student-$t$ Pivot]
+	Under \eqref{eq-classical-gaussian-model},
+	\begin{align}
+		\frac{R\T(\hat\beta-\beta_0)}
+		{\hat\sigma\sqrt{R\T(\XX\T\XX)\inv R}}
+		\;\sim\;
+		t_{N-K}.
+		\label{eq-exact-student-t}
+	\end{align}
+\end{proposition}
+\begin{proof}
+	Omitted.
+\end{proof}
+
+\begin{remark}[Implication]
+	The exact $(1-\alpha)$-confidence interval for $R\T\beta_0$ in the classical model is
+	\begin{align}
+		R\T\hat\beta
+		\pm
+		t_{N-K,1-\alpha/2}\,
+		\hat\sigma\sqrt{R\T(\XX\T\XX)\inv R},
+	\end{align}
+	where $t_{N-K,1-\alpha/2}$ is the $1-\alpha/2$ quantile of the $t$ distribution with $N-K$ degrees of freedom.
+	Compared with the normal critical value, the $t$ critical value is larger in small samples and converges to the normal critical value as $N\to\infty$.
+\end{remark}
+
+\begin{remark}[Robust Standard Errors]
+	% The exact $t$ result relies on two strong assumptions:
+	% \emph{Gaussian errors} and \emph{homoskedasticity}.
+	Once we replace the classical variance estimator by HC or CR estimators,
+	the statistic is no longer exactly $t$ distributed.
+	Can we also make some finite-sample adjustment to critical values to improve inference when using robust standard errors?
+\end{remark}
+
+\subsection{Bell-McCaffrey/Satterthwaite Adjustments}
+
+For robust inference on a scalar target $\theta_0=R\T\beta_0$, let
+\begin{align}
+	\hat s_R^2 \coloneqq R\T \hat V R
+\end{align}
+denote the estimated variance of $\hat\theta=R\T\hat\beta$,
+where $\hat V$ might be HC or CR estimator.
+Note that the test statistic can be decomposed as
+\begin{align}
+	\frac{R\T\hat\beta}{\sqrt{\hat s_R^2}}
+	=
+	\frac{R\T\hat\beta}{\sqrt{\sigma^2 R\T(\XX\T\XX)\inv R}}
+	\sqrt{\frac{\sigma^2 R\T(\XX\T\XX)\inv R}{\hat s_R^2}}
+\end{align}
+where the first part is standard-normally distributed under the classical model,
+and the second part would have been $\chi^2$ distributed were  $\hat s_R^2$ to be the homoskedastic variance estimator.
+This would have led to an exact $t$-distribution result.
+Now since $\hat s_R^2$ is not the homoskedastic variance estimator,
+we can still try to emulate the $t$-distribution result by adjusting the second term so that it
+matches the first two moments of a scaled $\chi^2$ distribution with some degrees of freedom $\nu_R$.
+Concretely, we want to find $\nu_R$ and $\kappa_R$ such that
+\begin{align}
+	\frac{\kappa_R  \hat s_R^2}{\sigma^2 R\T(\XX\T\XX)\inv R}
+	\quad\text{matches the first two moments of}\quad
+	\frac{1}{\nu_R} \chi^2_{\nu_R}.
+\end{align}
+With HC and CR estimators, it can be shown that $\kappa_R$ and $\nu_{R}$ have the following solution.
+\begin{proposition}[Moment Matching]
+	Suppose $\hat s_{R}^2$ assumes the form
+	\begin{align}
+		R\T(\XX\T\XX)\inv \XX\T \left(\hat\Sigma\circ\Omega\right)\XX(\XX\T\XX)\inv R,
+	\end{align}
+	where $\Omega$ is an $N\times N$ matrix that is a known function of $\XX$,
+	$\hat\Sigma$ is an $N\times N$ matrix of cross-products of residuals,
+	and $\circ$ denotes the element-wise product.
+	Under a maintained homoskedastic working model,
+	we have
+	\begin{align}
+		\nu_R
+		=
+		\frac{\tr(M_R)^2}{\tr(M_R^2)}
+		\quad\text{and}\quad
+		\kappa_R
+		=
+		\frac{1}{\tr(M_R)},
+	\end{align}
+	where $M_R$ is a known matrix determined by $R$, $\XX$, and the chosen variance estimator.
+\end{proposition}
+\begin{proof}
+	Omitted.
+	See discussion in \textcite{imbens-kolesar-2016}.
+\end{proof}
+
+\begin{definition}[Bell-McCaffrey/Satterthwaite Test]
+	The Bell-McCaffrey or Satterthwaite adjusted $t$-statistic for testing $H_0:R\T\beta_0=\theta_0$ is
+	\begin{align}
+		t_R^{\mathrm{BM}}
+		\coloneqq
+		\frac{R\T\hat\beta-\theta_0}
+		{\sqrt{\kappa_R \hat s_R^2}}.
+		\label{eq-bm-stat}
+	\end{align}
+	The corresponding approximate $(1-\alpha)$-test rejects when
+	\begin{align}
+		\left|t_R^{\mathrm{BM}}\right|
+		>
+		t_{\nu_R,1-\alpha/2},
+	\end{align}
+	and the associated confidence interval is
+	\begin{align}
+		R\T\hat\beta
+		\pm
+		t_{\nu_R,1-\alpha/2}\sqrt{\kappa_R \hat s_R^2}.
+		\label{eq-bm-ci}
+	\end{align}
+\end{definition}
+
+\begin{remark}[Interpretation]
+	The adjustment does two things.
+	First, it rescales the estimated variance so that it has the correct first moment under the working model.
+	Second, it replaces the normal critical value by a $t$ critical value with an \emph{effective} degrees of freedom $\nu_R$.
+	If the design is well behaved, then $\nu_R$ is large and the correction is negligible.
+	If leverage is high or the number of effective independent observations is small, then $\nu_R$ can be much smaller, leading to noticeably more conservative inference.
+\end{remark}
+
+\section{Bootstrap Inference}
+
+In many cases, it is difficult to derive a closed-form finite-sample correction
+to the critical value, or even to find a simple formula for the bias of the
+variance estimator.
+In such cases, the bootstrap is a powerful tool to approximate the sampling distribution of the estimator and to construct confidence intervals.
+
+\subsection{The Nonparametric Bootstrap Algorithm}
+
+Suppose the data are \gls*{iid} at the observation level and we are interested in a parameter $\theta_0$ estimated by $\hat\theta = T(W_1,\dots,W_N)$ for some statistic $T$.
+The nonparametric bootstrap proceeds as follows.
+
+\begin{enumerate}
+	\item Draw a bootstrap sample $\{W_1^*,\dots,W_N^*\}$ of size $N$ with replacement from the observed sample $\{W_1,\dots,W_N\}$.
+	\item Recompute the estimator on the bootstrap sample:
+	\begin{align}
+		\hat\theta^* = T(W_1^*,\dots,W_N^*).
+	\end{align}
+	\item Repeat this procedure independently for $b=1,\dots,B$ bootstrap replications, producing $\{\hat\theta_1^*,\dots,\hat\theta_B^*\}$.
+	\item Use the empirical distribution of these bootstrap draws to approximate the distribution of $\hat\theta$.
+\end{enumerate}
+
+\begin{definition}[Bootstrap Standard Error]
+	The bootstrap estimator of the standard error of $\hat\theta$ is the sample standard deviation of the bootstrap draws:
+	\begin{align}
+		\widehat{\mathrm{se}}_{\mathrm{boot}}(\hat\theta)
+		\coloneqq
+		\sqrt{
+			\frac{1}{B-1}
+			\sum_{b=1}^{B}
+			\left(
+				\hat\theta_b^* - \bar\theta^*
+			\right)^2
+		},
+		\qquad
+		\bar\theta^* \coloneqq \frac1B \sum_{b=1}^{B}\hat\theta_b^*.
+	\end{align}
+\end{definition}
+
+\subsection{Bootstrap Confidence Intervals}
+
+\begin{definition}[Percentile Interval]
+	Let $\hat q_{\alpha}^*$ denote the empirical $\alpha$ quantile of the bootstrap draws $\{\hat\theta_b^*\}_{b=1}^{B}$.
+	The percentile bootstrap $(1-\alpha)$ confidence interval is
+	\begin{align}
+		C^{\mathrm{pct}}_{1-\alpha}
+		\coloneqq
+		[\hat q_{\alpha/2}^*, \hat q_{1-\alpha/2}^*].
+		\label{eq-percentile-bootstrap}
+	\end{align}
+\end{definition}
+
+% \begin{remark}[Interpretation]
+% 	The percentile interval simply treats the bootstrap distribution as an approximation to the sampling distribution of $\hat\theta$ itself.
+% 	It is easy to compute and invariant to monotone transformations, but it may perform poorly when the estimator is biased or the bootstrap distribution is noticeably asymmetric for the wrong reasons.
+% \end{remark}
+
+\begin{definition}[Percentile-$t$ Interval]
+	Suppose we also have a standard error estimator $\widehat{\mathrm{se}}(\hat\theta)$ and its bootstrap analogue $\widehat{\mathrm{se}}(\hat\theta_b^*)$.
+	Form the bootstrap $t$-statistics
+	\begin{align}
+		T_b^*
+		\coloneqq
+		\frac{\hat\theta_b^*-\hat\theta}{\widehat{\mathrm{se}}(\hat\theta_b^*)},
+		\qquad b=1,\dots,B.
+	\end{align}
+	If $\hat c_{\alpha}^*$ denotes the empirical $\alpha$ quantile of $\{T_b^*\}_{b=1}^{B}$,
+	then the percentile-$t$ $(1-\alpha)$ confidence interval is
+	\begin{align}
+		C^{t}_{1-\alpha}
+		\coloneqq
+		\left[
+			\hat\theta - \hat c_{1-\alpha/2}^*\,\widehat{\mathrm{se}}(\hat\theta),
+			\hat\theta - \hat c_{\alpha/2}^*\,\widehat{\mathrm{se}}(\hat\theta)
+		\right].
+		\label{eq-bootstrap-t}
+	\end{align}
+\end{definition}
+
+\begin{remark}[Why Percentile-$t$ Can Be Better]
+	The percentile-$t$ interval recenters and rescales the problem through a studentized statistic.
+	Because inference usually depends on a statistic normalized by its standard error, this approach often tracks the finite-sample distribution more accurately than the raw percentile interval.
+	The tradeoff is that it is computationally more demanding and depends on a stable standard error estimate inside each bootstrap draw.
+\end{remark}
+
+\begin{remark}[Inversion]
+	The form of the interval comes from first approximating the distribution of
+	the studentized error
+	\begin{align}
+		T \coloneqq \frac{\hat\theta-\theta}{\widehat{\mathrm{se}}(\hat\theta)}
+		\quad\text{by the bootstrap distribution of}\quad
+		T_b^*=\frac{\hat\theta_b^*-\hat\theta}{\widehat{\mathrm{se}}(\hat\theta_b^*)}.
+	\end{align}
+	If the bootstrap is working well, then the quantiles of $T_b^*$ should be close to
+	the quantiles of $T$. So we expect
+	\begin{align}
+		\hat c_{\alpha/2}^*
+		\lesssim
+		\frac{\hat\theta-\theta}{\widehat{\mathrm{se}}(\hat\theta)}
+		\lesssim
+		\hat c_{1-\alpha/2}^*
+	\end{align}
+	with probability about $1-\alpha$. Solving this inequality for $\theta$ gives
+	\begin{align}
+		\hat\theta-\hat c_{1-\alpha/2}^*\widehat{\mathrm{se}}(\hat\theta)
+		\le
+		\theta
+		\le
+		\hat\theta-\hat c_{\alpha/2}^*\widehat{\mathrm{se}}(\hat\theta),
+	\end{align}
+	which is exactly the percentile-$t$ interval. The minus signs appear because we are
+	inverting an inequality for $(\hat\theta-\theta)$ to get one for $\theta$.
+	So the ``reversal'' happens because larger values of the statistic
+	$(\hat\theta-\theta)/\widehat{\mathrm{se}}(\hat\theta)$ correspond to smaller
+	values of $\theta$. In other words, if $\hat\theta-\theta$ is large and positive,
+	then $\theta$ must lie well below $\hat\theta$.
+	There is no ``inversion'' in the percentile interval because it directly
+	approximates the distribution of $\hat\theta$ rather than the distribution
+	of the studentized error.
+\end{remark}
+
+\subsection{Theoretical Justification for Bootstrap Inference}
+
+\begin{definition}[Convergence in Bootstrap Distribution]\label{def-convergence-in-bootstrap}
+	Let $\{Z_n^*\}_n$ be a sequence of random vectors with conditional distribution
+	$G_n^*(x)=\Pr^*(Z_n^*\leq x)$.
+	We say that $Z_n^*$ \emph{converges in bootstrap distribution} to $Z$ as $n\to\infty$,
+	denoted $Z_n^*\dto^* Z$, if for all $x$ at which $G(x)=\Pr(Z\leq x)$ is continuous, we have
+	\begin{align}
+		G_n^*(x) \pto G(x)
+		\quad\text{as}\quad
+		n\to\infty.
+	\end{align}
+\end{definition}
+
+\begin{remark}
+	Note that the conditional distribution $G_n^*$ is random because it is conditional on the observed data.
+	So for different realizations of the data, we get different $G_n^*$.
+	That is why we need to take a probability limit of $G_n^*(x)$ to get the limiting distribution $G(x)$,
+	instead of the usual pointwise convergence to $G(x)$ that we have in the definition of convergence in distribution.
+\end{remark}
+
+\begin{lemma}[Adapted from Lemma 23.3 of \textcite{vandervaart1998asymptotic}]\label{lem-bootstrap-consistency}
+	Suppose that
+	\begin{gather}
+		\frac{\hat\theta-\theta}{\hat\sigma_n} \dto T
+		\quad\text{and}\quad
+		\frac{\hat\theta^*-\hat\theta}{\hat\sigma_n^*} \dto^* T
+	\end{gather}
+	for a random variable $T$ with a continuous distribution function.
+	Then the bootstrap percentile-$t$ interval has asymptotically correct coverage.
+\end{lemma}
+\begin{proof}
+	Omitted.
+	See \textcite{vandervaart1998asymptotic} for details.
+\end{proof}
+
+\begin{remark}
+	One still needs to first justify that the convergence in bootstrap distribution holds: $(\hat\theta^*-\hat\theta)/{\hat\sigma_n^*} \dto^* T$.
+	Under the assumption that $T$ is symmetric and $\hat\sigma_n^*$ can be replaced with $\hat\sigma_n$,
+	\autoref{lem-bootstrap-consistency} also works for the percentile interval.
+	See \textcite{vandervaart1998asymptotic} for details.
+\end{remark}
+
+\subsection{Bootstrap and Dependence}
+
+\begin{remark}[Resample the Independent Unit]
+	The bootstrap sample must mimic the dependence structure of the original data.
+	If the data are \gls*{iid}, resampling observations is natural.
+	If dependence is clustered, then one should typically resample clusters rather than individual observations.
+	Resampling individual observations from clustered data breaks the within-cluster correlation structure and can produce misleadingly small standard errors for exactly the same reason that ordinary robust standard errors fail under clustering.
+\end{remark}
+
+\begin{remark}[Bootstrap is Not a Substitute for Design-Based Thinking]
+	Bootstrap can improve inference only when the resampling scheme respects the sampling design and the estimator is bootstrap-valid in the problem under study.
+	In particular, if the true source of uncertainty is at the cluster level, then the bootstrap should also operate at the cluster level.
+	The correct resampling unit is a modeling decision, not a software default.
+\end{remark}
+
+% \section{Practical Guidance}
+%
+% \begin{remark}[Which Standard Errors Should I Use?]
+% 	A useful checklist is:
+% 	\begin{enumerate}
+% 		\item If observations are plausibly independent and heteroskedasticity is the main concern, start with HC2 or HC3 rather than HC0.
+% 		\item If dependence is likely within groups, cluster at the level where shocks or treatment assignment are shared.
+% 		\item If the number of clusters is small, prefer CR2 or CR3 and use conservative critical values.
+% 		\item If the regressor varies only at the cluster level, unit-level robust standard errors are almost never appropriate.
+% 		\item If analytic approximations seem fragile, bootstrap methods can be useful, but only if the resampling scheme matches the independent sampling unit.
+% 	\end{enumerate}
+% \end{remark}
+%
+% \begin{remark}[At Which Level Should One Cluster?]
+% 	A good guiding principle is to cluster at the coarsest level at which residual dependence is plausibly present and treatment variation occurs.
+% 	For example, if a policy changes at the state-year level, clustering by state is usually more defensible than clustering by county.
+% 	But clustering more coarsely reduces the effective number of independent observations, so there is a real bias-variance tradeoff in finite samples.
+% \end{remark}
+%
+% \begin{remark}[Takeaway]
+% 	There is no single universally correct standard error formula.
+% 	The right choice depends on the dependence structure in the sampling process and on the finite-sample geometry of the regression design.
+% 	The main lesson is conceptual:
+% 	inference is credible only when the variance estimator matches the way information accumulates in the data.
+% \end{remark}
+
+\section*{Acronyms}
+\printglossaries
+\printbibliography
+
+\end{document}
